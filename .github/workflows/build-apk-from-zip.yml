@@ -134,7 +134,7 @@ jobs:
       - name: Install and launch Futverse on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 36
+          api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_2
@@ -152,7 +152,7 @@ jobs:
               grep -E -i "FATAL EXCEPTION|AndroidRuntime|Fatal signal|Process: com.futverse.mobile|chromium|crash" android-startup-logcat.txt | tail -n 120 || true
               exit 1
             fi
-            echo "Futverse 1.3.1 permaneceu ativo após 25 segundos no Android API 36."
+            echo "Futverse 1.3.1 permaneceu ativo após 25 segundos no Android API 35."
       - name: Upload Android startup diagnostics
         if: always()
         uses: actions/upload-artifact@v4
