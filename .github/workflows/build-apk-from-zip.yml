@@ -1,0 +1,60 @@
+name: Build Futverse APK from ZIP
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Futverse-Android-GitHub-Source-Corrigido.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Futverse project
+        run: |
+          test -s Futverse-Android-GitHub-Source-Corrigido.zip
+          unzip -o Futverse-Android-GitHub-Source-Corrigido.zip -d .
+          test -s android/app/src/main/assets/index.html
+          test -s android/app/build.gradle.kts
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+
+      - name: Set up Gradle 9.6.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.1'
+
+      - name: Build debug APK
+        run: gradle -p android --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Verify and rename APK
+        run: |
+          test -s android/app/build/outputs/apk/debug/app-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/Futverse.apk
+          test -s android/app/build/outputs/apk/debug/Futverse.apk
+
+      - name: Upload Futverse APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-apk
+          path: android/app/build/outputs/apk/debug/Futverse.apk
+          if-no-files-found: error
+          retention-days: 14
