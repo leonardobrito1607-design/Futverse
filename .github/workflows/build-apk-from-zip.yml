@@ -25,9 +25,11 @@ jobs:
           unzip -o Futverse-Android-GitHub-Source-Corrigido.zip -d .
           test -s android/app/src/main/assets/index.html
           test -s android/app/build.gradle.kts
-          # Compile against the published Android 16 SDK platform.
+          # Use the published Android SDK platform and the minimum supported by WebKit 1.18.
           sed -i 's/compileSdk = 37/compileSdk = 36/' android/app/build.gradle.kts
+          sed -i 's/minSdk = 23/minSdk = 24/' android/app/build.gradle.kts
           grep -q 'compileSdk = 36' android/app/build.gradle.kts
+          grep -q 'minSdk = 24' android/app/build.gradle.kts
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
