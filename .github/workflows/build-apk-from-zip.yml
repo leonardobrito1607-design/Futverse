@@ -117,3 +117,34 @@ jobs:
           path: android/app/build/outputs/apk/debug/Futverse.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Install and launch Futverse on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            set -e
+            adb logcat -c
+            adb install -r android/app/build/outputs/apk/debug/Futverse.apk
+            adb shell am force-stop com.futverse.app
+            adb shell monkey -p com.futverse.app 1
+            sleep 25
+            adb logcat -d -v threadtime > android-startup-logcat.txt
+            if ! adb shell pidof com.futverse.app >/dev/null; then
+              echo "Futverse encerrou durante o teste de inicialização."
+              grep -E -i "FATAL EXCEPTION|AndroidRuntime|Fatal signal|Process: com.futverse.app|chromium|crash" android-startup-logcat.txt | tail -n 120 || true
+              exit 1
+            fi
+            echo "Futverse permaneceu ativo após 25 segundos no Android API 36."
+      - name: Upload Android startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-android-startup-diagnostics
+          path: android-startup-logcat.txt
+          if-no-files-found: ignore
+          retention-days: 7
