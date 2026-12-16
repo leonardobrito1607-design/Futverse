@@ -97,6 +97,19 @@ jobs:
           test -s android/app/build/outputs/apk/debug/Futverse.apk
           ls -lh android/app/build/outputs/apk/debug/Futverse.apk
 
+      - name: Upload Android source for crash diagnosis
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-android-source-diagnostic
+          path: |
+            android/app/src/main/
+            android/app/build.gradle.kts
+            android/build.gradle.kts
+            android/settings.gradle.kts
+            android/gradle.properties
+            android/gradle/wrapper/gradle-wrapper.properties
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload Futverse APK
         uses: actions/upload-artifact@v4
         with:
