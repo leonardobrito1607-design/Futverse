@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - 'Futverse-Android-GitHub-Source-Corrigido.zip'
+      - '.github/workflows/build-apk-from-zip.yml'
   workflow_dispatch:
 
 permissions:
