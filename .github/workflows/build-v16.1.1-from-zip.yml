@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'Futverse-V16.1.1-Projeto-Android-PWA.zip'
+      - 'Futverse-V16.1.1-Projeto-Android-PWA(2).zip'
+      - '.github/workflows/build-v16.1.1-from-zip.yml'
   workflow_dispatch:
 
 permissions:
@@ -26,9 +28,11 @@ jobs:
       - name: Extract V16.1.1 project archive
         shell: bash
         run: |
-          test -s Futverse-V16.1.1-Projeto-Android-PWA.zip
+          ARCHIVE='Futverse-V16.1.1-Projeto-Android-PWA.zip'
+          if [ ! -s "$ARCHIVE" ]; then ARCHIVE='Futverse-V16.1.1-Projeto-Android-PWA(2).zip'; fi
+          test -s "$ARCHIVE"
           mkdir -p "${RUNNER_TEMP}/futverse-v16.1.1"
-          unzip -q Futverse-V16.1.1-Projeto-Android-PWA.zip -d "${RUNNER_TEMP}/futverse-v16.1.1"
+          unzip -q "$ARCHIVE" -d "${RUNNER_TEMP}/futverse-v16.1.1"
           test -s "${RUNNER_TEMP}/futverse-v16.1.1/Futverse-V16.1.1-Project/android/app/build.gradle.kts"
           test -s "${RUNNER_TEMP}/futverse-v16.1.1/Futverse-V16.1.1-Project/tests/core-regression.test.cjs"
 
