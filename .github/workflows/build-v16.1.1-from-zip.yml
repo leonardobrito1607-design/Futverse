@@ -1,0 +1,113 @@
+name: Build Futverse V16.1.1 APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Futverse-V16.1.1-Projeto-Android-PWA.zip'
+      - '.github/workflows/build-v16.1.1-from-zip.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: futverse-v16.1.1-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Validate and compile Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract V16.1.1 project archive
+        shell: bash
+        run: |
+          test -s Futverse-V16.1.1-Projeto-Android-PWA.zip
+          mkdir -p "${RUNNER_TEMP}/futverse-v16.1.1"
+          unzip -q Futverse-V16.1.1-Projeto-Android-PWA.zip -d "${RUNNER_TEMP}/futverse-v16.1.1"
+          test -s "${RUNNER_TEMP}/futverse-v16.1.1/Futverse-V16.1.1-Project/android/app/build.gradle.kts"
+          test -s "${RUNNER_TEMP}/futverse-v16.1.1/Futverse-V16.1.1-Project/tests/core-regression.test.cjs"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify package checksums and PWA/Android parity
+        working-directory: ${{ runner.temp }}/futverse-v16.1.1/Futverse-V16.1.1-Project
+        run: |
+          sha256sum -c FUTVERSE-V16.1.1-CHECKSUMS.sha256
+          node --check living-world-engine.js
+          node --check pwa/living-world-engine.js
+          node --check android/app/src/main/assets/living-world-engine.js
+          node --check pwa/service-worker.js
+          cmp pwa/index.html android/app/src/main/assets/index.html
+          cmp living-world-engine.js pwa/living-world-engine.js
+          cmp living-world-engine.js android/app/src/main/assets/living-world-engine.js
+
+      - name: Run 2027 database coverage tests
+        working-directory: ${{ runner.temp }}/futverse-v16.1.1/Futverse-V16.1.1-Project
+        run: node tests/data-coverage-2027.test.cjs
+
+      - name: Run Living World long simulation test
+        working-directory: ${{ runner.temp }}/futverse-v16.1.1/Futverse-V16.1.1-Project
+        run: node tests/living-world.test.js
+
+      - name: Run core regression and save migration tests
+        working-directory: ${{ runner.temp }}/futverse-v16.1.1/Futverse-V16.1.1-Project
+        run: node tests/core-regression.test.cjs
+
+      - name: Verify Android package identity
+        working-directory: ${{ runner.temp }}/futverse-v16.1.1/Futverse-V16.1.1-Project
+        shell: bash
+        run: |
+          grep -q 'applicationId = "com.futverse.app"' android/app/build.gradle.kts
+          grep -q 'versionCode = 7' android/app/build.gradle.kts
+          grep -q 'versionName = "1.4.2"' android/app/build.gradle.kts
+          grep -q 'compileSdk = 37' android/app/build.gradle.kts
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 37 and build tools
+        run: sdkmanager "platforms;android-37" "build-tools;36.0.0" "platform-tools"
+
+      - name: Set up Gradle 9.6.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.1'
+
+      - name: Compile debug APK
+        working-directory: ${{ runner.temp }}/futverse-v16.1.1/Futverse-V16.1.1-Project
+        run: gradle -p android --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Verify APK metadata and calculate SHA-256
+        working-directory: ${{ runner.temp }}/futverse-v16.1.1/Futverse-V16.1.1-Project
+        shell: bash
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          test -s "$APK"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.futverse.app' versionCode='7' versionName='1.4.2'"
+          cp "$APK" android/app/build/outputs/apk/debug/Futverse-V16.1.1.apk
+          sha256sum android/app/build/outputs/apk/debug/Futverse-V16.1.1.apk
+
+      - name: Upload verified APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-V16.1.1-Android-APK
+          path: ${{ runner.temp }}/futverse-v16.1.1/Futverse-V16.1.1-Project/android/app/build/outputs/apk/debug/Futverse-V16.1.1.apk
+          if-no-files-found: error
+          retention-days: 30
