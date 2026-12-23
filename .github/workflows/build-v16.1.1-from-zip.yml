@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    name: Validate and compile Android APK
+    name: Validate, compile and launch-test Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -119,6 +119,65 @@ jobs:
           "$AAPT" dump badging "$APK" | grep -F "package: name='com.futverse.app' versionCode='7' versionName='1.4.2'"
           cp "$APK" android/app/build/outputs/apk/debug/Futverse-V16.1.1.apk
           sha256sum android/app/build/outputs/apk/debug/Futverse-V16.1.1.apk
+
+      - name: Package Android startup source for review
+        if: always()
+        working-directory: ${{ runner.temp }}/futverse-v16.1.1/Futverse-V16.1.1-Project
+        shell: bash
+        run: |
+          mkdir -p "${RUNNER_TEMP}/futverse-diagnostics"
+          cp android/app/src/main/java/com/futverse/app/MainActivity.java "${RUNNER_TEMP}/futverse-diagnostics/"
+          cp android/app/src/main/AndroidManifest.xml "${RUNNER_TEMP}/futverse-diagnostics/"
+          cp android/app/build.gradle.kts "${RUNNER_TEMP}/futverse-diagnostics/"
+          cp -R android/app/src/main/res "${RUNNER_TEMP}/futverse-diagnostics/res"
+          cp -R android/app/src/main/assets "${RUNNER_TEMP}/futverse-diagnostics/assets"
+          cd "${RUNNER_TEMP}"
+          zip -qr Futverse-Android-Startup-Source.zip futverse-diagnostics
+
+      - name: Upload Android startup source
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-Android-Startup-Source
+          path: ${{ runner.temp }}/Futverse-Android-Startup-Source.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Launch APK on Android 36 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            set -euxo pipefail
+            APK="${{ runner.temp }}/futverse-v16.1.1/Futverse-V16.1.1-Project/android/app/build/outputs/apk/debug/Futverse-V16.1.1.apk"
+            adb install -r "$APK"
+            adb shell am force-stop com.futverse.app || true
+            adb logcat -c
+            adb shell monkey -p com.futverse.app 1
+            sleep 25
+            mkdir -p "${{ runner.temp }}/futverse-diagnostics"
+            adb logcat -d -b crash -v time > "${{ runner.temp }}/futverse-diagnostics/crash-buffer.txt"
+            adb logcat -d -v time -s AndroidRuntime:E chromium:E WebViewFactory:E > "${{ runner.temp }}/futverse-diagnostics/startup-errors.txt"
+            if ! adb shell pidof com.futverse.app; then
+              echo "Futverse process exited after launch."
+              cat "${{ runner.temp }}/futverse-diagnostics/crash-buffer.txt"
+              cat "${{ runner.temp }}/futverse-diagnostics/startup-errors.txt"
+              exit 1
+            fi
+
+      - name: Upload emulator crash diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-Android-Emulator-Diagnostics
+          path: ${{ runner.temp }}/futverse-diagnostics/
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
