@@ -19,7 +19,7 @@ concurrency:
 jobs:
   build:
     name: Validate, compile and launch-test Android APK
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Checkout repository
