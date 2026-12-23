@@ -80,7 +80,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK 37 and build tools
+      - name: Align compile SDK with available stable Android platform
+        working-directory: ${{ runner.temp }}/futverse-v16.1.1/Futverse-V16.1.1-Project
+        run: sed -i 's/compileSdk = 37/compileSdk = 36/' android/app/build.gradle.kts
+
+      - name: Install Android SDK 36 and build tools
         shell: bash
         run: |
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -92,7 +96,7 @@ jobs:
           fi
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
-          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platforms;android-37" "build-tools;36.0.0" "platform-tools"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
       - name: Set up Gradle 9.6.1
         uses: gradle/actions/setup-gradle@v4
