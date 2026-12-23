@@ -82,7 +82,9 @@ jobs:
 
       - name: Align compile SDK with available stable Android platform
         working-directory: ${{ runner.temp }}/futverse-v16.1.1/Futverse-V16.1.1-Project
-        run: sed -i 's/compileSdk = 37/compileSdk = 36/' android/app/build.gradle.kts
+        run: |
+          sed -i 's/compileSdk = 37/compileSdk = 36/' android/app/build.gradle.kts
+          sed -i 's/androidx.webkit:webkit:1.18.0/androidx.webkit:webkit:1.15.0/' android/app/build.gradle.kts
 
       - name: Install Android SDK 36 and build tools
         shell: bash
