@@ -28,7 +28,7 @@ jobs:
       - name: Extract base project and apply V16.1.2 source patch
         shell: bash
         run: |
-          set -euo pipefail
+          set -eu
           BASE='Futverse-V16.1.1-Projeto-Android-PWA(2).zip'
           PATCH_DIR='patches/futverse-v16.1.2-rebuilt'
           test -s "$BASE"
@@ -59,7 +59,7 @@ jobs:
       - name: Synchronize PWA assets into the Android WebView package
         shell: bash
         run: |
-          set -euo pipefail
+          set -eu
           cd "$FUTVERSE_PROJECT"
           ASSETS='android/app/src/main/assets'
           mkdir -p "$ASSETS"
@@ -74,7 +74,7 @@ jobs:
       - name: Verify checksums, syntax and Android/PWA parity
         shell: bash
         run: |
-          set -euo pipefail
+          set -eu
           cd "$FUTVERSE_PROJECT"
           sha256sum -c FUTVERSE-V16.1.2-CHECKSUMS.sha256
           node --check living-world-engine.js
@@ -100,7 +100,7 @@ jobs:
       - name: Verify Android package identity
         shell: bash
         run: |
-          set -euo pipefail
+          set -eu
           cd "$FUTVERSE_PROJECT"
           grep -q 'applicationId = "com.futverse.app"' android/app/build.gradle.kts
           grep -q 'versionCode = 8' android/app/build.gradle.kts
@@ -117,7 +117,7 @@ jobs:
       - name: Install Android SDK 36 and build tools
         shell: bash
         run: |
-          set -euo pipefail
+          set -eu
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
@@ -155,7 +155,7 @@ jobs:
       - name: Verify APK metadata and prepare experimental APK
         shell: bash
         run: |
-          set -euo pipefail
+          set -eu
           cd "$FUTVERSE_PROJECT"
           APK='android/app/build/outputs/apk/debug/app-debug.apk'
           AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
@@ -195,7 +195,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 600
           script: |
-            set -euo pipefail
+            set -eu
             mkdir -p "${{ runner.temp }}/futverse-android-diagnostics"
             if ! timeout 120 adb wait-for-device; then
               adb devices -l > "${{ runner.temp }}/futverse-android-diagnostics/adb-devices.txt" || true
