@@ -37,7 +37,33 @@ jobs:
           unzip -q "$BASE" -d "$RUNNER_TEMP/futverse-v16.1.2"
           PROJECT="$RUNNER_TEMP/futverse-v16.1.2/Futverse-V16.1.1-Project"
           test -d "$PROJECT"
-          cat "$GITHUB_WORKSPACE/$PATCH_DIR"/part-*.b64 | base64 --decode | gzip -dc > "$RUNNER_TEMP/futverse-v16.1.2.patch"
+          python3 - <<'PY'
+          import base64, pathlib, zlib, sys
+          root = pathlib.Path("patches/futverse-v16.1.2-parts")
+          parts = sorted(root.glob("part-*.b64"))
+          encoded = b"".join(p.read_bytes().strip() for p in parts)
+          compressed = base64.b64decode(encoded, validate=True)
+          print(f"PATCH_DIAG parts={len(parts)} base64={len(encoded)} compressed={len(compressed)}")
+          decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
+          offset = 0
+          try:
+              for start in range(0, len(compressed), 256):
+                  decoder.decompress(compressed[start:start+256])
+                  offset = start + 256
+              decoder.flush()
+          except zlib.error as exc:
+              b64_offset = (offset // 3) * 4
+              cumulative = 0
+              bad = "unknown"
+              for part in parts:
+                  cumulative += len(part.read_bytes().strip())
+                  if b64_offset < cumulative:
+                      bad = part.name
+                      break
+              print(f"PATCH_DIAG gzip_error={exc} compressed_offset~{offset} likely_fragment={bad}")
+              raise
+          pathlib.Path("$RUNNER_TEMP/futverse-v16.1.2.patch").write_bytes(base64.b64decode(encoded))
+          PY
           (cd "$PROJECT" && patch -p1 --forward < "$RUNNER_TEMP/futverse-v16.1.2.patch")
           echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
 
