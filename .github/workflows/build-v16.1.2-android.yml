@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'patches/futverse-v16.1.2-parts/*'
+      - 'patches/futverse-v16.1.2-rebuilt/*'
       - '.github/workflows/build-v16.1.2-android.yml'
   workflow_dispatch:
 
@@ -37,54 +38,12 @@ jobs:
           unzip -q "$BASE" -d "$RUNNER_TEMP/futverse-v16.1.2"
           PROJECT="$RUNNER_TEMP/futverse-v16.1.2/Futverse-V16.1.1-Project"
           test -d "$PROJECT"
-          python3 - <<'PY'
-          import base64, pathlib, zlib, os
-          root = pathlib.Path("patches/futverse-v16.1.2-parts")
-          parts = sorted(root.glob("part-*.b64"))
-          encoded_parts = [p.read_bytes().strip() for p in parts]
-          encoded = b"".join(encoded_parts)
-          compressed = bytearray(base64.b64decode(encoded, validate=True))
-          try:
-              patch_bytes = zlib.decompress(compressed, 16 + zlib.MAX_WBITS)
-              print("PATCH_DIAG original gzip valid")
-          except zlib.error as original_error:
-              print(f"PATCH_DIAG original gzip invalid: {original_error}")
-              damaged_index = next(i for i,p in enumerate(parts) if p.name == "part-03.b64")
-              global_start = sum(len(x) for x in encoded_parts[:damaged_index])
-              recovered = None
-              alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-              # Scan every character in the identified fragment for a single-symbol transcription error.
-              for local_pos in range(len(encoded_parts[damaged_index])):
-                  global_pos = global_start + local_pos
-                  quartet_start = (global_pos // 4) * 4
-                  quartet = bytearray(encoded[quartet_start:quartet_start+4])
-                  qpos = global_pos % 4
-                  byte_start = (quartet_start // 4) * 3
-                  original_triplet = bytes(compressed[byte_start:byte_start+3])
-                  old = quartet[qpos]
-                  for ch in alphabet:
-                      if ch == old:
-                          continue
-                      quartet[qpos] = ch
-                      triplet = base64.b64decode(quartet)
-                      compressed[byte_start:byte_start+len(triplet)] = triplet
-                      try:
-                          probe = zlib.decompressobj(16 + zlib.MAX_WBITS)
-                          probe.decompress(compressed[:5000])
-                          patch_bytes = zlib.decompress(compressed, 16 + zlib.MAX_WBITS)
-                          recovered = (local_pos, old, ch)
-                          break
-                      except zlib.error:
-                          pass
-                  if recovered is not None:
-                      break
-                  compressed[byte_start:byte_start+3] = original_triplet
-              if recovered is None:
-                  raise SystemExit("PATCH_RECOVERY_FAILED: no single-character repair found in part-03")
-              print(f"PATCH_RECOVERED fragment=part-03.b64 position={recovered[0]} from={chr(recovered[1])} to={chr(recovered[2])}")
-          pathlib.Path(os.environ["RUNNER_TEMP"], "futverse-v16.1.2.patch").write_bytes(patch_bytes)
-          print(f"PATCH_READY bytes={len(patch_bytes)}")
-          PY
+          PATCH_PARTS="$GITHUB_WORKSPACE/$PATCH_DIR"
+          cat "$PATCH_PARTS"/part-*.b64 > "$RUNNER_TEMP/futverse-v16.1.2.patch.xz.b64"
+          base64 --decode "$RUNNER_TEMP/futverse-v16.1.2.patch.xz.b64" > "$RUNNER_TEMP/futverse-v16.1.2.patch.xz"
+          echo "78cfd9c347bf404558ee3d8a20e893ef7ef913600e8204cdf996345cc27e6901  $RUNNER_TEMP/futverse-v16.1.2.patch.xz" | sha256sum --check
+          xz --test "$RUNNER_TEMP/futverse-v16.1.2.patch.xz"
+          xz --decompress --stdout "$RUNNER_TEMP/futverse-v16.1.2.patch.xz" > "$RUNNER_TEMP/futverse-v16.1.2.patch"
           (cd "$PROJECT" && patch -p1 --forward < "$RUNNER_TEMP/futverse-v16.1.2.patch")
           echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
 
