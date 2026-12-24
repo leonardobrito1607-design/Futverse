@@ -38,7 +38,7 @@ jobs:
           PROJECT="$RUNNER_TEMP/futverse-v16.1.2/Futverse-V16.1.1-Project"
           test -d "$PROJECT"
           python3 - <<'PY'
-          import base64, pathlib, zlib, sys
+          import base64, pathlib, zlib, sys, os
           root = pathlib.Path("patches/futverse-v16.1.2-parts")
           parts = sorted(root.glob("part-*.b64"))
           encoded = b"".join(p.read_bytes().strip() for p in parts)
@@ -62,7 +62,7 @@ jobs:
                       break
               print(f"PATCH_DIAG gzip_error={exc} compressed_offset~{offset} likely_fragment={bad}")
               raise
-          pathlib.Path("$RUNNER_TEMP/futverse-v16.1.2.patch").write_bytes(base64.b64decode(encoded))
+          pathlib.Path(os.environ["RUNNER_TEMP"], "futverse-v16.1.2.patch").write_bytes(base64.b64decode(encoded))
           PY
           (cd "$PROJECT" && patch -p1 --forward < "$RUNNER_TEMP/futverse-v16.1.2.patch")
           echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
