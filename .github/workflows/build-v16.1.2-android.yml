@@ -194,50 +194,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader -no-snapshot-load -no-snapshot-save -noaudio -no-boot-anim -no-metrics
           disable-animations: true
           emulator-boot-timeout: 600
-          script: |
-            set -eu
-            mkdir -p "${{ runner.temp }}/futverse-android-diagnostics"
-            if ! timeout 120 adb wait-for-device; then
-              adb devices -l > "${{ runner.temp }}/futverse-android-diagnostics/adb-devices.txt" || true
-              echo "Android emulator did not become available within 120 seconds."
-              exit 1
-            fi
-            if ! timeout 180 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 1; done'; then
-              adb devices -l > "${{ runner.temp }}/futverse-android-diagnostics/adb-devices.txt" || true
-              adb logcat -d -v time > "${{ runner.temp }}/futverse-android-diagnostics/emulator-boot-logcat.txt" || true
-              echo "Android emulator did not finish booting within 180 seconds."
-              exit 1
-            fi
-            adb install -r "$FUTVERSE_APK"
-            adb shell am force-stop com.futverse.app || true
-            adb logcat -c
-            adb shell monkey -p com.futverse.app 1
-            READY=0
-            for attempt in $(seq 1 75); do
-              if ! adb shell pidof com.futverse.app >/dev/null 2>&1; then
-                echo "Futverse process is not running after launch attempt $attempt."
-                break
-              fi
-              if adb logcat -d -s FUTVERSE_BOOT:I | grep -q 'FUTVERSE_WEB_READY'; then
-                READY=1
-                break
-              fi
-              sleep 1
-            done
-            adb logcat -d -b crash -v time > "${{ runner.temp }}/futverse-android-diagnostics/crash-buffer.txt"
-            adb logcat -d -v time -s FUTVERSE_BOOT:E AndroidRuntime:E chromium:E WebViewFactory:E > "${{ runner.temp }}/futverse-android-diagnostics/startup-errors.txt"
-            if [ "$READY" -ne 1 ]; then
-              adb logcat -d -v time > "${{ runner.temp }}/futverse-android-diagnostics/full-logcat.txt"
-              adb shell screencap -p /sdcard/futverse-startup.png || true
-              adb pull /sdcard/futverse-startup.png "${{ runner.temp }}/futverse-android-diagnostics/" || true
-              echo "Futverse did not report FUTVERSE_WEB_READY. APK remains available as experimental."
-              exit 1
-            fi
-            adb shell dumpsys activity activities > "${{ runner.temp }}/futverse-android-diagnostics/activities.txt"
-            adb shell screencap -p /sdcard/futverse-startup.png
-            adb pull /sdcard/futverse-startup.png "${{ runner.temp }}/futverse-android-diagnostics/"
-            test -s "${{ runner.temp }}/futverse-android-diagnostics/futverse-startup.png"
-            echo "FUTVERSE_ANDROID_STARTUP_VERIFIED"
+          script: bash .github/scripts/verify-futverse-android.sh
 
       - name: Upload startup diagnostics
         if: always()
