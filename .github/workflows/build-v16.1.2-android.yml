@@ -38,49 +38,53 @@ jobs:
           PROJECT="$RUNNER_TEMP/futverse-v16.1.2/Futverse-V16.1.1-Project"
           test -d "$PROJECT"
           python3 - <<'PY'
-          import base64, pathlib, zlib, os, string
+          import base64, pathlib, zlib, os
           root = pathlib.Path("patches/futverse-v16.1.2-parts")
           parts = sorted(root.glob("part-*.b64"))
           encoded_parts = [p.read_bytes().strip() for p in parts]
-          alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
           encoded = b"".join(encoded_parts)
+          compressed = bytearray(base64.b64decode(encoded, validate=True))
           try:
-              zlib.decompress(base64.b64decode(encoded, validate=True), 16 + zlib.MAX_WBITS)
-              repaired = encoded
+              patch_bytes = zlib.decompress(compressed, 16 + zlib.MAX_WBITS)
               print("PATCH_DIAG original gzip valid")
           except zlib.error as original_error:
               print(f"PATCH_DIAG original gzip invalid: {original_error}")
-              # Error offset previously localized the first damaged byte to part-03.
               damaged_index = next(i for i,p in enumerate(parts) if p.name == "part-03.b64")
-              damaged = bytearray(encoded_parts[damaged_index])
+              global_start = sum(len(x) for x in encoded_parts[:damaged_index])
               recovered = None
-              for pos in range(80, 121):
-                  old = damaged[pos]
+              alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+              # Scan every character in the identified fragment for a single-symbol transcription error.
+              for local_pos in range(len(encoded_parts[damaged_index])):
+                  global_pos = global_start + local_pos
+                  quartet_start = (global_pos // 4) * 4
+                  quartet = bytearray(encoded[quartet_start:quartet_start+4])
+                  qpos = global_pos % 4
+                  byte_start = (quartet_start // 4) * 3
+                  original_triplet = bytes(compressed[byte_start:byte_start+3])
+                  old = quartet[qpos]
                   for ch in alphabet:
                       if ch == old:
                           continue
-                      damaged[pos] = ch
-                      trial_parts = list(encoded_parts)
-                      trial_parts[damaged_index] = bytes(damaged)
-                      trial = b"".join(trial_parts)
+                      quartet[qpos] = ch
+                      triplet = base64.b64decode(quartet)
+                      compressed[byte_start:byte_start+len(triplet)] = triplet
                       try:
-                          zlib.decompress(base64.b64decode(trial, validate=True), 16 + zlib.MAX_WBITS)
-                          recovered = trial
-                          print(f"PATCH_RECOVERED fragment={parts[damaged_index].name} position={pos} from={chr(old)} to={chr(ch)}")
+                          probe = zlib.decompressobj(16 + zlib.MAX_WBITS)
+                          probe.decompress(compressed[:5000])
+                          patch_bytes = zlib.decompress(compressed, 16 + zlib.MAX_WBITS)
+                          recovered = (local_pos, old, ch)
                           break
-                      except (zlib.error, ValueError):
+                      except zlib.error:
                           pass
                   if recovered is not None:
                       break
-                  damaged[pos] = old
+                  compressed[byte_start:byte_start+3] = original_triplet
               if recovered is None:
-                  raise SystemExit("PATCH_RECOVERY_FAILED: no single-character repair found in part-03 positions 80..120")
-              repaired = recovered
-          patch_bytes = zlib.decompress(base64.b64decode(repaired, validate=True), 16 + zlib.MAX_WBITS)
+                  raise SystemExit("PATCH_RECOVERY_FAILED: no single-character repair found in part-03")
+              print(f"PATCH_RECOVERED fragment=part-03.b64 position={recovered[0]} from={chr(recovered[1])} to={chr(recovered[2])}")
           pathlib.Path(os.environ["RUNNER_TEMP"], "futverse-v16.1.2.patch").write_bytes(patch_bytes)
           print(f"PATCH_READY bytes={len(patch_bytes)}")
-          PY
-          (cd "$PROJECT" && patch -p1 --forward < "$RUNNER_TEMP/futverse-v16.1.2.patch")
+          PY          (cd "$PROJECT" && patch -p1 --forward < "$RUNNER_TEMP/futverse-v16.1.2.patch")
           echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
 
       - name: Set up Node.js 22
