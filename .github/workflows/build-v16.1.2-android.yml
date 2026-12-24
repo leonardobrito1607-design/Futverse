@@ -29,10 +29,10 @@ jobs:
         run: |
           set -euo pipefail
           BASE='Futverse-V16.1.1-Projeto-Android-PWA(2).zip'
-          PATCH_DIR='patches/futverse-v16.1.2-parts'
+          PATCH_DIR='patches/futverse-v16.1.2-rebuilt'
           test -s "$BASE"
           test -d "$PATCH_DIR"
-          test "$(find "$PATCH_DIR" -maxdepth 1 -name 'part-*.b64' | wc -l | tr -d ' ')" -eq 22
+          test "$(find "$PATCH_DIR" -maxdepth 1 -name 'part-*.b64' | wc -l | tr -d ' ')" -eq 8
           mkdir -p "$RUNNER_TEMP/futverse-v16.1.2"
           unzip -q "$BASE" -d "$RUNNER_TEMP/futverse-v16.1.2"
           PROJECT="$RUNNER_TEMP/futverse-v16.1.2/Futverse-V16.1.1-Project"
