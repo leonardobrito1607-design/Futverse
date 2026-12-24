@@ -45,6 +45,7 @@ jobs:
           xz --test "$RUNNER_TEMP/futverse-v16.1.2.patch.xz"
           xz --decompress --stdout "$RUNNER_TEMP/futverse-v16.1.2.patch.xz" > "$RUNNER_TEMP/futverse-v16.1.2.patch"
           (cd "$PROJECT" && patch -p1 --forward < "$RUNNER_TEMP/futverse-v16.1.2.patch")
+          (cd "$PROJECT" && patch -p1 --forward < "$GITHUB_WORKSPACE/patches/futverse-v16.1.2-rebuilt/fix-mainactivity-immersive.patch")
           echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
 
       - name: Set up Node.js 22
