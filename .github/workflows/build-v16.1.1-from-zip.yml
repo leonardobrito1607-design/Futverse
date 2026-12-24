@@ -120,6 +120,14 @@ jobs:
           cp "$APK" android/app/build/outputs/apk/debug/Futverse-V16.1.1.apk
           sha256sum android/app/build/outputs/apk/debug/Futverse-V16.1.1.apk
 
+      - name: Upload APK for user testing (not startup-verified)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-V16.1.1-APK-TESTE-NAO-VALIDADO
+          path: ${{ runner.temp }}/futverse-v16.1.1/Futverse-V16.1.1-Project/android/app/build/outputs/apk/debug/Futverse-V16.1.1.apk
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Package Android startup source for review
         if: always()
         working-directory: ${{ runner.temp }}/futverse-v16.1.1/Futverse-V16.1.1-Project
