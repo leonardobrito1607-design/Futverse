@@ -18,6 +18,7 @@
              mainHandler.postDelayed(startupWatchdog, STARTUP_TIMEOUT_MS);
 @@ -282,6 +282,7 @@
          root.addView(details, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+         root.addView(retry, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
          root.addView(retry, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
          setContentView(root);
 +        applyImmersiveMode();
@@ -44,3 +45,14 @@
                      View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                      | View.SYSTEM_UI_FLAG_FULLSCREEN
                      | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+--- a/FUTVERSE-V16.1.2-CHECKSUMS.sha256
++++ b/FUTVERSE-V16.1.2-CHECKSUMS.sha256
+@@ -1,7 +1,7 @@
+ d89c1693dde070b4df064dc98bd26248ddcabe7a051b52a1c7e238e26a67ade2  VERSION.txt
+ fe5bb535fd0d230b41fa104bf4f5c3424a32c573e8f6ed7870dfc9394a5bbeba  android/app/build.gradle.kts
+ f331d445bab9f83fdd105fcaf905de07ddb08bbc4a2eca2e6e628a25bac9c1ec  android/app/src/main/AndroidManifest.xml
+-12e0778544f11563ebc3708663ebd2e7a5776a527b3d8be8dc248646482f35fa  android/app/src/main/java/com/futverse/app/MainActivity.java
++4929e9a7f8232b46a7f79a0ea0297aaf19ec9f64db60ed17a12a5a572cfabb4b  android/app/src/main/java/com/futverse/app/MainActivity.java
+ 81545af06f0586ce3ee3c3ed36840fc8a5b4c2d7e8cf134ff607a8109efdba80  living-world-engine.js
+ a1b1d8622e48a5e422a93a55992ca2a8345f73f056ba97eaec7e7629a0bfaca  scripts/generate-local-fallback-pngs.cjs
+ 511486199d44e917e3fb3627c471807a557c211be24a603ca75ca6385c1eb60c  pwa/index.html
