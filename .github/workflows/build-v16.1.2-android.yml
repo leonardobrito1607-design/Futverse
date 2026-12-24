@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: futverse-v16.1.2-android-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   android:
@@ -187,8 +187,17 @@ jobs:
           script: |
             set -euo pipefail
             mkdir -p "${{ runner.temp }}/futverse-android-diagnostics"
-            adb wait-for-device
-            adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 1; done'
+            if ! timeout 120 adb wait-for-device; then
+              adb devices -l > "${{ runner.temp }}/futverse-android-diagnostics/adb-devices.txt" || true
+              echo "Android emulator did not become available within 120 seconds."
+              exit 1
+            fi
+            if ! timeout 180 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 1; done'; then
+              adb devices -l > "${{ runner.temp }}/futverse-android-diagnostics/adb-devices.txt" || true
+              adb logcat -d -v time > "${{ runner.temp }}/futverse-android-diagnostics/emulator-boot-logcat.txt" || true
+              echo "Android emulator did not finish booting within 180 seconds."
+              exit 1
+            fi
             adb install -r "$FUTVERSE_APK"
             adb shell am force-stop com.futverse.app || true
             adb logcat -c
