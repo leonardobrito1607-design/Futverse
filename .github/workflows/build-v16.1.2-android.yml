@@ -79,7 +79,7 @@ jobs:
           patch_bytes = zlib.decompress(base64.b64decode(repaired, validate=True), 16 + zlib.MAX_WBITS)
           pathlib.Path(os.environ["RUNNER_TEMP"], "futverse-v16.1.2.patch").write_bytes(patch_bytes)
           print(f"PATCH_READY bytes={len(patch_bytes)}")
-          PYY
+          PY
           (cd "$PROJECT" && patch -p1 --forward < "$RUNNER_TEMP/futverse-v16.1.2.patch")
           echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
 
