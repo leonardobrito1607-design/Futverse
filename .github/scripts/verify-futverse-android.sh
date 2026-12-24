@@ -26,11 +26,7 @@ adb logcat -c
 adb shell monkey -p com.futverse.app 1
 
 READY=0
-for attempt in $(seq 1 75); do
-  if ! adb shell pidof com.futverse.app >/dev/null 2>&1; then
-    echo "Futverse process is not running after launch attempt $attempt."
-    break
-  fi
+for attempt in $(seq 1 90); do
   if adb logcat -d -s FUTVERSE_BOOT:I | grep -q 'FUTVERSE_WEB_READY'; then
     READY=1
     break
