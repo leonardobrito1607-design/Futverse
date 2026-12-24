@@ -18,7 +18,6 @@
              mainHandler.postDelayed(startupWatchdog, STARTUP_TIMEOUT_MS);
 @@ -282,6 +282,7 @@
          root.addView(details, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-         root.addView(retry, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
          root.addView(retry, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
          setContentView(root);
 +        applyImmersiveMode();
