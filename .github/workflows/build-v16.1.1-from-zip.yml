@@ -163,7 +163,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -no-metrics
           disable-animations: true
           script: |
-            set -euxo pipefail
+            set -eux
             APK="${{ runner.temp }}/futverse-v16.1.1/Futverse-V16.1.1-Project/android/app/build/outputs/apk/debug/Futverse-V16.1.1.apk"
             adb install -r "$APK"
             adb shell am force-stop com.futverse.app || true
