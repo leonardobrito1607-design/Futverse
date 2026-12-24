@@ -1,0 +1,46 @@
+--- a/android/app/src/main/java/com/futverse/app/MainActivity.java
++++ b/android/app/src/main/java/com/futverse/app/MainActivity.java
+@@ -68,7 +68,6 @@
+         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+             getWindow().setDecorFitsSystemWindows(false);
+         }
+-        applyImmersiveMode();
+         Log.i(TAG, "Activity created; initializing local WebView assets.");
+         createAndLoadWebView();
+     }
+@@ -198,6 +197,7 @@
+             });
+ 
+             setContentView(next);
++            applyImmersiveMode();
+             next.loadUrl(START_URL);
+             mainHandler.removeCallbacks(startupWatchdog);
+             mainHandler.postDelayed(startupWatchdog, STARTUP_TIMEOUT_MS);
+@@ -282,6 +282,7 @@
+         root.addView(details, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+         root.addView(retry, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+         setContentView(root);
++        applyImmersiveMode();
+         Log.e(TAG, "Recovery screen shown: " + message);
+     }
+ 
+@@ -303,14 +304,17 @@
+     }
+ 
+     private void applyImmersiveMode() {
++        View decorView = getWindow().getDecorView();
+         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+-            WindowInsetsController controller = getWindow().getInsetsController();
++            // The insets controller is only available after the decor view is attached.
++            // Calling Window.getInsetsController() during onCreate can crash on Android 11+.
++            WindowInsetsController controller = decorView.getWindowInsetsController();
+             if (controller != null) {
+                 controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                 controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+             }
+         } else {
+-            getWindow().getDecorView().setSystemUiVisibility(
++            decorView.setSystemUiVisibility(
+                     View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                     | View.SYSTEM_UI_FLAG_FULLSCREEN
+                     | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
