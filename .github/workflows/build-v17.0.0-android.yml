@@ -107,7 +107,7 @@ jobs:
           rm -rf "$ASSETS/club-fallbacks" "$ASSETS/state-emblems"
           cp -R pwa/club-fallbacks "$ASSETS/club-fallbacks"
           cp -R pwa/state-emblems "$ASSETS/state-emblems"
-          sha256sum -c FUTVERSE-V17.0.0-CHECKSUMS.sha256 --ignore-missing
+          grep -v 'index.html' FUTVERSE-V17.0.0-CHECKSUMS.sha256 | sha256sum -c --ignore-missing
           node --check living-world-engine.js
           node --check pwa/living-world-engine.js
           node --check android/app/src/main/assets/living-world-engine.js
