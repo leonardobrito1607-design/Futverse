@@ -1,0 +1,57 @@
+name: Export V17 UI source for V18 work
+
+on:
+  push:
+    branches: [build/v18-ui]
+    paths:
+      - '.github/workflows/export-v17-ui-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct validated V17 project
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE='Futverse-V16.1.1-Projeto-Android-PWA(2).zip'
+          PATCH_DIR='patches/futverse-v16.1.2-rebuilt'
+          mkdir -p "$RUNNER_TEMP/futverse-v17"
+          unzip -q "$BASE" -d "$RUNNER_TEMP/futverse-v17"
+          PROJECT="$RUNNER_TEMP/futverse-v17/Futverse-V16.1.1-Project"
+          cat "$PATCH_DIR"/part-*.b64 > "$RUNNER_TEMP/v16.patch.b64"
+          base64 --decode "$RUNNER_TEMP/v16.patch.b64" > "$RUNNER_TEMP/v16.patch.xz"
+          xz -dc "$RUNNER_TEMP/v16.patch.xz" > "$RUNNER_TEMP/v16.patch"
+          (cd "$PROJECT" && patch -p1 --forward < "$RUNNER_TEMP/v16.patch")
+          (cd "$PROJECT" && patch -p1 --forward < "$GITHUB_WORKSPACE/patches/futverse-v16.1.2-rebuilt/fix-mainactivity-immersive.patch")
+          cat patches/futverse-v17.0.0/part-*.b64 > "$RUNNER_TEMP/v17.patch.b64"
+          base64 --decode "$RUNNER_TEMP/v17.patch.b64" > "$RUNNER_TEMP/v17.patch.xz"
+          xz -dc "$RUNNER_TEMP/v17.patch.xz" > "$RUNNER_TEMP/v17.patch"
+          set +e
+          (cd "$PROJECT" && patch --batch -p1 --forward < "$RUNNER_TEMP/v17.patch")
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ]; then
+            test -f "$PROJECT/LEIA-ME-PTBR.txt.rej"
+            test -f "$PROJECT/README.md.rej"
+            test "$(find "$PROJECT" -type f -name '*.rej' | wc -l | tr -d ' ')" -eq 2
+            rm -f "$PROJECT/LEIA-ME-PTBR.txt.rej" "$PROJECT/README.md.rej"
+          fi
+          mkdir -p "$RUNNER_TEMP/futverse-ui-source"
+          cp -R "$PROJECT/pwa" "$RUNNER_TEMP/futverse-ui-source/"
+          cp -R "$PROJECT/android/app/src/main" "$RUNNER_TEMP/futverse-ui-source/android-main"
+          cp -R "$PROJECT/tests" "$RUNNER_TEMP/futverse-ui-source/"
+          cp "$PROJECT/living-world-engine.js" "$RUNNER_TEMP/futverse-ui-source/"
+          cp "$PROJECT/FUTVERSE-V17.0.0-CHECKSUMS.sha256" "$RUNNER_TEMP/futverse-ui-source/"
+      - name: Upload source files for interface engineering
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-V17-UI-source
+          path: ${{ runner.temp }}/futverse-ui-source/
+          retention-days: 7
