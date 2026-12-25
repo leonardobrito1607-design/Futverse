@@ -78,6 +78,16 @@ jobs:
         run: |
           set -euo pipefail
           cd "$FUTVERSE_PROJECT"
+          node scripts/generate-local-fallback-pngs.cjs
+          ASSETS='android/app/src/main/assets'
+          mkdir -p "$ASSETS"
+          cp pwa/index.html "$ASSETS/index.html"
+          cp pwa/living-world-engine.js "$ASSETS/living-world-engine.js"
+          cp pwa/manifest.webmanifest "$ASSETS/manifest.webmanifest"
+          cp pwa/local-fallback-art-registry.json "$ASSETS/local-fallback-art-registry.json"
+          rm -rf "$ASSETS/club-fallbacks" "$ASSETS/state-emblems"
+          cp -R pwa/club-fallbacks "$ASSETS/club-fallbacks"
+          cp -R pwa/state-emblems "$ASSETS/state-emblems"
           sha256sum -c FUTVERSE-V17.0.0-CHECKSUMS.sha256
           node --check living-world-engine.js
           node --check pwa/living-world-engine.js
