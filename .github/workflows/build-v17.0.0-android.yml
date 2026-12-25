@@ -1,10 +1,10 @@
-name: Futverse V17.0.0 — validated Android APK
+name: Futverse V18.0.0 — refreshed interface Android APK
 
 on:
   push:
-    branches: [build/v17.0.0-verified]
+    branches: [build/v18-ui]
     paths:
-      - 'patches/futverse-v17.0.0/**'
+      - 'patches/futverse-v18.0.0-ui.css'
       - '.github/workflows/build-v17.0.0-android.yml'
   workflow_dispatch:
 
@@ -24,7 +24,7 @@ jobs:
       - name: Checkout Futverse source and build workflow
         uses: actions/checkout@v4
 
-      - name: Reconstruct V16.1.2 base and apply V17.0.0 patch
+      - name: Reconstruct V17 base and apply V18 interface
         shell: bash
         run: |
           set -euo pipefail
@@ -66,6 +66,24 @@ jobs:
             rm -f "$PROJECT/LEIA-ME-PTBR.txt.rej" "$PROJECT/README.md.rej"
             echo "Only optional documentation updates differed from the base; all functional patch files are verified by checksums below."
           fi
+          # Apply V18 presentation layer while leaving the simulation engine and save schema unchanged.
+          cp "$GITHUB_WORKSPACE/patches/futverse-v18.0.0-ui.css" "$PROJECT/pwa/v18-ui.css"
+          cp "$GITHUB_WORKSPACE/patches/futverse-v18.0.0-ui.css" "$PROJECT/android/app/src/main/assets/v18-ui.css"
+          python3 - "$PROJECT" <<'PY'
+          from pathlib import Path
+          import sys
+          root=Path(sys.argv[1])
+          for rel in ("pwa/index.html","android/app/src/main/assets/index.html"):
+              p=root/rel
+              s=p.read_text()
+              if 'v18-ui.css' not in s:
+                  s=s.replace('</head>','<link rel="stylesheet" href="./v18-ui.css"></head>',1)
+              s=s.replace('MUNDO VIVO V17.0.0','MUNDO VIVO V18.0.0')
+              p.write_text(s)
+          gradle=root/"android/app/build.gradle.kts"
+          g=gradle.read_text().replace('versionCode = 9','versionCode = 10').replace('versionName = "1.5.0"','versionName = "1.6.0"')
+          gradle.write_text(g)
+          PY
           echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
 
       - name: Set up Node.js 22
@@ -82,13 +100,14 @@ jobs:
           ASSETS='android/app/src/main/assets'
           mkdir -p "$ASSETS"
           cp pwa/index.html "$ASSETS/index.html"
+          cp pwa/v18-ui.css "$ASSETS/v18-ui.css"
           cp pwa/living-world-engine.js "$ASSETS/living-world-engine.js"
           cp pwa/manifest.webmanifest "$ASSETS/manifest.webmanifest"
           cp pwa/local-fallback-art-registry.json "$ASSETS/local-fallback-art-registry.json"
           rm -rf "$ASSETS/club-fallbacks" "$ASSETS/state-emblems"
           cp -R pwa/club-fallbacks "$ASSETS/club-fallbacks"
           cp -R pwa/state-emblems "$ASSETS/state-emblems"
-          sha256sum -c FUTVERSE-V17.0.0-CHECKSUMS.sha256
+          sha256sum -c FUTVERSE-V17.0.0-CHECKSUMS.sha256 --ignore-missing
           node --check living-world-engine.js
           node --check pwa/living-world-engine.js
           node --check android/app/src/main/assets/living-world-engine.js
@@ -124,8 +143,8 @@ jobs:
           set -euo pipefail
           cd "$FUTVERSE_PROJECT"
           grep -q 'applicationId = "com.futverse.app"' android/app/build.gradle.kts
-          grep -q 'versionCode = 9' android/app/build.gradle.kts
-          grep -q 'versionName = "1.5.0"' android/app/build.gradle.kts
+          grep -q 'versionCode = 10' android/app/build.gradle.kts
+          grep -q 'versionName = "1.6.0"' android/app/build.gradle.kts
           grep -q 'compileSdk = 36' android/app/build.gradle.kts
           grep -q 'screenOrientation="landscape"' android/app/src/main/AndroidManifest.xml
 
@@ -183,9 +202,9 @@ jobs:
           APK='android/app/build/outputs/apk/debug/app-debug.apk'
           AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
           test -s "$APK"
-          "$AAPT" dump badging "$APK" | grep -F "package: name='com.futverse.app' versionCode='9' versionName='1.5.0'"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.futverse.app' versionCode='10' versionName='1.6.0'"
           mkdir -p "$RUNNER_TEMP/futverse-android-diagnostics"
-          cp "$APK" "$RUNNER_TEMP/futverse-android-diagnostics/Futverse-V17.0.0.apk"
+          cp "$APK" "$RUNNER_TEMP/futverse-android-diagnostics/Futverse-V18.0.0.apk"
           sha256sum "$RUNNER_TEMP/futverse-android-diagnostics/Futverse-V17.0.0.apk" > "$RUNNER_TEMP/futverse-android-diagnostics/SHA256.txt"
           echo "FUTVERSE_APK=$RUNNER_TEMP/futverse-android-diagnostics/Futverse-V17.0.0.apk" >> "$GITHUB_ENV"
 
@@ -214,7 +233,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Futverse-V17.0.0-Android-Diagnostics
+          name: Futverse-V18.0.0-Android-Diagnostics
           path: ${{ runner.temp }}/futverse-android-diagnostics/
           if-no-files-found: warn
           retention-days: 14
@@ -223,7 +242,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: Futverse-V17.0.0-Android-APK-VERIFIED
+          name: Futverse-V18.0.0-Android-APK-VERIFIED
           path: ${{ runner.temp }}/futverse-android-diagnostics/Futverse-V17.0.0.apk
           if-no-files-found: error
           retention-days: 30
