@@ -50,7 +50,21 @@ jobs:
           base64 --decode "$RUNNER_TEMP/v17.0.0.patch.xz.b64" > "$RUNNER_TEMP/v17.0.0.patch.xz"
           xz --test "$RUNNER_TEMP/v17.0.0.patch.xz"
           xz --decompress --stdout "$RUNNER_TEMP/v17.0.0.patch.xz" > "$RUNNER_TEMP/v17.0.0.patch"
-          (cd "$PROJECT" && patch -p1 --forward < "$RUNNER_TEMP/v17.0.0.patch")
+          set +e
+          (cd "$PROJECT" && patch --batch -p1 --forward < "$RUNNER_TEMP/v17.0.0.patch")
+          PATCH_STATUS=$?
+          set -e
+          if [ "$PATCH_STATUS" -ne 0 ]; then
+            REJECTS="$(cd "$PROJECT" && find . -type f -name '*.rej' -printf '%P\\n' | sort)"
+            EXPECTED_REJECTS="$(printf '%s\\n' 'LEIA-ME-PTBR.txt.rej' 'README.md.rej')"
+            if [ "$REJECTS" != "$EXPECTED_REJECTS" ]; then
+              echo "Unexpected V17 patch rejects:" >&2
+              printf '%s\\n' "$REJECTS" >&2
+              exit 1
+            fi
+            rm -f "$PROJECT/LEIA-ME-PTBR.txt.rej" "$PROJECT/README.md.rej"
+            echo "Only optional documentation updates differed from the base; all functional patch files are verified by checksums below."
+          fi
           echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
 
       - name: Set up Node.js 22
