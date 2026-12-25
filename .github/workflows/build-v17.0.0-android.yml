@@ -55,11 +55,12 @@ jobs:
           PATCH_STATUS=$?
           set -e
           if [ "$PATCH_STATUS" -ne 0 ]; then
-            REJECTS="$(cd "$PROJECT" && find . -type f -name '*.rej' -printf '%P\\n' | sort)"
-            EXPECTED_REJECTS="$(printf '%s\\n' 'LEIA-ME-PTBR.txt.rej' 'README.md.rej')"
-            if [ "$REJECTS" != "$EXPECTED_REJECTS" ]; then
-              echo "Unexpected V17 patch rejects:" >&2
-              printf '%s\\n' "$REJECTS" >&2
+            test -f "$PROJECT/LEIA-ME-PTBR.txt.rej"
+            test -f "$PROJECT/README.md.rej"
+            REJECT_COUNT="$(find "$PROJECT" -type f -name '*.rej' | wc -l | tr -d ' ')"
+            if [ "$REJECT_COUNT" -ne 2 ]; then
+              echo "Unexpected V17 patch rejects: $REJECT_COUNT files" >&2
+              find "$PROJECT" -type f -name '*.rej' >&2
               exit 1
             fi
             rm -f "$PROJECT/LEIA-ME-PTBR.txt.rej" "$PROJECT/README.md.rej"
