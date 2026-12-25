@@ -1,0 +1,195 @@
+name: Futverse V17.0.0 — validated Android APK
+
+on:
+  push:
+    branches: [build/v17.0.0-verified]
+    paths:
+      - 'patches/futverse-v17.0.0/**'
+      - '.github/workflows/build-v17.0.0-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: futverse-v17-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-build-and-launch:
+    name: Validate source, compile and launch Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout Futverse source and build workflow
+        uses: actions/checkout@v4
+
+      - name: Reconstruct V16.1.2 base and apply V17.0.0 patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE='Futverse-V16.1.1-Projeto-Android-PWA(2).zip'
+          PATCH_DIR='patches/futverse-v16.1.2-rebuilt'
+          test -s "$BASE"
+          test -d "$PATCH_DIR"
+          test "$(find "$PATCH_DIR" -maxdepth 1 -name 'part-*.b64' | wc -l | tr -d ' ')" -eq 8
+          mkdir -p "$RUNNER_TEMP/futverse-v17"
+          unzip -q "$BASE" -d "$RUNNER_TEMP/futverse-v17"
+          PROJECT="$RUNNER_TEMP/futverse-v17/Futverse-V16.1.1-Project"
+          test -d "$PROJECT"
+          cat "$PATCH_DIR"/part-*.b64 > "$RUNNER_TEMP/v16.1.2.patch.xz.b64"
+          base64 --decode "$RUNNER_TEMP/v16.1.2.patch.xz.b64" > "$RUNNER_TEMP/v16.1.2.patch.xz"
+          echo '78cfd9c347bf404558ee3d8a20e893ef7ef913600e8204cdf996345cc27e6901  '"$RUNNER_TEMP"'/v16.1.2.patch.xz' | sha256sum --check
+          xz --test "$RUNNER_TEMP/v16.1.2.patch.xz"
+          xz --decompress --stdout "$RUNNER_TEMP/v16.1.2.patch.xz" > "$RUNNER_TEMP/v16.1.2.patch"
+          (cd "$PROJECT" && patch -p1 --forward < "$RUNNER_TEMP/v16.1.2.patch")
+          (cd "$PROJECT" && patch -p1 --forward < "$GITHUB_WORKSPACE/patches/futverse-v16.1.2-rebuilt/fix-mainactivity-immersive.patch")
+          V17_PATCH_DIR='patches/futverse-v17.0.0'
+          test "$(find "$V17_PATCH_DIR" -maxdepth 1 -name 'part-*.b64' | wc -l | tr -d ' ')" -eq 4
+          cat "$V17_PATCH_DIR"/part-*.b64 > "$RUNNER_TEMP/v17.0.0.patch.xz.b64"
+          base64 --decode "$RUNNER_TEMP/v17.0.0.patch.xz.b64" > "$RUNNER_TEMP/v17.0.0.patch.xz"
+          xz --test "$RUNNER_TEMP/v17.0.0.patch.xz"
+          xz --decompress --stdout "$RUNNER_TEMP/v17.0.0.patch.xz" > "$RUNNER_TEMP/v17.0.0.patch"
+          (cd "$PROJECT" && patch -p1 --forward < "$RUNNER_TEMP/v17.0.0.patch")
+          echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify checksums, JavaScript syntax and Android/PWA parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$FUTVERSE_PROJECT"
+          sha256sum -c FUTVERSE-V17.0.0-CHECKSUMS.sha256
+          node --check living-world-engine.js
+          node --check pwa/living-world-engine.js
+          node --check android/app/src/main/assets/living-world-engine.js
+          node --check pwa/service-worker.js
+          cmp living-world-engine.js pwa/living-world-engine.js
+          cmp living-world-engine.js android/app/src/main/assets/living-world-engine.js
+          cmp pwa/index.html android/app/src/main/assets/index.html
+          cmp pwa/manifest.webmanifest android/app/src/main/assets/manifest.webmanifest
+
+      - name: Run 2027 database coverage tests
+        working-directory: ${{ env.FUTVERSE_PROJECT }}
+        run: node tests/data-coverage-2027.test.cjs
+
+      - name: Run squad strength and real-player preservation tests
+        working-directory: ${{ env.FUTVERSE_PROJECT }}
+        run: node tests/squad-strength.test.cjs
+
+      - name: Run 200-season Living World stress test
+        working-directory: ${{ env.FUTVERSE_PROJECT }}
+        run: node tests/living-world.test.js
+
+      - name: Run save migration and core regression tests
+        working-directory: ${{ env.FUTVERSE_PROJECT }}
+        run: node tests/core-regression.test.cjs
+
+      - name: Run startup safety tests
+        working-directory: ${{ env.FUTVERSE_PROJECT }}
+        run: node tests/startup-safety.test.cjs
+
+      - name: Verify Android package identity and version
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$FUTVERSE_PROJECT"
+          grep -q 'applicationId = "com.futverse.app"' android/app/build.gradle.kts
+          grep -q 'versionCode = 9' android/app/build.gradle.kts
+          grep -q 'versionName = "1.5.0"' android/app/build.gradle.kts
+          grep -q 'compileSdk = 36' android/app/build.gradle.kts
+          grep -q 'screenOrientation="landscape"' android/app/src/main/AndroidManifest.xml
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK and emulator packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          fi
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+            "platforms;android-36" "build-tools;36.0.0" "platform-tools" \
+            "emulator" "system-images;android-35;google_apis;x86_64"
+          test -d "$SDK_ROOT/system-images/android-35/google_apis/x86_64"
+
+      - name: Set up Gradle 9.6.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.1'
+
+      - name: Compile debug APK
+        working-directory: ${{ env.FUTVERSE_PROJECT }}
+        run: gradle -p android --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Verify APK metadata and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$FUTVERSE_PROJECT"
+          APK='android/app/build/outputs/apk/debug/app-debug.apk'
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          test -s "$APK"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.futverse.app' versionCode='9' versionName='1.5.0'"
+          mkdir -p "$RUNNER_TEMP/futverse-android-diagnostics"
+          cp "$APK" "$RUNNER_TEMP/futverse-android-diagnostics/Futverse-V17.0.0.apk"
+          sha256sum "$RUNNER_TEMP/futverse-android-diagnostics/Futverse-V17.0.0.apk" > "$RUNNER_TEMP/futverse-android-diagnostics/SHA256.txt"
+          echo "FUTVERSE_APK=$RUNNER_TEMP/futverse-android-diagnostics/Futverse-V17.0.0.apk" >> "$GITHUB_ENV"
+
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -e /dev/kvm
+          sudo chmod 666 /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+
+      - name: Install and launch APK; verify visible Futverse launcher
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader -no-snapshot-load -no-snapshot-save -noaudio -no-boot-anim -no-metrics
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: bash .github/scripts/verify-futverse-android.sh
+
+      - name: Upload Android startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-V17.0.0-Android-Diagnostics
+          path: ${{ runner.temp }}/futverse-android-diagnostics/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Publish verified Futverse APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-V17.0.0-Android-APK-VERIFIED
+          path: ${{ runner.temp }}/futverse-android-diagnostics/Futverse-V17.0.0.apk
+          if-no-files-found: error
+          retention-days: 30
