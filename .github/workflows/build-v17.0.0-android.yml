@@ -205,8 +205,8 @@ jobs:
           "$AAPT" dump badging "$APK" | grep -F "package: name='com.futverse.app' versionCode='10' versionName='1.6.0'"
           mkdir -p "$RUNNER_TEMP/futverse-android-diagnostics"
           cp "$APK" "$RUNNER_TEMP/futverse-android-diagnostics/Futverse-V18.0.0.apk"
-          sha256sum "$RUNNER_TEMP/futverse-android-diagnostics/Futverse-V17.0.0.apk" > "$RUNNER_TEMP/futverse-android-diagnostics/SHA256.txt"
-          echo "FUTVERSE_APK=$RUNNER_TEMP/futverse-android-diagnostics/Futverse-V17.0.0.apk" >> "$GITHUB_ENV"
+          sha256sum "$RUNNER_TEMP/futverse-android-diagnostics/Futverse-V18.0.0.apk" > "$RUNNER_TEMP/futverse-android-diagnostics/SHA256.txt"
+          echo "FUTVERSE_APK=$RUNNER_TEMP/futverse-android-diagnostics/Futverse-V18.0.0.apk" >> "$GITHUB_ENV"
 
       - name: Enable KVM for Android emulator
         run: |
@@ -243,6 +243,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Futverse-V18.0.0-Android-APK-VERIFIED
-          path: ${{ runner.temp }}/futverse-android-diagnostics/Futverse-V17.0.0.apk
+          path: ${{ runner.temp }}/futverse-android-diagnostics/Futverse-V18.0.0.apk
           if-no-files-found: error
           retention-days: 30
