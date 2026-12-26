@@ -23,5 +23,6 @@ assert.match(host, /showCareerDashboard\(json: String\)/);
 assert.match(activity, /onCareerDashboardSnapshot\(String json\)/);
 assert.match(activity, /runNativeCareerDashboardAction/);
 assert.match(activity, /showNativeCareerMenu/);
+assert.match(activity, /api\.snapshot\(\)/);
 assert.match(activity, /FutverseNativeCareer/);
 console.log('Native career dashboard integration tests passed.');
