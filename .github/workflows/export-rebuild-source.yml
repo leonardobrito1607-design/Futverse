@@ -46,6 +46,12 @@ jobs:
             test -f "$PROJECT/README.md.rej"
             rm -f "$PROJECT/LEIA-ME-PTBR.txt.rej" "$PROJECT/README.md.rej"
           fi
+          # Apply the measured single-pass roster-index optimization.
+          (cd "$PROJECT" && patch -p1 --forward < "$GITHUB_WORKSPACE/patches/second-major/ensure-squads-single-pass.patch")
+          # Keep the runtime copies byte-identical to the tested root engine.
+          cp "$PROJECT/living-world-engine.js" "$PROJECT/pwa/living-world-engine.js"
+          cp "$PROJECT/living-world-engine.js" "$PROJECT/android/app/src/main/assets/living-world-engine.js"
+          cp "$GITHUB_WORKSPACE/tests/living-world-benchmark.cjs" "$PROJECT/tests/living-world-benchmark.cjs"
           mkdir -p "$PROJECT/pwa" "$PROJECT/android/app/src/main/assets"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/android/app/src/main/assets/v18-ui.css"
