@@ -48,6 +48,8 @@ assert.equal(latePlayer.apps,0,'late signing must not receive match appearances 
 const refreshed=Engine.refreshCompetitionRegistration(state,clubs[0],'default_25',competitions);
 assert.ok(refreshed.players.some(p=>p.id===latePlayer.id),'explicit registration refresh must admit eligible late signing');
 assert.equal(Engine.competitionRegistration(state,clubs[0],'default_25',competitions).count,25,'refreshed list must remain fixed at the configured limit');
+// Isolate the post-refresh fixture: appearances from the earlier, pre-refresh match remain valid historical stats.
+for(const player of world.players)player.apps=0;
 const savedRegistrations=JSON.parse(JSON.stringify(state.competitionRegistrations));
 assert.deepEqual(JSON.parse(JSON.stringify(state.competitionRegistrations)),savedRegistrations,'registration lists must survive save serialization');
 const clubRosterBefore=Engine.getSquad(state,clubs[0]).length;
