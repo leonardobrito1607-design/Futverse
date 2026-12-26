@@ -11,7 +11,7 @@ api_anchor = "  const api={"
 if "function preview(raw)" not in source:
     if source.count(api_anchor) != 1:
         raise SystemExit("Refusing unrecognized FutverseShell API insertion point")
-    source = source.replace(api_anchor, module + "\\n" + api_anchor, 1)
+    source = source.replace(api_anchor, module + "\n" + api_anchor, 1)
 if "previewStorageSnapshot:" not in source:
     if source.count(api_anchor) != 1:
         raise SystemExit("Refusing unrecognized snapshot preview insertion point")
