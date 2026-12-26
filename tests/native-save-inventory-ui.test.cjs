@@ -1,0 +1,11 @@
+const fs=require('fs'),assert=require('assert'),path=require('path');
+const root=process.argv[2];
+const screen=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/presentation/NativeSaveSelectionScreen.kt'),'utf8');
+const mapper=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/presentation/NativeSaveInventoryMapper.kt'),'utf8');
+assert(screen.includes('recoveryWarning: String? = null'),'screen must accept recovery warning');
+assert(screen.includes('if (!recoveryWarning.isNullOrBlank())'),'screen must display recovery warning');
+assert(screen.includes('save.isActive'),'screen must identify active career');
+assert(mapper.includes('records.filter { it.status == "valid" }'),'only validated saves may become selectable');
+assert(mapper.includes('metadataOnlyIds') && mapper.includes('unclassifiedKeys'),'orphan metadata and unknown keys must be surfaced');
+assert(mapper.includes('activeId.takeIf'),'active slot must be retained when valid');
+console.log('PASS: native save UI only exposes valid saves and surfaces recovery warnings.');
