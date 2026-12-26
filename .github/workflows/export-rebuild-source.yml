@@ -49,6 +49,7 @@ jobs:
           # Apply the measured single-pass player indexes in squad, archive and youth passes.
           python3 "$GITHUB_WORKSPACE/scripts/apply-living-world-optimization.py" "$PROJECT/living-world-engine.js"
           # Make save import fail closed: never report success when persistence fails.
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-save-import-safety.py"
           python3 "$GITHUB_WORKSPACE/scripts/apply-save-import-safety.py" "$PROJECT/pwa/index.html"
           cp "$PROJECT/pwa/index.html" "$PROJECT/android/app/src/main/assets/index.html"
           # Keep the runtime copies byte-identical to the tested root engine.
