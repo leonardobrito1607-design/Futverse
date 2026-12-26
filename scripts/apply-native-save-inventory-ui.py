@@ -74,7 +74,7 @@ fun LegacySaveInventory.toNativeSaveInventoryUiState(): NativeSaveInventoryUiSta
     return NativeSaveInventoryUiState(
         saves = saves,
         activeSaveId = activeId.takeIf { id -> valid.any { it.id == id } },
-        recoveryWarning = warnings.joinToString(" ").ifBlank { null }
+        recoveryWarning = warnings.joinToString(" ").takeIf { it.isNotBlank() }
     )
 }
 '''
