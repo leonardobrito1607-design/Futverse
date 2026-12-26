@@ -76,6 +76,11 @@ assert.equal(filteredCompetitions.items[0].id, 'liberta');
 assert.equal(competitions.items.find(item => item.id === 'liberta').detail, '1 fase • concluída');
 
 
+for (const route of ['competitions','calendar','clubs','strength']) {
+  const snapshot = vm.runInContext('nativeCareerSectionSnapshot("' + route + '")', context);
+  assert.equal(snapshot.parentRoute, 'home', route + ' must return to the career dashboard');
+}
+
 const calendar = vm.runInContext('nativeCareerSectionSnapshot("calendar")', context);
 assert.equal(calendar.total, 2);
 assert.equal(calendar.items[0].title, 'Santos  ×  Flamengo');
