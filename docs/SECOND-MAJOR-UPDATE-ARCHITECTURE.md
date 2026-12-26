@@ -1,53 +1,81 @@
 # Futverse — Segunda Grande Atualização
-## Arquitetura proposta e critérios de aceitação
+## Reconstrução integral do jogo mobile
 
-**Branch de trabalho:** `rebuild/second-major-native-mobile`  
-**Base funcional:** V17.0.0 / pacote Android atual 1.6.x  
-**Objetivo:** substituir a experiência visual baseada em página web por uma interface Android de jogo mobile, sem perder o simulador, os dados e os saves existentes.
+**Branch:** `rebuild/second-major-native-mobile`  
+**Escopo:** reconstrução completa de produto, arquitetura, sistemas, dados, simulação, interface e experiência Android. Não é uma atualização apenas visual.
 
-## Diagnóstico confirmado
+## Visão e objetivo
 
-O aplicativo Android atual instancia uma `WebView` em tela cheia e carrega `assets/index.html`. O HTML contém o menu inicial, navegação, layout e todas as telas do simulador. A Activity Java trata inicialização, modo imersivo, seleção/importação/exportação de arquivos e uma pequena ponte Android.
+Transformar o Futverse em um jogo mobile de gerenciamento de futebol com acabamento, desempenho, estabilidade e experiência comparáveis aos de um título comercial distribuído pela Google Play Store. O objetivo é que o jogador sinta que está usando um jogo Android de verdade, e não um site aberto dentro de um aplicativo.
 
-Portanto, apesar de existir um APK Android, a interface principal ainda é renderizada como uma aplicação web. Ajustes adicionais de CSS não resolvem a diferença de experiência solicitada.
+A reconstrução deve rever tudo que compõe o jogo. Não presumir que a arquitetura atual ou o motor atual precisam ser mantidos intactos. Cada sistema será auditado e a decisão será preservar, otimizar, reescrever ou remover com base em qualidade, desempenho, utilidade e integridade dos dados.
 
-## Direção técnica
+## Diagnóstico atual
 
-1. **Interface Android nativa:** reconstruir telas e componentes com Kotlin e Jetpack Compose. A interface visível não será uma página HTML dentro de uma WebView.
-2. **Motor de simulação preservado inicialmente:** manter o motor JavaScript como camada de domínio isolada e não visual, executada por um runtime incorporado/oculto enquanto as APIs são migradas e estabilizadas. Nenhuma WebView será usada para desenhar a interface apresentada ao jogador.
-3. **Ponte tipada:** definir contratos explícitos para leitura de estado, competições, clubes, calendário, força dos elencos e comandos de simulação. Evitar acoplamento a seletores HTML, cliques artificiais ou parsing de texto de telas.
-4. **Compatibilidade de saves:** manter a chave legada `footballUniverse2027`, os slots `futverseCareerSlotV1_*`, metadados, backups JSON e formatos existentes. Migrações devem ser versionadas, idempotentes e testadas com cópias reais de saves.
-5. **Android:** manter pacote `com.futverse.app`, orientação paisagem, modo imersivo e fluxo de backup/restauração. A interface deve respeitar recortes, proporções e diferentes resoluções landscape.
-6. **Identidade visual:** base azul-marinho/verde-limão já aprovada, acabamento de jogo de gerenciamento de futebol, painéis densos mas legíveis, escudos nítidos, tipografia consistente, animações discretas e navegação de jogo — sem aparência de site.
+A versão Android existente desenha a interface principal por meio de uma WebView que carrega HTML. Isso explica parte da aparência de navegador e também cria limites de integração e otimização. A solução final não deve depender de uma página web para apresentar o jogo.
 
-## Ordem de reconstrução
+## Escopo da reconstrução
 
-- Fundação: tema, escalas, tipografia, componentes, navegação, estado global e acessibilidade.
-- Entrada: splash, menu principal, configurações e central de carreiras/saves.
-- Núcleo do jogo: painel da carreira, visão geral do clube, elenco e calendário.
-- Mundo: países, competições nacionais/internacionais/intercontinentais, tabelas e páginas de competição.
-- Gestão: clubes, força/evolução, transferências, estatísticas, temporada e integridade.
-- Acabamento: áudio, transições, feedback, estados vazios, carregamento, erros recuperáveis e desempenho.
+1. **Arquitetura e plataforma:** migrar para arquitetura Android nativa, com Kotlin e Jetpack Compose para interface; separar apresentação, domínio, simulação, persistência, rede/recursos e serviços de plataforma.
+2. **Motor de simulação:** auditar e otimizar o motor inteiro. Reescrever módulos quando necessário, com testes de equivalência e regressão para preservar regras, resultados esperados e profundidade da simulação. Não manter JavaScript apenas por conveniência se ele se tornar gargalo; qualquer runtime legado é temporário e só pode permanecer se medições comprovarem que é adequado.
+3. **Dados e mundo do futebol:** revisar esquema, normalização, carregamento, índices, memória, atualizações e consistência de clubes, jogadores, elencos, competições, calendários, regras e histórico. Remover duplicações, dados inúteis e metadados supérfluos sem empobrecer o universo jogável.
+4. **Sistemas de jogo:** revisar carreira, temporada, partidas, calendário, competições, transferências, finanças, evolução, força dos elencos, estatísticas, notícias/eventos, configurações e demais sistemas existentes. Cada recurso deve ter propósito claro, desempenho medido e integração coerente.
+5. **Interface e experiência:** construir navegação e telas nativas, com fluxo de jogo, painéis, hierarquia visual, transições, feedback, estados de carregamento/erro e componentes responsivos à paisagem. Seguir as referências visuais selecionadas, em vez de usar imagens apenas como inspiração vaga.
+6. **Desempenho e recursos:** medir tempo de inicialização, tempo de troca de tela, duração da simulação, uso de CPU/RAM, armazenamento, tamanho do pacote, consumo de bateria e travamentos. Definir metas após estabelecer uma linha de base em aparelhos e emuladores representativos.
+7. **Experiência Android:** orientação paisagem, modo imersivo, tratamento de ciclo de vida, pausa/retomada, áudio, vibração/feedback quando apropriado, permissões mínimas, acessibilidade, restauração após encerramento e comportamento offline conforme os recursos do jogo.
+8. **Qualidade de produto:** ícone, splash screen, nome, versão, assinatura, política de privacidade se houver coleta de dados, página de loja, screenshots e requisitos de distribuição serão revisados antes de uma eventual publicação. Não afirmar que o jogo está publicado ou pronto para a Play Store sem cumprir os processos reais de conta, assinatura, políticas e testes do Google Play.
 
-## Regras de preservação
+## Simplificação com critério
 
-- Não substituir nem simplificar a simulação para facilitar a interface.
-- Não remover clubes, competições, jogadores, regras, calendários ou funcionalidades existentes sem decisão explícita.
-- Não apagar nem sobrescrever saves do usuário durante testes.
-- Não mudar a versão instalada em produção até haver uma compilação candidata aprovada.
-- Trabalhar em branch isolada; a V18 e a base funcional permanecem intactas.
+“Retirar informações desnecessárias” significa:
+- remover duplicações, telas redundantes, indicadores sem utilidade, logs expostos ao jogador, controles confusos e conteúdo técnico que não pertence à experiência normal;
+- consolidar informações relacionadas e mostrar detalhes avançados apenas quando necessários;
+- reduzir processamento repetido, payloads, consultas, cópias em memória e assets duplicados;
+- preservar dados históricos e ferramentas importantes para a simulação;
+- não apagar funcionalidades importantes nem dados dos saves apenas para reduzir tamanho.
+
+Toda remoção precisa de inventário, justificativa e teste de regressão.
+
+## Preservação e migração
+
+- Preservar o pacote Android `com.futverse.app`, salvo decisão técnica fundamentada.
+- Inventariar formatos de carreira e salvamento antes de qualquer migração.
+- Criar migrações versionadas, idempotentes, com backup e rollback.
+- Testar importação, exportação e round-trip de cópias reais de saves.
+- Nunca usar ou sobrescrever saves pessoais durante testes automatizados.
+- Manter a versão atual intacta em sua branch; desenvolver a reconstrução isoladamente.
+- Nenhuma decisão de arquitetura deve ser tratada como definitiva antes de protótipo, medição e revisão.
+
+## Etapas de trabalho
+
+1. Inventário completo do código, sistemas, dados, assets, dependências, dívida técnica e formatos de save.
+2. Linha de base de desempenho e matriz de bugs/regressões.
+3. Arquitetura-alvo, protótipos técnicos e decisão sobre reescrita ou migração de cada módulo.
+4. Fundação nativa: navegação, tema, componentes, estado, persistência e serviços Android.
+5. Migração dos sistemas e do motor, com testes de equivalência contínuos.
+6. Migração e validação dos dados do mundo do futebol.
+7. Implementação das telas seguindo as referências aprovadas.
+8. Otimização e testes de carga, longa duração e consumo de recursos.
+9. Testes de compatibilidade de saves, dispositivos, orientação, ciclo de vida e uso offline.
+10. Candidata de release, auditoria final, documentação e pacote de distribuição.
 
 ## Portões obrigatórios de qualidade
 
-1. Compilação limpa e análise estática.
-2. Testes unitários das APIs de domínio e dos comandos.
-3. Testes de regressão do motor, temporadas, competições e força dos elencos.
-4. Testes de importação, exportação, migração e round-trip de saves legados.
-5. Testes de navegação e estado em todas as telas nativas.
-6. Testes de resolução e densidade em pelo menos três perfis landscape.
-7. Instalação, inicialização, navegação e uso prolongado em emulador Android.
-8. Comparação visual tela a tela com as referências selecionadas.
-9. Verificação de que não há WebView visível nem conteúdo HTML usado como interface.
-10. APK final, metadados, checksum, diagnósticos e artefato conferidos antes da entrega.
+- Build reproduzível, análise estática e dependências auditadas.
+- Testes unitários, integração e regressão para todos os sistemas essenciais.
+- Testes de equivalência do motor e simulações longas, incluindo múltiplas temporadas.
+- Cobertura de dados e validação de integridade do universo de clubes/competições/jogadores.
+- Testes de migração, backup, restauração e round-trip dos saves.
+- Testes automatizados e manuais de navegação em todas as telas.
+- Testes em múltiplas resoluções/densidades landscape e dispositivos de desempenho diferente.
+- Perfil de CPU, memória, armazenamento, inicialização, simulação e bateria, com comparação à linha de base.
+- Testes de estabilidade prolongada, retomada após interrupção e tratamento de falhas.
+- Revisão visual tela a tela contra as referências selecionadas.
+- Garantia de que a interface de jogo não é uma WebView disfarçada.
+- APK/AAB, metadados, assinatura, checksum, diagnósticos e artefatos conferidos antes da entrega.
 
-**Definição de pronto:** todos os portões acima aprovados; nenhum erro crítico ou regressão conhecida; saves de teste preservados; e revisão visual das telas principais concluída. Compilar e abrir o APK, isoladamente, não é aprovação.
+## Definição de pronto
+
+O projeto só pode ser chamado de concluído quando todos os sistemas planejados estiverem inventariados e tratados, os portões de qualidade estiverem aprovados, não houver bugs críticos conhecidos, os saves de teste forem preservados e a experiência visual e de desempenho tiver sido validada. Compilar ou abrir o aplicativo não significa que a reconstrução terminou.
+
+**Princípio central:** elevar o Futverse como produto completo. Qualidade, desempenho, profundidade e confiabilidade acima de rapidez ou de uma entrega apenas cosmética.
