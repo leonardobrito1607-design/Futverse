@@ -1,6 +1,6 @@
 const fs=require('fs'),path=require('path'),root=process.argv[2];
 const html=fs.readFileSync(path.join(root,'pwa/index.html'),'utf8');
-const match=html.match(/const exportSaveRaw=id=>\\{([\\s\\S]*?)\\};\\n  const api=/);
+const match=html.match(/const exportSaveRaw=id=>\{([\s\S]*?)\};\n  const api=/);
 if(!match) throw Error('Raw save export API missing');
 const raw=' { "formatVersion":19, "state":{"season":2027} } ';
 const api=new Function('storageKey','safeGet','readData',`return id=>{ ${match[1]} };`)(id=>id==='principal'?'footballUniverse2027':'futverseCareerSlotV1_'+id,key=>key==='footballUniverse2027'?raw:null,key=>key==='footballUniverse2027'?{state:{season:2027}}:null);
