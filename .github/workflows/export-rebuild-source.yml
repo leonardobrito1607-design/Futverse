@@ -46,7 +46,7 @@ jobs:
             test -f "$PROJECT/README.md.rej"
             rm -f "$PROJECT/LEIA-ME-PTBR.txt.rej" "$PROJECT/README.md.rej"
           fi
-          # Apply the measured single-pass roster-index optimization (guarded by source fingerprint).
+          # Apply the measured single-pass player indexes in squad, archive and youth passes.
           python3 "$GITHUB_WORKSPACE/scripts/apply-living-world-optimization.py" "$PROJECT/living-world-engine.js"
           # Keep the runtime copies byte-identical to the tested root engine.
           cp "$PROJECT/living-world-engine.js" "$PROJECT/pwa/living-world-engine.js"
