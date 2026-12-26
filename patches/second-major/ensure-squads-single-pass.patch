@@ -1,0 +1,25 @@
+--- a/living-world-engine.js
++++ b/living-world-engine.js
+@@ -168,12 +168,20 @@
+   function ensureSquads(world, state, competitions, season, regionIndex) {
+     const regions = regionIndex || buildRegionIndex(competitions);
+-    const existingIds = new Set(world.players.map(p=>p.id));
+-    const counts = squadCounts(world);
++    const existingIds = new Set();
++    const counts = new Map();
+     const rosters = new Map();
+-    for(const p of world.players) if(p.status!=='free_agent'&&Number(p.age)<=35) {
+-      if(!rosters.has(p.club)) rosters.set(p.club,[]);
+-      rosters.get(p.club).push(p);
++    // Build the ID, count and roster indexes in one pass. Keep the exact
++    // eligibility predicates of the former two passes to preserve behavior.
++    for(const p of world.players) {
++      existingIds.add(p.id);
++      if(p.club && p.status!=='free_agent' && Number(p.age)<=35) {
++        counts.set(p.club,(counts.get(p.club)||0)+1);
++      }
++      if(p.status!=='free_agent' && Number(p.age)<=35) {
++        if(!rosters.has(p.club)) rosters.set(p.club,[]);
++        rosters.get(p.club).push(p);
++      }
+     }
