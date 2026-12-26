@@ -14,7 +14,7 @@ const world=Engine.ensure(state,competitions);
 for(const club of clubs){
  const roster=world.players.filter(p=>p.club===club&&p.status!=='free_agent');
  let index=0;
- const positions=['GOL','GOL','ZAG','ZAG','ZAG','LAT','LAT','LAT','LAT','VOL','VOL','MC','MC','MEI','MEI','PE','PD','ATA'];
+ const positions=['GOL','ZAG','LAT','VOL','MC','MEI','PE','PD','ATA','ATA','PE','PD','GOL','ZAG','LAT','VOL'];
  while(roster.length<34){
   const position=positions[index%positions.length];
   world.players.push({id:`extra-${club.replace(/\W/g,'')}-${index}`,name:`Reserva ${index}`,club,age:20+(index%10),birthSeason:2000,ageAtBirth:20,position,nationality:'Brasil',overall:45+(index%40),potential:70,value:10,contractYears:2,status:'professional',generated:true,apps:0,goals:0});
