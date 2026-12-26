@@ -28,9 +28,7 @@ assert.equal(restored.players.find(p=>p.id==='p123').overall,78);
 assert.equal(restored.potentialVersion,1,'potential version must persist');
 const distribution=[];
 for(let i=0;i<100;i++){
- const world={seed:'distribution-'+i,potentialVersion:0,players:[{id:'p123',overall:78,potential:97,age:18}]};
- Engine.applyDynamicPotential(world);
- const potential=world.players[0].potential;
+ const potential=career('distribution-'+i).player.potential;
  assert.ok(potential>=78&&potential<=99);
  distribution.push(potential);
 }
