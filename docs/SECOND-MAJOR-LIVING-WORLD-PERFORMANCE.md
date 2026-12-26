@@ -80,3 +80,17 @@ Foi preparada uma alteração pequena em `ensureSquads()`: antes, a função per
 A alteração foi adicionada como patch versionado e o workflow de exportação foi atualizado para aplicá-la após a base V17, sincronizar as três cópias do motor (raiz, PWA e assets Android) e incluir o benchmark no pacote de fonte. O primeiro workflow falhou ao aplicar uma versão inicial do hunk; o patch foi corrigido e a execução de jobs falhos foi solicitada. A validação final depende do resultado dessa nova execução do GitHub Actions.
 
 A otimização não modifica RNG, contratos de jogadores, transferências, evolução, aposentadorias ou regras de temporada. Nenhuma outra otimização foi aplicada.
+
+## Integração na fonte exportada — verificação concluída
+
+O workflow `export-rebuild-source.yml` foi ajustado para aplicar a otimização por um script Python com guarda de versão, sincronizar o motor na raiz/PWA/assets Android e gerar os PNGs de fallback locais no momento da exportação. A primeira tentativa com patch textual falhou por incompatibilidade do hunk após a aplicação do patch V17; foi substituída pelo script de alteração condicionada, que recusa modificar uma versão não reconhecida. A execução seguinte do workflow concluiu com sucesso.
+
+Artefato de fonte validado: workflow run `51889896124`, artifact `17889096952` (`Futverse-Reconstruction-Source`). Após baixar e extrair o artefato, foram confirmados:
+
+- SHA-256 idêntico nas três cópias do motor: `1311b2dc21f68f26b4a793ab65a639b4e835af276446fa9f1eaa66aa8a549d2f`.
+- 443 PNGs de fallback de clubes e 30 emblemas estaduais gerados e presentes também nos assets Android. São artes locais genéricas identificadas como não oficiais; não substituem a validação de escudos oficiais.
+- `node --check` aprovado para as três cópias do motor e para o benchmark.
+- Teste de elencos aprovado; teste de inicialização/segurança aprovado; regressão principal 127/128 (a auditoria de estádios segue pendente); cobertura de dados 2027 aprovada.
+- Benchmark de 10 temporadas aprovado: 1.645 clubes, 33.721 jogadores, 100% de cobertura, cerca de 2,83 s nesta execução.
+
+O teste integral de 200 temporadas continua sem aprovação: o benchmark de 200 temporadas excedeu 240 s e `tests/living-world.test.js` excedeu 300 s. O próximo trabalho deve decompor esse teste para localizar a etapa que cresce ao longo de décadas, sem remover o cenário original nem reduzir seus critérios.
