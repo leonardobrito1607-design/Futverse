@@ -36,6 +36,10 @@ if warning_ui not in source:
     if source.count(warning_anchor) != 1: raise SystemExit("Unrecognized save-selection warning insertion point.")
     source = source.replace(warning_anchor, warning_ui)
 source = source.replace(
+    "Nenhuma carreira encontrada. A lista será conectada ao repositório de saves.",
+    "Nenhuma carreira válida encontrada. Você pode criar uma nova carreira ou recuperar um save existente."
+)
+source = source.replace(
     'val kind = if (save.isPrincipal) "SAVE PRINCIPAL" else "CARREIRA"',
     'val kind = (if (save.isPrincipal) "SAVE PRINCIPAL" else "CARREIRA") + if (save.isActive) " • ATIVA" else ""'
 )
