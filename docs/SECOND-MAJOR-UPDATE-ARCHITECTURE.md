@@ -139,3 +139,28 @@ A seleção de carreiras recebeu ação de backup individual para cada save vál
 - Regressão geral: **127/128**, com a auditoria de estádios como pendência conhecida.
 
 **Não confundir:** o artefato é código-fonte, não APK. A compilação atual não executa `assembleDebug`. O backup foi validado em teste de contrato/harness, mas a gravação no seletor de documentos e a reabertura do arquivo precisam ser testadas em aparelho Android. As telas internas de simulação continuam no WebView legado; não houve migração completa nem validação visual em dispositivo.
+
+## Atualização da reconstrução nativa e validação do motor (26/12/2026)
+
+A implementação avançou desde a etapa de launcher e seleção de carreira. O host Compose agora inclui:
+
+- Painel principal da carreira com dados enviados pelo motor vivo via ponte JavaScript/Android.
+- Seções nativas de competições, calendário, diretório de clubes e ranking de força.
+- Detalhes nativos de competição e clube, com tabelas, grupos, resultados e registros existentes na carreira.
+- Navegação de retorno das seções ao painel e de detalhes à seção de origem.
+- Busca e limites de payloads para listas extensas, evitando enviar o diretório mundial inteiro à UI em uma única atualização.
+
+Os testes de contrato verificam dados, rotas, busca, navegação e sincronização entre PWA e assets Android. O workflow 52001034338 aprovou reconstrução, testes de saves, teste combinado do mundo vivo, compilação Kotlin/Compose, compilação Java e exportação do pacote-fonte.
+
+### Resultado de estresse combinado do motor
+
+O teste original tests/living-world.test.js foi aprovado com 1.645 clubes × 200 temporadas em 23,13 s no runner Linux do GitHub Actions. Ao final: 33.466 jogadores ativos, 5.800 transferências, 11.536 mudanças de treinador, 515.178 aposentadorias, 100% de cobertura de elencos, 100 resumos retidos e 300 notícias. Determinismo, idempotência, round-trip de save e isolamento do RNG passaram. Pico de RSS no runner: 253.732 KiB; esse número não representa consumo medido em Android.
+
+### Limites que continuam abertos
+
+- A maior parte dos fluxos de gestão internos (elenco/formação, táticas, transferências, finanças, centro de partidas e estatísticas) ainda não foi migrada integralmente para Compose.
+- Não houve teste em aparelho físico/emulador nem validação de SAF com arquivos reais.
+- O build executou compilação Kotlin/Java, não assembleDebug; nenhum APK foi produzido.
+- A regressão de domínio conhecida continua em 127/128 por pendência na auditoria de estádios (254 clubes sem estádio confirmado no cadastro). Não preencher com valores genéricos.
+
+A conclusão da interface nativa exige migração dos fluxos restantes, testes de navegação/ciclo de vida em Android, revisão visual contra as referências do projeto e validação de saves em arquivos reais. A aprovação do motor não encerra esses portões.
