@@ -30,6 +30,8 @@ on:
       - 'scripts/apply-native-career-sections.py'
       - 'tests/native-career-sections.test.cjs'
       - 'tests/android-platform-validation.test.cjs'
+      - 'scripts/apply-competition-registration.py'
+      - 'tests/competition-registration.test.cjs'
   workflow_dispatch:
 
 permissions:
