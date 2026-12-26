@@ -1,0 +1,34 @@
+# Futverse — diagnóstico de custo dos testes do mundo vivo
+
+Data: 26/12/2026
+
+## Reexecução e resultado
+
+O teste `tests/living-world.test.js` foi iniciado novamente com limite ampliado de execução e voltou a exceder o tempo disponível. Não foi aprovado nesta reexecução. O código do teste foi inspecionado para localizar a causa estrutural; não houve alteração do motor nesta etapa.
+
+## Carga observada no próprio teste
+
+- A fixture padrão cria 1.645 clubes e suas estruturas de perfil/tabela.
+- O teste principal executa 200 encerramentos de temporada sobre essa mesma base.
+- A rotina verifica o estado de todos os jogadores, unicidade de IDs, cobertura de elencos e invariantes após a simulação.
+- Depois do cenário longo, ainda executa compactação/hidratação do save e verificações de compatibilidade.
+- Um segundo cenário executa 12 temporadas em duas fixtures de 120 clubes para testar determinismo.
+
+A combinação de 1.645 clubes × 200 temporadas é um teste de estresse de longo prazo, não um teste rápido de regressão. Seu tempo elevado não demonstra, por si só, que a simulação está incorreta; também não permite declarar desempenho aprovado.
+
+## Plano de decomposição sem reduzir a cobertura
+
+1. **Smoke rápido:** fixture pequena (por exemplo 20 clubes), uma temporada, invariantes básicos e idempotência.
+2. **Determinismo:** duas fixtures pequenas/médias com mesma seed, comparadas após várias temporadas.
+3. **Escala de temporada:** 1.645 clubes por uma temporada, verificando cobertura de elenco, IDs, limites de jogadores e memória.
+4. **Longevidade:** 200 temporadas em fixture menor, mantendo as verificações de evolução, aposentadoria, transferências, resumos e idempotência.
+5. **Compatibilidade de save:** compact/hydrate em fixtures pequenas e grandes, formatos legados 1/2 e formato atual 3.
+6. **Estresse completo:** manter o cenário original 1.645 × 200 como execução noturna/CI estendida, com timeout explícito e medição de duração/memória.
+
+## Regra de aceitação
+
+A decomposição só será considerada válida quando os testes menores cobrirem os mesmos invariantes do teste original e o teste de estresse completo continuar disponível. Não remover o teste de 200 temporadas, não reduzir silenciosamente o número de clubes e não marcar como aprovado enquanto o teste integral não terminar.
+
+## Próxima otimização a investigar
+
+Instrumentar tempos por etapa dentro de `processSeasonEnd` (evolvePlayers, renewContracts, generateYouth, updateManagers, runTransferMarket, ensureSquads), com profiling desligado por padrão. A medição deve usar a mesma fixture/seed e não alterar a ordem aleatória nem o estado do motor. Só otimizar depois de identificar a etapa dominante e criar teste de equivalência do resultado.
