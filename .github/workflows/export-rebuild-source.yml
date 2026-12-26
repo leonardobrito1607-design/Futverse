@@ -9,6 +9,8 @@ on:
       - 'tests/legacy-save-inventory.test.cjs'
       - 'scripts/apply-native-save-inventory-ui.py'
       - 'tests/native-save-inventory-ui.test.cjs'
+      - 'scripts/apply-native-shell-integration.py'
+      - 'tests/native-shell-integration.test.cjs'
   workflow_dispatch:
 
 permissions:
@@ -59,6 +61,8 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/apply-native-compose-foundation.py" "$PROJECT"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-save-inventory-ui.py"
           python3 "$GITHUB_WORKSPACE/scripts/apply-native-save-inventory-ui.py" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-shell-integration.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-shell-integration.py" "$PROJECT"
           cp "$PROJECT/pwa/index.html" "$PROJECT/android/app/src/main/assets/index.html"
           cp "$PROJECT/living-world-engine.js" "$PROJECT/pwa/living-world-engine.js"
           cp "$PROJECT/living-world-engine.js" "$PROJECT/android/app/src/main/assets/living-world-engine.js"
@@ -75,6 +79,8 @@ jobs:
           node "$PROJECT/tests/legacy-save-inventory.test.cjs" "$PROJECT/pwa/index.html"
           cp "$GITHUB_WORKSPACE/tests/native-save-inventory-ui.test.cjs" "$PROJECT/tests/native-save-inventory-ui.test.cjs"
           node "$PROJECT/tests/native-save-inventory-ui.test.cjs" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/native-shell-integration.test.cjs" "$PROJECT/tests/native-shell-integration.test.cjs"
+          node "$PROJECT/tests/native-shell-integration.test.cjs" "$PROJECT"
           mkdir -p "$PROJECT/pwa" "$PROJECT/android/app/src/main/assets"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/android/app/src/main/assets/v18-ui.css"
