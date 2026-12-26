@@ -58,6 +58,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/tests/living-world-benchmark.cjs" "$PROJECT/tests/living-world-benchmark.cjs"
           cp "$GITHUB_WORKSPACE/tests/living-world-longevity.test.cjs" "$PROJECT/tests/living-world-longevity.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/living-world-scale.test.cjs" "$PROJECT/tests/living-world-scale.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/living-world-profile.cjs" "$PROJECT/tests/living-world-profile.cjs"
           mkdir -p "$PROJECT/pwa" "$PROJECT/android/app/src/main/assets"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/android/app/src/main/assets/v18-ui.css"
