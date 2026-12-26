@@ -162,3 +162,10 @@ O teste `tests/native-save-export.test.cjs` executa a função real isoladamente
 **Validação integrada:** workflow **51949183804**, commit `acf82582d53ecf108e2fd06dd2ede05635f83022`, artefato de fonte **17912174332** (SHA-256 `0890d09d7ad9f8ab0792933d80de07dbae2b6da5bf0eb143cc333539ea13f08d`). A compilação Kotlin/Compose e Java terminou com sucesso; os testes de backup nativo, telas Configurações/Sobre, shell nativo, inventário de saves e importação segura passaram. O artefato foi baixado e os mesmos contratos foram reexecutados localmente com sucesso.
 
 **Limite:** este backup cobre os slots válidos apresentados na lista. A recuperação/exportação de payloads inválidos ou metadados órfãos exige um fluxo de recuperação separado; eles continuam preservados, não são apagados. A gravação física via seletor de documentos ainda precisa de teste em aparelho Android. O fluxo de importação/migração nativa e round-trip em dispositivo permanecem pendentes.
+
+
+### Revalidação no pacote-fonte consolidado 17912632172
+
+O workflow **51949435057** reconstruiu a fonte limpa, aplicou os patchers em ordem e compilou Kotlin/Compose e Java com sucesso. O artefato baixado foi submetido novamente aos testes de backup individual, navegação nativa, inventário somente leitura e importação segura; todos passaram. A seleção vazia agora informa corretamente que saves inválidos e metadados órfãos foram preservados, sem prometer uma ação de importação nativa ainda inexistente.
+
+O teste de exportação confirma que o texto JSON do save válido é entregue idêntico ao original, incluindo espaços, sem gravar de volta no armazenamento. A ponte Android usa o seletor de documentos para a gravação UTF-8. A etapa de escrita física e leitura posterior do arquivo ainda não foi exercitada em dispositivo.
