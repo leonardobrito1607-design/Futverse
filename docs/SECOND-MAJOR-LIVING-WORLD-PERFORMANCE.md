@@ -61,3 +61,22 @@ Foi adicionado `tests/living-world-benchmark.cjs`, sem alterar `living-world-eng
 Validação local concluída: `node --check tests/living-world-benchmark.cjs` e `FUTVERSE_BENCH_SEASONS=3 node tests/living-world-benchmark.cjs`. Na amostra de 1.645 clubes × 3 temporadas: 100% de cobertura de elencos, 33.187 jogadores ativos, cerca de 2,25 s totais e 44,9 MB de heap usado ao final. São números de uma execução específica, não metas universais de desempenho.
 
 O script é uma ferramenta incremental de diagnóstico; o teste original de 1.645 clubes × 200 temporadas continua obrigatório e sem aprovação até concluir integralmente.
+
+## Otimização de indexação de elencos — primeira alteração aplicada
+
+Foi preparada uma alteração pequena em `ensureSquads()`: antes, a função percorria `world.players` uma vez para criar o conjunto de IDs, outra vez em `squadCounts()` para contar jogadores por clube e uma terceira vez para agrupar os elencos. A nova implementação constrói os três índices em uma única passagem, mantendo separadas e idênticas as condições de elegibilidade usadas para contagem e agrupamento. O comportamento para jogadores sem clube também foi mantido no mapa de roster; eles não entram na contagem por clube.
+
+### Verificação de equivalência
+
+- Comparação determinística de 10 temporadas, 1.645 clubes: SHA-256 do estado final idêntico entre baseline e versão otimizada (`d6f5bda864efb8958da77560a1a0a01857d3336c6a495cf4668858907797665b`). JSON final: 10.754.530 caracteres nas duas versões.
+- Diagnóstico final idêntico: 33.721 jogadores, 290 transferências, 1.645 clubes com elencos completos, 100% de cobertura.
+- Benchmark incremental de 50 temporadas: aprovado, 1.645 clubes, cobertura de 100%, 33.368 jogadores ativos; aproximadamente 18,7 s nesta execução.
+- Benchmark de 200 temporadas: excedeu o limite de execução de 240 s; não aprovado.
+- Teste integral `tests/living-world.test.js`: excedeu o limite de 300 s; não aprovado.
+- Regressões principais após a alteração: 127/128 aprovadas, uma pendência conhecida de auditoria de estádios; testes de elenco, inicialização e cobertura 2027 aprovados.
+
+### Integração na reconstrução da fonte
+
+A alteração foi adicionada como patch versionado e o workflow de exportação foi atualizado para aplicá-la após a base V17, sincronizar as três cópias do motor (raiz, PWA e assets Android) e incluir o benchmark no pacote de fonte. O primeiro workflow falhou ao aplicar uma versão inicial do hunk; o patch foi corrigido e a execução de jobs falhos foi solicitada. A validação final depende do resultado dessa nova execução do GitHub Actions.
+
+A otimização não modifica RNG, contratos de jogadores, transferências, evolução, aposentadorias ou regras de temporada. Nenhuma outra otimização foi aplicada.
