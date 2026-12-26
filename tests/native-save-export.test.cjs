@@ -8,7 +8,7 @@ if(api('principal')!==raw) throw Error('Backup must preserve the exact original 
 if(api('missing')!==null) throw Error('Missing save must not export');
 const invalid=new Function('storageKey','safeGet','readData','return id=>{'+match[1]+'};')(id=>'footballUniverse2027',()=>'{broken',()=>null);
 if(invalid('principal')!==null) throw Error('Invalid save must not be presented as a validated backup');
-const snapshotMatch=html.match(/const exportStorageSnapshot=\(\)=>\{([\s\S]*?)\};\n  const api=/);
+const snapshotMatch=html.match(/const exportStorageSnapshot=\(\)=>\{([\s\S]*?)\};[\s\S]*?const api=/);
 if(!snapshotMatch) throw Error('Complete storage snapshot API missing');
 const entries=[['footballUniverse2027',raw],['futverseCareerSlotsMetaV1','{"principal":{"name":"Main"}}'],['unknown-plugin-key','opaque-value']];
 const makeSnapshot=new Function('storageUsable','safeKeys','safeGet','return ()=>{'+snapshotMatch[1]+'};');
