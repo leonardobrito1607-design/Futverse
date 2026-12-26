@@ -16,7 +16,8 @@ const context={LEGACY_KEY:'footballUniverse2027',SLOT_PREFIX:'futverseCareerSlot
 vm.createContext(context);vm.runInContext(match[0]+';this.inspect=inspectStorageReadOnly;',context);
 const result=context.inspect();
 assert.strictEqual(result.readOnly,true);assert.strictEqual(result.summary.valid,2);
-assert.strictEqual(result.summary.invalid,1);assert.strictEqual(result.summary.metadataOnly,1);\nassert.strictEqual(result.unclassifiedKeys.find(x=>x.key==='unrelated.preference').characters,7);
+assert.strictEqual(result.summary.invalid,1);assert.strictEqual(result.summary.metadataOnly,1);
+assert.strictEqual(result.unclassifiedKeys.find(x=>x.key==='unrelated.preference').characters,7);
 assert.strictEqual(result.records.find(x=>x.id==='broken').status,'invalid_json');
 assert.strictEqual(result.records.find(x=>x.id==='alpha').isActive,true);
 assert.strictEqual(result.records.find(x=>x.id==='principal').season,2030);
