@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),root=process.argv[2];
 const html=fs.readFileSync(path.join(root,'pwa/index.html'),'utf8');
-const api=html.match(/const api=\\{([\\s\\S]*?)\\};/);
+const api=html.match(/const api=\\{([^}]*restoreStorageSnapshot:[^}]*)\\};/);
 if(!api)throw Error('FutverseShell API missing');
 if(!api[1].includes("restoreStorageSnapshot:async(raw,backup,confirmed)=>{const result=await window.FutverseSnapshotRestore.restore(raw,localStorage,backup,confirmed);if(result&&result.code==='ROLLBACK_FAILED'){window.__FUTVERSE_STORAGE_WRITE_LOCKED__=true;storageUsable=false;}return result;}"))throw Error('Restore API must lock persistence after rollback failure');
 if(!html.includes('function restore(raw,storage,createEmergencyBackup,confirmed)'))throw Error('Restore transaction module not embedded');
