@@ -78,7 +78,7 @@ new_engine='''  function getSquadBreakdown(state, club) {
       if(selected.length>=cap)break;
       if(!used.has(player.id)){selected.push(player);used.add(player.id);}
     }
-    return selected.sort(playerSort);
+    return selected.sort(byQuality);
   }
   function registeredLineup(roster) {
     const take=(positions,count)=>roster.filter(p=>positions.includes(p.position)).slice(0,count);
@@ -203,3 +203,5 @@ print(f'competition registration patch complete; engineChanged={changed_engine},
 # Each positional registration quota is filled by the best eligible players first.
 
 # Registration list is season-scoped, uses quality-first positional quotas, and prunes prior-season entries.
+
+# Registered squads and starting lineups retain quality order.
