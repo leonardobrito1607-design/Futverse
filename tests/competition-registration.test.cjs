@@ -49,15 +49,15 @@ const refreshed=Engine.refreshCompetitionRegistration(state,clubs[0],'default_25
 assert.ok(refreshed.players.some(p=>p.id===latePlayer.id),'explicit registration refresh must admit eligible late signing');
 assert.equal(Engine.competitionRegistration(state,clubs[0],'default_25',competitions).count,25,'refreshed list must remain fixed at the configured limit');
 // Isolate the post-refresh fixture: appearances from the earlier, pre-refresh match remain valid historical stats.
-for(const player of world.players)player.apps=0;
+const appsBefore=new Map(world.players.map(player=>[player.id,Number(player.apps)||0]));
 const savedRegistrations=JSON.parse(JSON.stringify(state.competitionRegistrations));
 assert.deepEqual(JSON.parse(JSON.stringify(state.competitionRegistrations)),savedRegistrations,'registration lists must survive save serialization');
 const clubRosterBefore=Engine.getSquad(state,clubs[0]).length;
 assert.ok(clubRosterBefore>25,'club squad must remain larger than competition registration cap');
 Engine.recordPlayerMatch(state,clubs[0],clubs[1],1,0,'default_25',competitions);
 const selectedIds=new Set(refreshed.players.map(p=>p.id));
-const registeredApps=world.players.filter(p=>selectedIds.has(p.id)&&p.apps>0).length;
-const unregisteredApps=world.players.filter(p=>p.club===clubs[0]&&!selectedIds.has(p.id)&&p.apps>0).length;
+const registeredApps=world.players.filter(p=>selectedIds.has(p.id)&&(Number(p.apps)||0)>(appsBefore.get(p.id)||0)).length;
+const unregisteredApps=world.players.filter(p=>p.club===clubs[0]&&!selectedIds.has(p.id)&&(Number(p.apps)||0)>(appsBefore.get(p.id)||0)).length;
 assert.equal(registeredApps,11,'only registered starters may receive match appearances');
 assert.equal(unregisteredApps,0,'unregistered players must not appear in competition match stats');
 assert.equal(Engine.getSquad(state,clubs[0]).length,clubRosterBefore,'registration must not shrink the club squad');
