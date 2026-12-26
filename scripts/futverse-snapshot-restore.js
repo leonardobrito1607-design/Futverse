@@ -1,10 +1,11 @@
 'use strict';
 (function(root){
   const LIMITS={maxBytes:64*1024*1024,maxEntries:50000,maxKeyLength:1024,maxValueLength:16*1024*1024};
+  function byteLength(value){return typeof TextEncoder!=='undefined'?new TextEncoder().encode(value).length:(typeof Buffer!=='undefined'?Buffer.byteLength(value,'utf8'):value.length);}
   function validate(raw){
     const fail=(code,message)=>({ok:false,code,message});
     if(typeof raw!=="string")return fail("NOT_TEXT","O arquivo precisa ser texto JSON.");
-    if(raw.length>LIMITS.maxBytes)return fail("TOO_LARGE","O backup excede o limite permitido.");
+    if(byteLength(raw)>LIMITS.maxBytes)return fail("TOO_LARGE","O backup excede o limite permitido.");
     let x;try{x=JSON.parse(raw)}catch(_){return fail("INVALID_JSON","O arquivo não contém JSON válido.");}
     if(!x||typeof x!=="object"||Array.isArray(x))return fail("INVALID_ENVELOPE","Envelope inválido.");
     if(x.schema!=="futverse-storage-snapshot")return fail("UNKNOWN_SCHEMA","Este não é um backup completo do Futverse.");
@@ -20,7 +21,7 @@
       if(seen.has(e.key))return fail("DUPLICATE_KEY","Chave duplicada: "+e.key+".");
       if(typeof e.value!=="string")return fail("INVALID_VALUE","Valor inválido na chave "+e.key+".");
       if(e.value.length>LIMITS.maxValueLength)return fail("VALUE_TOO_LARGE","Valor muito grande na chave "+e.key+".");
-      total+=e.value.length;if(total>LIMITS.maxBytes)return fail("TOTAL_VALUES_TOO_LARGE","Dados excedem o limite.");
+      total+=byteLength(e.value);if(total>LIMITS.maxBytes)return fail("TOTAL_VALUES_TOO_LARGE","Dados excedem o limite.");
       seen.add(e.key);entries.push({key:e.key,value:e.value});
     }
     return {ok:true,snapshot:{schema:x.schema,version:x.version,createdAt:x.createdAt,entries}};
