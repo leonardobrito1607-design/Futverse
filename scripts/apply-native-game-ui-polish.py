@@ -73,4 +73,38 @@ s = s.replace(
 if "animateContentSize()" not in s or "Brush.verticalGradient" not in s or "Brush.linearGradient" not in s:
     raise SystemExit("Career section visual polish did not apply")
 sections.write_text(s, encoding="utf-8")
-print("Native career dashboard and section screens received the shared Futverse sports-game visual treatment.")
+
+# Give native route changes a restrained, game-like crossfade instead of an abrupt screen swap.
+host = presentation / "NativeShellHostView.kt"
+h = host.read_text(encoding="utf-8")
+if "import androidx.compose.animation.Crossfade" not in h:
+    h = h.replace("import android.widget.FrameLayout\\n", "import android.widget.FrameLayout\\nimport androidx.compose.animation.Crossfade\\n")
+if "Crossfade(targetState = screen" not in h:
+    old = """                when (screen) {
+"""
+    new = """                Crossfade(targetState = screen, label = "futverse-screen-transition") { activeScreen ->
+                    when (activeScreen) {
+"""
+    if h.count(old) != 1:
+        raise SystemExit("Unknown native host screen switch; refusing unsafe transition patch")
+    h = h.replace(old, new)
+    tail = """                    }
+                }
+            }
+        }
+    }
+
+    fun showLauncher()"""
+    replacement = """                    }
+                }
+                }
+            }
+        }
+    }
+
+    fun showLauncher()"""
+    if h.count(tail) != 1:
+        raise SystemExit("Unknown native host transition closing point")
+    h = h.replace(tail, replacement)
+host.write_text(h, encoding="utf-8")
+print("Native career dashboard and section screens received shared Futverse styling and animated route transitions.")
