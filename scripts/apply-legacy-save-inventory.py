@@ -140,3 +140,72 @@ if gateway.exists():
 else:
     gateway.write_text(gateway_source, encoding="utf-8")
     print("Created read-only WebView-to-native inventory gateway.")
+
+
+# Java-friendly callback boundary for the still-active legacy Activity.
+gateway_source = r'''package com.futverse.app.data
+
+import android.webkit.WebView
+import org.json.JSONTokener
+
+class LegacySaveInventoryGateway(private val webView: WebView) {
+    fun interface Callback {
+        fun onResult(inventory: LegacySaveInventory?, error: Throwable?)
+    }
+
+    fun inspect(callback: Callback) {
+        val posted = webView.post {
+            if (webView.url.isNullOrBlank()) {
+                callback.onResult(null, IllegalStateException("A tela legada ainda não está pronta."))
+                return@post
+            }
+            val script = """(function(){
+                const shell = window.FutverseShell;
+                if (!shell || typeof shell.inspectStorageReadOnly !== 'function') return null;
+                return JSON.stringify(shell.inspectStorageReadOnly());
+            })()"""
+            webView.evaluateJavascript(script) { encoded ->
+                try {
+                    val raw = JSONTokener(encoded ?: "null").nextValue() as? String
+                        ?: throw IllegalStateException("O inventário legado não está disponível.")
+                    callback.onResult(LegacySaveInventory.parse(raw), null)
+                } catch (error: Exception) {
+                    callback.onResult(null, error)
+                }
+            }
+        }
+        if (!posted) callback.onResult(null, IllegalStateException("Não foi possível consultar a WebView."))
+    }
+}
+'''
+if gateway.read_text(encoding="utf-8") != gateway_source:
+    gateway.write_text(gateway_source, encoding="utf-8")
+    print("Updated Java-friendly read-only inventory gateway.")
+
+activity = project / "android/app/src/main/java/com/futverse/app/MainActivity.java"
+activity_source = activity.read_text(encoding="utf-8")
+import_anchor = "import androidx.webkit.WebViewAssetLoader;\n"
+imports = "import com.futverse.app.data.LegacySaveInventoryGateway;\n"
+if imports not in activity_source:
+    if activity_source.count(import_anchor) != 1:
+        raise SystemExit("Unrecognized MainActivity import section.")
+    activity_source = activity_source.replace(import_anchor, import_anchor + imports)
+method_anchor = "    public final class FutverseBridge {\n"
+method = """    /** Exposes a strictly read-only legacy save inventory to the native migration flow. */
+    public void inspectLegacySaves(LegacySaveInventoryGateway.Callback callback) {
+        runOnUiThread(() -> {
+            WebView current = webView;
+            if (current == null || !pageReady) {
+                callback.onResult(null, new IllegalStateException("O Futverse ainda não terminou de carregar."));
+                return;
+            }
+            new LegacySaveInventoryGateway(current).inspect(callback);
+        });
+    }
+
+"""
+if "public void inspectLegacySaves(" not in activity_source:
+    if activity_source.count(method_anchor) != 1:
+        raise SystemExit("Unrecognized MainActivity bridge insertion point.")
+    activity_source = activity_source.replace(method_anchor, method + method_anchor)
+activity.write_text(activity_source, encoding="utf-8")
