@@ -48,6 +48,8 @@ jobs:
           fi
           # Apply the measured single-pass player indexes in squad, archive and youth passes.
           python3 "$GITHUB_WORKSPACE/scripts/apply-living-world-optimization.py" "$PROJECT/living-world-engine.js"
+          # Make save import fail closed: never report success when persistence fails.
+          python3 "$GITHUB_WORKSPACE/scripts/apply-save-import-safety.py" "$PROJECT/pwa/index.html"
           # Keep the runtime copies byte-identical to the tested root engine.
           cp "$PROJECT/living-world-engine.js" "$PROJECT/pwa/living-world-engine.js"
           cp "$PROJECT/living-world-engine.js" "$PROJECT/android/app/src/main/assets/living-world-engine.js"
@@ -59,6 +61,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/tests/living-world-longevity.test.cjs" "$PROJECT/tests/living-world-longevity.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/living-world-scale.test.cjs" "$PROJECT/tests/living-world-scale.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/living-world-profile.cjs" "$PROJECT/tests/living-world-profile.cjs"
+          cp "$GITHUB_WORKSPACE/tests/save-import-safety.test.cjs" "$PROJECT/tests/save-import-safety.test.cjs"
           mkdir -p "$PROJECT/pwa" "$PROJECT/android/app/src/main/assets"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/android/app/src/main/assets/v18-ui.css"
