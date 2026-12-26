@@ -1,0 +1,61 @@
+name: Futverse — export reconstruction source
+
+on:
+  push:
+    branches: [rebuild/second-major-native-mobile]
+    paths:
+      - '.github/workflows/export-rebuild-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct the verified V17 game base and V18 wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE='Futverse-V16.1.1-Projeto-Android-PWA(2).zip'
+          PATCH_DIR='patches/futverse-v16.1.2-rebuilt'
+          V17_PATCH_DIR='patches/futverse-v17.0.0'
+          test -s "$BASE"
+          mkdir -p "$RUNNER_TEMP/futverse"
+          unzip -q "$BASE" -d "$RUNNER_TEMP/futverse"
+          PROJECT="$RUNNER_TEMP/futverse/Futverse-V16.1.1-Project"
+          cat "$PATCH_DIR"/part-*.b64 > "$RUNNER_TEMP/v16.patch.xz.b64"
+          base64 --decode "$RUNNER_TEMP/v16.patch.xz.b64" > "$RUNNER_TEMP/v16.patch.xz"
+          xz --test "$RUNNER_TEMP/v16.patch.xz"
+          xz --decompress --stdout "$RUNNER_TEMP/v16.patch.xz" > "$RUNNER_TEMP/v16.patch"
+          (cd "$PROJECT" && patch -p1 --forward < "$RUNNER_TEMP/v16.patch")
+          (cd "$PROJECT" && patch -p1 --forward < "$GITHUB_WORKSPACE/$PATCH_DIR/fix-mainactivity-immersive.patch")
+          cat "$V17_PATCH_DIR"/part-*.b64 > "$RUNNER_TEMP/v17.patch.xz.b64"
+          base64 --decode "$RUNNER_TEMP/v17.patch.xz.b64" > "$RUNNER_TEMP/v17.patch.xz"
+          xz --test "$RUNNER_TEMP/v17.patch.xz"
+          xz --decompress --stdout "$RUNNER_TEMP/v17.patch.xz" > "$RUNNER_TEMP/v17.patch"
+          set +e
+          (cd "$PROJECT" && patch --batch -p1 --forward < "$RUNNER_TEMP/v17.patch")
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            test -f "$PROJECT/LEIA-ME-PTBR.txt.rej"
+            test -f "$PROJECT/README.md.rej"
+            rm -f "$PROJECT/LEIA-ME-PTBR.txt.rej" "$PROJECT/README.md.rej"
+          fi
+          mkdir -p "$PROJECT/pwa" "$PROJECT/android/app/src/main/assets"
+          cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
+          cp patches/futverse-v18.0.0-ui.css "$PROJECT/android/app/src/main/assets/v18-ui.css"
+          echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
+      - name: Export source archive
+        run: |
+          cd "$RUNNER_TEMP"
+          zip -qr Futverse-reconstruction-source.zip futverse/Futverse-V16.1.1-Project
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-Reconstruction-Source
+          path: ${{ runner.temp }}/Futverse-reconstruction-source.zip
+          retention-days: 7
