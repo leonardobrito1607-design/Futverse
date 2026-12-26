@@ -5,9 +5,9 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 api = r"""
-  function nativeCareerSectionSnapshot(route, query=''){
+  function nativeCareerSectionSnapshot(route, query='', entity=''){
     const q=normalizeName(String(query||''));
-    const titleMap={competitions:'Competições',calendar:'Calendário',clubs:'Diretório de clubes',strength:'Força e evolução'};
+    const titleMap={competitions:'Competições',calendar:'Calendário',clubs:'Diretório de clubes',strength:'Força e evolução','competition-detail':'Detalhes da competição','club-detail':'Perfil do clube'};
     const subtitleMap={
       competitions:'Ligas, copas e torneios do banco de dados da carreira.',
       calendar:'Próximos compromissos dos calendários das ligas.',
@@ -15,6 +15,61 @@ api = r"""
       strength:'Ranking esportivo calculado pelo motor atual de força dos elencos.'
     };
     let items=[],total=0;
+    if(route==='competition-detail'){
+      const comp=competitions.find(c=>c.id===entity);
+      if(!comp)return {route,title:'Competição não encontrada',subtitle:'Registro indisponível nesta carreira.',season:state.season,total:0,parentRoute:'competitions',items:[]};
+      const progress=progressFor(comp),rows=[];
+      if(comp.type==='league'){
+        standingsFor(comp).forEach((row,index)=>rows.push({
+          id:'table-'+row.name,title:(index+1)+'. '+row.name,
+          subtitle:row.p+' J • '+row.w+' V • '+row.d+' E • '+row.l+' D',
+          tag:row.pts+' pts',detail:row.gf+' GP • '+row.ga+' GC'
+        }));
+      }else{
+        const result=state.cupResults?.[comp.id];
+        if(result?.season===state.season){
+          (result.rounds||[]).forEach((round,ri)=>(round.matches||[]).forEach((match,mi)=>{
+            rows.push({
+              id:'round-'+ri+'-'+mi,
+              title:match.a+'  '+match.h+' × '+match.v+'  '+match.b,
+              subtitle:round.name||'Fase da competição',
+              tag:match.winner?'Avançou: '+match.winner:'Empate',
+              detail:match.decidedOnPenalties?'Decidido nos pênaltis':'Resultado da partida simulada'
+            });
+          }));
+          if(result.winner)rows.unshift({id:'champion',title:'Campeão da temporada',subtitle:result.winner,tag:'🏆',detail:'Título registrado na carreira.'});
+        }
+      }
+      if(!rows.length&&comp.type==='league'){
+        comp.teams.forEach((team,index)=>rows.push({id:'team-'+team,title:(index+1)+'. '+team,subtitle:'Participante cadastrado',tag:'—',detail:'Ainda sem classificação registrada.'}));
+      }
+      return {route,title:competitionDisplayName(comp),subtitle:comp.region+' • '+(comp.type==='league'?'Liga • ':'Copa • ')+progress.label,season:state.season,total:rows.length,parentRoute:'competitions',items:rows.slice(0,120)};
+    }
+    if(route==='club-detail'){
+      const club=globalClubDirectory().find(item=>item.name===entity);
+      if(!club)return {route,title:'Clube não encontrado',subtitle:'Registro indisponível nesta carreira.',season:state.season,total:0,parentRoute:'clubs',items:[]};
+      const profile=state.profiles?.[club.name]||null;
+      const record=state.clubRecords?.[club.name]||{trophies:[],events:[]};
+      const stadium=DB.clubStadiums?.[club.name]||'Não confirmado no cadastro';
+      const score=clubDisplayStrength(club.name,profile);
+      const starCount=Math.max(1,Math.min(5,Math.round(.5+((score-39)/60)*4.5)));
+      const stars='★'.repeat(starCount)+'☆'.repeat(5-starCount);
+      const breakdown=global.FutverseLivingWorld?.getSquadBreakdown?.(state,club.name);
+      const rows=[
+        {id:'country',title:'País / região',subtitle:club.country,tag:'',detail:club.primaryLeague},
+        {id:'stadium',title:'Estádio',subtitle:stadium,tag:'',detail:stadium==='Não confirmado no cadastro'?'O cadastro atual não confirma o estádio.':'Estádio indicado no banco de dados.'},
+        {id:'strength',title:'Força atual',subtitle:strengthBand(score),tag:stars,detail:breakdown?('Força do elenco '+Number(breakdown.rating||0).toFixed(1)+' • '+(breakdown.realCount||0)+' reais • '+(breakdown.generatedCount||0)+' gerados'):'Força baseada no perfil esportivo cadastrado.'},
+        {id:'competitions',title:'Competições cadastradas',subtitle:club.competitions.length+' participações',tag:'',detail:club.competitions.map(c=>c.name).join(' • ')},
+        {id:'profile',title:'Ciclo do clube',subtitle:profile?clubCycleLabel(profile):'Perfil pendente',tag:'',detail:profile?'Momento '+Number(profile.momentum||0).toFixed(1)+' • Reputação '+Number(profile.reputation||0).toFixed(0):'Perfil esportivo ainda não persistido.'}
+      ];
+      const trophies=[...(record.trophies||[])].sort((a,b)=>Number(b.season)-Number(a.season));
+      trophies.forEach((t,index)=>rows.push({id:'trophy-'+index,title:'🏆 '+t.competition,subtitle:'Temporada '+t.season,tag:'Título',detail:'Conquista registrada nesta carreira.'}));
+      const events=[...(record.events||[])].sort((a,b)=>Number(b.season)-Number(a.season)).slice(0,40);
+      events.forEach((event,index)=>rows.push({id:'event-'+index,title:event.title||'Acontecimento registrado',subtitle:'Temporada '+event.season+' • '+event.type,tag:'',detail:event.detail||event.competition||''}));
+      if(!trophies.length)rows.push({id:'no-trophies',title:'Sala de troféus',subtitle:'Nenhum título registrado nesta carreira ainda.',tag:'',detail:'O Futverse não inventa títulos históricos anteriores à carreira.'});
+      if(!events.length)rows.push({id:'no-events',title:'Linha do tempo',subtitle:'Nenhum acontecimento registrado ainda.',tag:'',detail:'Acontecimentos serão adicionados conforme as temporadas avançarem.'});
+      return {route,title:club.name,subtitle:club.country+' • '+club.primaryLeague,season:state.season,total:rows.length,parentRoute:'clubs',items:rows.slice(0,120)};
+    }
     if(route==='competitions'){
       const rows=competitions.map(c=>{const p=progressFor(c);return {
         id:c.id,title:competitionDisplayName(c),subtitle:c.region+' • '+(c.type==='league'?'Liga':'Copa'),
