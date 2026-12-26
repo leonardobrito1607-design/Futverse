@@ -46,6 +46,12 @@ for(let i=0;i<100;i++){
 }
 assert.ok(new Set(distribution).size>=10,'100 careers should produce a meaningful potential range');
 
+
+const v1State={season:2027,profiles:{Clube:{strength:70}},livingWorld:{version:1,seed:'v1-career',potentialVersion:1,initializedSeason:2027,lastProcessedSeason:null,clubs:['Clube'],managers:{},players:[{id:'v1-player',name:'Jogador salvo',club:'Clube',age:22,overall:70,potential:83,position:'MC',nationality:'Brasil',status:'professional',apps:0,goals:0,assists:0}],transfers:[],managerHistory:[],news:[],seasons:[],retiredPlayers:0,totals:{generated:0,transfers:0,managerChanges:0,retirements:0}}};
+Engine.ensure(v1State,[{id:'liga',type:'league',region:'Brasil',teams:['Clube']}]);
+assert.equal(v1State.livingWorld.players.find(p=>p.id==='v1-player').potential,83,'existing v1 save potential must not be rerolled during v2 migration');
+assert.equal(v1State.livingWorld.potentialVersion,2,'existing v1 save must be marked migrated without changing its career values');
+
 const weakPotentials=[];
 for(let i=0;i<500;i++){
  const s={season:2027,profiles:{Clube:{strength:65}},livingWorld:{version:1,seed:'weak-'+i,potentialVersion:0,initializedSeason:2027,lastProcessedSeason:null,clubs:['Clube'],managers:{},players:[{id:'segovinha',name:'Segovinha',club:'Clube',age:22,overall:65,potential:95,position:'PE',nationality:'Brasil',status:'professional',apps:0,goals:0,assists:0}],transfers:[],managerHistory:[],news:[],seasons:[],retiredPlayers:0,totals:{generated:0,transfers:0,managerChanges:0,retirements:0}}};
