@@ -154,9 +154,18 @@ replacements=[
 ('const second=playMatch(higher,lower);playoffRecord(compId,higher,lower,second.home,second.away,`${label} • volta`);','const second=playMatch(higher,lower,true,compId);playoffRecord(compId,higher,lower,second.home,second.away,`${label} • volta`);','second leg routing')]
 for old,new,label in replacements:
     html=replace_once(html,old,new,label)[0]
+test_path=root/'tests/core-regression.test.cjs'
+if test_path.exists():
+    regression=test_path.read_text(encoding='utf-8')
+    old_assertion="assert.ok(/teamRating\\\\?\\\\.\\\\(state,homeName\\\\)/.test(html) && /recordPlayerMatch\\\\?\\\\./.test(html),'legacy match engine must consume squad ratings and record player statistics');"
+    new_assertion="assert.ok(/teamRating\\\\?\\\\.\\\\(state,homeName,competitionId,competitions\\\\)/.test(html) && /recordPlayerMatch\\\\?\\\\.\\\\(state,homeName,awayName,result.home,result.away,competitionId,competitions\\\\)/.test(html),'match engine must use competition-registered squad ratings and player statistics');"
+    regression,changed_regression=replace_once(regression,old_assertion,new_assertion,'core match regression assertion')
+    test_path.write_text(regression,encoding='utf-8')
+else:
+    changed_regression=False
 engine_path.write_text(engine,encoding='utf-8')
 html_path.write_text(html,encoding='utf-8')
-print(f'competition registration patch complete; engineChanged={changed_engine}, exportChecked={changed_export}')
+print(f'competition registration patch complete; engineChanged={changed_engine}, exportChecked={changed_export}, regressionTest={changed_regression}')
 
 # CI regression: registration limits are verified on every reconstruction build.
 
