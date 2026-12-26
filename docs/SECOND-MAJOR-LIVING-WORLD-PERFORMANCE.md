@@ -53,3 +53,11 @@ Uma execução separada de 100 temporadas foi interrompida pelo limite de 300 se
 ## Decisão atual
 
 Não foi aplicada otimização ao motor ainda. A próxima alteração deve começar com profiling sem instrumentação invasiva e microbenchmarks reproduzíveis para runTransferMarket e ensureSquads. Qualquer cache compartilhado deve ser invalidado quando clubes, competições, elencos ou perfis mudarem; qualquer otimização deve preservar a sequência determinística de RNG e ser comparada contra snapshots de referência. Não trocar o teste integral por uma fixture menor como se fosse equivalente.
+
+## Benchmark incremental incorporado ao repositório
+
+Foi adicionado `tests/living-world-benchmark.cjs`, sem alterar `living-world-engine.js` nem substituir o teste de estresse original. O script aceita `FUTVERSE_BENCH_CLUBS` e `FUTVERSE_BENCH_SEASONS`, mede inicialização, tempo por temporada, memória do processo e cobertura de elencos.
+
+Validação local concluída: `node --check tests/living-world-benchmark.cjs` e `FUTVERSE_BENCH_SEASONS=3 node tests/living-world-benchmark.cjs`. Na amostra de 1.645 clubes × 3 temporadas: 100% de cobertura de elencos, 33.187 jogadores ativos, cerca de 2,25 s totais e 44,9 MB de heap usado ao final. São números de uma execução específica, não metas universais de desempenho.
+
+O script é uma ferramenta incremental de diagnóstico; o teste original de 1.645 clubes × 200 temporadas continua obrigatório e sem aprovação até concluir integralmente.
