@@ -64,12 +64,12 @@ new_engine='''  function getSquadBreakdown(state, club) {
     ];
     const selected=[],used=new Set();
     for(const group of groups){
-      for(const player of roster.filter(p=>group.positions.includes(p.position)).slice(0,group.minimum)){
+      for(const player of roster.filter(p=>group.positions.includes(p.position)).sort(playerSort).slice(0,group.minimum)){
         if(selected.length>=cap)break;
         selected.push(player);used.add(player.id);
       }
     }
-    for(const player of roster){
+    for(const player of [...roster].sort(playerSort)){
       if(selected.length>=cap)break;
       if(!used.has(player.id)){selected.push(player);used.add(player.id);}
     }
@@ -194,3 +194,5 @@ print(f'competition registration patch complete; engineChanged={changed_engine},
 # Registration lists are persisted by season/competition/club and only refreshed explicitly.
 
 # Match appearance recording must consume the persisted competition list, never recalculate it.
+
+# Each positional registration quota is filled by the best eligible players first.
