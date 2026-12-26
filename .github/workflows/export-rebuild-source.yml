@@ -80,12 +80,8 @@ jobs:
           packages: 'platform-tools'
       - name: Install Android API 37 platform
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.6.1'
-          cache-disabled: true
       - name: Compile native Compose UI without producing an APK
-        run: gradle -p "$FUTVERSE_PROJECT/android" --no-daemon :app:compileDebugKotlin :app:compileDebugJavaWithJavac
+        run: "$FUTVERSE_PROJECT/android/gradlew" -p "$FUTVERSE_PROJECT/android" --no-daemon :app:compileDebugKotlin :app:compileDebugJavaWithJavac
           mkdir -p "$PROJECT/pwa" "$PROJECT/android/app/src/main/assets"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/android/app/src/main/assets/v18-ui.css"
