@@ -41,22 +41,38 @@ if new_plugins not in app:
     app = app.replace(old_plugins, new_plugins)
 
 if "compose = true" not in app:
-    marker = "    buildFeatures {\\n        buildConfig = true\\n    }"
-    if marker not in app:
+    old_features = '''    buildFeatures {
+        buildConfig = true
+    }'''
+    new_features = '''    buildFeatures {
+        buildConfig = true
+        compose = true
+    }'''
+    if old_features not in app:
         raise SystemExit("Unrecognized buildFeatures block.")
-    app = app.replace(marker, "    buildFeatures {\\n        buildConfig = true\\n        compose = true\\n    }")
+    app = app.replace(old_features, new_features)
 if "compileSdk = 37" not in app:
     if "compileSdk = 36" not in app:
         raise SystemExit("Unexpected compileSdk.")
     app = app.replace("compileSdk = 36", "compileSdk = 37")
 if "kotlinOptions {" not in app:
-    marker = "    compileOptions {\\n        sourceCompatibility = JavaVersion.VERSION_17\\n        targetCompatibility = JavaVersion.VERSION_17\\n    }"
-    if marker not in app:
+    old_compile = '''    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }'''
+    new_compile = old_compile + '''
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }'''
+    if old_compile not in app:
         raise SystemExit("Unrecognized compileOptions block.")
-    app = app.replace(marker, marker + "\\n\\n    kotlinOptions {\\n        jvmTarget = \\"17\\"\\n    }")
+    app = app.replace(old_compile, new_compile)
 if "androidx.compose:compose-bom:2026.12.00" not in app:
-    marker = 'dependencies {\\n    implementation("androidx.webkit:webkit:1.15.0")\\n}'
-    replacement = '''dependencies {
+    old_dependencies = '''dependencies {
+    implementation("androidx.webkit:webkit:1.15.0")
+}'''
+    new_dependencies = '''dependencies {
     implementation("androidx.webkit:webkit:1.15.0")
     val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
@@ -65,9 +81,9 @@ if "androidx.compose:compose-bom:2026.12.00" not in app:
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }'''
-    if marker not in app:
+    if old_dependencies not in app:
         raise SystemExit("Unrecognized app dependencies block.")
-    app = app.replace(marker, replacement)
+    app = app.replace(old_dependencies, new_dependencies)
 app_gradle.write_text(app, encoding="utf-8")
 
 src = project / "android/app/src/main/java/com/futverse/app/presentation"
