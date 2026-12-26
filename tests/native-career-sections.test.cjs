@@ -26,9 +26,14 @@ assert.equal(jsContract, androidContract, 'Android assets and PWA must expose th
 
 const bridged = [];
 const context = {
-  state: { season: 2027 },
+  state: { season: 2027, standings: { brA: [{ name: 'Santos', p: 9, w: 7, d: 1, l: 1, gf: 18, ga: 4, pts: 22 }] }, cupResults: { liberta: { season: 2027, winner: 'Santos', rounds: [{ name: 'Final', matches: [{ a: 'Santos', b: 'River Plate', h: 2, v: 0, winner: 'Santos' }] }] } }, clubRecords: { Santos: { trophies: [{ season: 2027, competition: 'Libertadores' }], events: [{ season: 2027, type: 'promotion', title: 'Título continental', detail: 'Campeão da Libertadores' }] } }, profiles: { Santos: { strength: 93, momentum: 4, reputation: 90 } } },
+  DB: { clubStadiums: { Santos: 'Vila Belmiro' } },
+  standingsFor: comp => context.state.standings[comp.id] || [],
+  clubDisplayStrength: (name, profile) => profile?.strength || 55,
+  clubCycleLabel: profile => profile.momentum > 0 ? 'Ascensão' : 'Estável',
   competitions: [
     { id: 'brA', name: 'Brasileirão Série A', region: 'Brasil', type: 'league', teams: ['Santos', 'Palmeiras'] },
+    { id: 'liberta', name: 'Libertadores', region: 'América do Sul', type: 'cup', teams: ['Santos', 'River Plate'] },
     { id: 'liberta', name: 'Libertadores', region: 'América do Sul', type: 'cup', teams: ['Santos', 'River Plate'] },
     { id: 'brB', name: 'Brasileirão Série B', region: 'Brasil', type: 'league', teams: ['Sport', 'Ceará'] }
   ],
@@ -49,7 +54,7 @@ const context = {
   clubDisplayStrength: (name, profile) => profile.value,
   strengthBand: score => score >= 90 ? 'Elite' : score >= 80 ? 'Muito forte' : 'Competitivo',
   navigate: view => { context.currentView = view; },
-  global: { FutverseAndroid: { onCareerSectionSnapshot: (route, raw) => bridged.push({ route, data: JSON.parse(raw) }) } }
+  global: { FutverseLivingWorld: { getSquadBreakdown: () => ({ rating: 91.2, realCount: 12, generatedCount: 16 }) }, FutverseAndroid: { onCareerSectionSnapshot: (route, raw) => bridged.push({ route, data: JSON.parse(raw) }) } }
 };
 context.global.global = context.global;
 vm.createContext(context);
@@ -93,6 +98,26 @@ assert.equal(api.action('navigate', 'home'), true);
 assert.equal(context.currentView, 'home');
 assert.equal(api.action('navigate', 'unknown'), false);
 
+const leagueDetail = vm.runInContext('nativeCareerSectionSnapshot("competition-detail","","brA")', context);
+assert.equal(leagueDetail.parentRoute, 'competitions');
+assert.equal(leagueDetail.items[0].title, '1. Santos');
+assert.equal(leagueDetail.items[0].tag, '22 pts');
+assert.match(leagueDetail.items[0].subtitle, /7 V/);
+const cupDetail = vm.runInContext('nativeCareerSectionSnapshot("competition-detail","","liberta")', context);
+assert.equal(cupDetail.items[0].title, 'Campeão da temporada');
+assert.match(cupDetail.items[1].title, /Santos.*2 × 0.*River Plate/);
+const clubDetail = vm.runInContext('nativeCareerSectionSnapshot("club-detail","","Santos")', context);
+assert.equal(clubDetail.parentRoute, 'clubs');
+assert.equal(clubDetail.items.find(item => item.id === 'stadium').subtitle, 'Vila Belmiro');
+assert.equal(clubDetail.items.find(item => item.id === 'trophy-0').subtitle, 'Temporada 2027');
+assert.equal(clubDetail.items.find(item => item.id === 'strength').tag, '★★★★★');
+assert.equal(api.action('open-detail', 'clubs', 'Santos'), true);
+assert.equal(bridged.at(-1).route, 'club-detail');
+assert.equal(bridged.at(-1).data.title, 'Santos');
+assert.equal(api.action('open-detail', 'competitions', 'brA'), true);
+assert.equal(bridged.at(-1).route, 'competition-detail');
+
+
 assert.match(host, /"career-section" ->/);
 assert.match(host, /showCareerSection\(route: String, json: String\)/);
 assert.match(host, /NativeCareerSectionScreen/);
@@ -103,6 +128,13 @@ assert.match(screen, /fun NativeCareerSectionScreen/);
 assert.match(screen, /LazyColumn/);
 assert.match(screen, /onSearch\(query\)/);
 assert.match(screen, /VISÃO GERAL/);
+
+assert.match(screen, /onOpen:\(String,String\)->Unit/);
+assert.match(screen, /Modifier.clickable/);
+assert.match(host, /onOpen = \{ parent, id/);
+assert.match(activity, /open-detail/);
+assert.match(activity, /competition-detail/);
+
 const syntheticDirectory = Array.from({ length: 1645 }, (_, index) => ({
   name: 'Clube ' + String(index + 1).padStart(4, '0'),
   country: index % 2 ? 'Brasil' : 'Inglaterra',
