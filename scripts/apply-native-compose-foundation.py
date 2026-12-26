@@ -15,7 +15,7 @@ old_root = '''plugins {
 '''
 new_root = '''plugins {
     id("com.android.application") version "9.5.3" apply false
-    id("org.jetbrains.kotlin.plugin.compose") version "2.4.10" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false
 }
 '''
 if new_root not in root:
