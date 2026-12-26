@@ -36,9 +36,8 @@ api = r"""
     }else if(route==='strength'){
       const rows=globalClubDirectory().map(item=>{
         const score=clubDisplayStrength(item.name,item.profile);
-        const half=Math.max(.5,Math.min(5,Math.round((.5+((score-39)/60)*4.5)*2)/2));
-        const full=Math.floor(half),hasHalf=half-full>=.5;
-        const stars='★'.repeat(full)+(hasHalf?'⯨':'')+'☆'.repeat(5-full-(hasHalf?1:0));
+        const starCount=Math.max(1,Math.min(5,Math.round(.5+((score-39)/60)*4.5)));
+        const stars='★'.repeat(starCount)+'☆'.repeat(5-starCount);
         return {id:item.name,title:item.name,subtitle:item.country+' • '+item.primaryLeague,tag:stars,detail:strengthBand(score),score};
       }).filter(x=>!q||normalizeName(x.title+' '+x.subtitle).includes(q))
         .sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,'pt-BR'));
@@ -151,11 +150,11 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
         }
         Spacer(Modifier.height(8.dp))
         if(data.items.isEmpty()) {
-            Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) {
+            Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) {
                 Text("Nenhum registro encontrado para esta busca.",color=Color(0xFF9BB1A1))
             }
         } else {
-            LazyColumn(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(6.dp),contentPadding=PaddingValues(bottom=12.dp)) {
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp),contentPadding=PaddingValues(bottom=12.dp)) {
                 items(data.items,key={it.id}) { row ->
                     Row(Modifier.fillMaxWidth().background(panel,RoundedCornerShape(9.dp)).border(1.dp,Color(0xFF294735),RoundedCornerShape(9.dp)).padding(horizontal=12.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -261,7 +260,7 @@ replacement = '''    private void runNativeCareerDashboardAction(String action, 
             current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;return api.action('navigate'," + org.json.JSONObject.quote(value) + ");})()", null);
             return;
         }
-        if ("search-section".equals(action) && value != null) {
+        if ("search-section".equals(action) && value != null && value.length() <= 80) {
             current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;return api.action('search-section'," + org.json.JSONObject.quote(value) + ");})()", null);
         }
     }
