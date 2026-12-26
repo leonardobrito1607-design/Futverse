@@ -145,3 +145,20 @@ Workflow GitHub Actions **51946208605** (`587498e76b9b288ecfc61cf0103a2fe5e0852d
 Reexecução local dos testes do artefato exportado confirmou: importação segura, inventário, mapper, integração do shell, elenco, inicialização, cobertura de dados 2027 e regressão geral. A regressão permanece em **127/128**, com a auditoria de estádios como única pendência identificada.
 
 **Limites ainda vigentes:** o artefato contém código-fonte, não APK; o workflow compila Kotlin e Java, mas não executa `assembleDebug`. A integração nativa cobre launcher e seleção de carreira, enquanto o motor e as telas internas continuam no WebView. Não houve teste em aparelho Android nem round-trip com saves reais de usuário. Portanto, esta etapa comprova compilação e contratos de integração, não conclusão da migração nativa ou prontidão de lançamento.
+
+
+## Backup individual nativo por carreira — compilado e testado (26/12/2026)
+
+A seleção nativa de carreiras agora oferece a ação **BACKUP** para cada slot válido. A implementação:
+
+1. Resolve a chave de armazenamento a partir do ID do slot (save principal ou slot nomeado).
+2. Lê o texto JSON original sem reserializar, regravar ou alterar metadados.
+3. Confirma que o conteúdo corresponde a um envelope legível antes de disponibilizá-lo como backup de carreira válida.
+4. Entrega o texto original à ponte Android existente, que abre o seletor de documentos e grava o arquivo UTF-8 JSON.
+5. Usa um nome de arquivo derivado do ID, sanitizado para caracteres seguros.
+
+O teste `tests/native-save-export.test.cjs` executa a função real isoladamente e confirma preservação byte-a-byte do texto JSON (incluindo espaços), recusa de save ausente/corrompido e ligação da ação Compose à ponte de exportação. A suíte também confirma que o inventário de leitura permanece sem mutações.
+
+**Validação integrada:** workflow **51949183804**, commit `acf82582d53ecf108e2fd06dd2ede05635f83022`, artefato de fonte **17912174332** (SHA-256 `0890d09d7ad9f8ab0792933d80de07dbae2b6da5bf0eb143cc333539ea13f08d`). A compilação Kotlin/Compose e Java terminou com sucesso; os testes de backup nativo, telas Configurações/Sobre, shell nativo, inventário de saves e importação segura passaram. O artefato foi baixado e os mesmos contratos foram reexecutados localmente com sucesso.
+
+**Limite:** este backup cobre os slots válidos apresentados na lista. A recuperação/exportação de payloads inválidos ou metadados órfãos exige um fluxo de recuperação separado; eles continuam preservados, não são apagados. A gravação física via seletor de documentos ainda precisa de teste em aparelho Android. O fluxo de importação/migração nativa e round-trip em dispositivo permanecem pendentes.
