@@ -110,6 +110,12 @@ assert.equal(clubDetail.parentRoute, 'clubs');
 assert.equal(clubDetail.items.find(item => item.id === 'stadium').subtitle, 'Vila Belmiro');
 assert.equal(clubDetail.items.find(item => item.id === 'trophy-0').subtitle, 'Temporada 2027');
 assert.equal(clubDetail.items.find(item => item.id === 'strength').tag, '★★★★★');
+
+const unverifiedClub = vm.runInContext('nativeCareerSectionSnapshot("club-detail","","Palmeiras")', context);
+assert.equal(unverifiedClub.items.find(item => item.id === 'stadium').subtitle, 'Não confirmado no cadastro');
+assert.match(unverifiedClub.items.find(item => item.id === 'stadium').detail, /não confirma/);
+assert.match(unverifiedClub.items.find(item => item.id === 'no-trophies').detail, /não inventa títulos históricos/);
+
 assert.equal(api.action('open-detail', 'clubs', 'Santos'), true);
 assert.equal(bridged.at(-1).route, 'club-detail');
 assert.equal(bridged.at(-1).data.title, 'Santos');
