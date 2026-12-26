@@ -114,7 +114,7 @@ api = r"""
     }else{
       return {route:'',title:'Seção indisponível',subtitle:'Esta área ainda não foi migrada para a interface nativa.',season:state.season,total:0,items:[]};
     }
-    return {route,title:titleMap[route],subtitle:subtitleMap[route],season:state.season,total,items};
+    return {route,title:titleMap[route],subtitle:subtitleMap[route],season:state.season,total,parentRoute:'home',items};
   }
 """
 for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
