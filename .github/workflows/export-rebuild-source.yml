@@ -64,7 +64,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/tests/living-world-scale.test.cjs" "$PROJECT/tests/living-world-scale.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/living-world-profile.cjs" "$PROJECT/tests/living-world-profile.cjs"
           cp "$GITHUB_WORKSPACE/tests/save-import-safety.test.cjs" "$PROJECT/tests/save-import-safety.test.cjs"
-          echo "Checking V19 save-import and persistence transaction invariants (patcher revision 2)."
+          echo "Checking V19 save-import and persistence transaction invariants (patcher revision 3 with executable rollback scenarios)."
           node "$PROJECT/tests/save-import-safety.test.cjs"
           mkdir -p "$PROJECT/pwa" "$PROJECT/android/app/src/main/assets"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
