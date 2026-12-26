@@ -109,3 +109,22 @@ O artefato mais recente, workflow 51895630557 / artifact 17891622564, foi baixad
 - benchmark: 1.645 clubes × 10 temporadas aprovado (2,8 s nesta execução).
 
 A compilação Compose também passou no mesmo workflow. Isso confirma que o endurecimento do importador e a nova camada de apresentação coexistem no mesmo pacote-fonte. Não equivale a teste de migração em aparelho nem a integração do Compose com os saves reais.
+
+
+## Inventário legado somente leitura (26/12/2026)
+
+Foi acrescentado ao objeto `window.FutverseShell` o método `inspectStorageReadOnly()`, destinado à futura ponte nativa. O método enumera as chaves sem gravar, corrigir ou remover qualquer valor e devolve um contrato versionado (`schemaVersion: 1`) com:
+
+- identificador e chave de armazenamento de cada save legado/principal;
+- estado de validação superficial: `valid`, `invalid_json`, `invalid_shape` ou `empty`;
+- nome, temporada, partidas, data, tamanho em caracteres e indicação de carreira ativa;
+- entradas de metadados sem save correspondente, preservadas como órfãs;
+- resumo de saves válidos/inválidos e disponibilidade do armazenamento.
+
+O parser Kotlin `LegacySaveInventory` valida o marcador de somente leitura e a versão do contrato antes de criar os modelos. O inventário não inclui o payload JSON bruto: a extração de backup será uma operação separada, explícita e limitada ao save escolhido, para evitar cópias grandes e acidentais.
+
+### Teste automatizado do contrato
+
+`tests/legacy-save-inventory.test.cjs` executa a função real extraída do HTML em um ambiente Node isolado com armazenamento simulado. Os cenários confirmam identificação de dois saves válidos, JSON inválido, slot ativo, metadados órfãos e igualdade byte a byte do conjunto de chaves/valores antes e depois da leitura.
+
+**Limite desta fatia:** o método JS e o modelo Kotlin estão implementados; a ponte `evaluateJavascript`, a apresentação do inventário no Compose e qualquer migração/gravação nativa ainda não estão conectadas. A WebView continua sendo a interface ativa. O build CI desta fatia está em validação; não declarar a integração concluída antes do resultado.
