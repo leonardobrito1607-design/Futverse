@@ -228,7 +228,6 @@ class NativeShellHostView(context: Context, private val actions: NativeShellActi
         return true
     }
 }
-}
 ''', encoding="utf-8")
 
 activity=root/"android/app/src/main/java/com/futverse/app/MainActivity.java"
