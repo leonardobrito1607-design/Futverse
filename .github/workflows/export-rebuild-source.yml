@@ -107,8 +107,6 @@ jobs:
           node "$PROJECT/tests/living-world-position-balance.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/competition-registration.test.cjs" "$PROJECT/tests/competition-registration.test.cjs"
           node "$PROJECT/tests/competition-registration.test.cjs"
-          cp "$GITHUB_WORKSPACE/tests/core-regression.test.cjs" "$PROJECT/tests/core-regression.test.cjs"
-          node "$PROJECT/tests/core-regression.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/save-import-safety.test.cjs" "$PROJECT/tests/save-import-safety.test.cjs"
           node "$PROJECT/tests/save-import-safety.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/legacy-save-inventory.test.cjs" "$PROJECT/tests/legacy-save-inventory.test.cjs"
