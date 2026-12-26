@@ -94,3 +94,12 @@ Artefato de fonte validado: workflow run `51889896124`, artifact `17889096952` (
 - Benchmark de 10 temporadas aprovado: 1.645 clubes, 33.721 jogadores, 100% de cobertura, cerca de 2,83 s nesta execução.
 
 O teste integral de 200 temporadas continua sem aprovação: o benchmark de 200 temporadas excedeu 240 s e `tests/living-world.test.js` excedeu 300 s. O próximo trabalho deve decompor esse teste para localizar a etapa que cresce ao longo de décadas, sem remover o cenário original nem reduzir seus critérios.
+
+## Testes de longevidade e escala separados
+
+Para separar custo de longevidade do custo de escala, foram criados dois testes adicionais sem remover nem enfraquecer `tests/living-world.test.js`:
+
+- `tests/living-world-longevity.test.cjs`: 120 clubes por 200 temporadas. Aprovado localmente; terminou com 2.457 jogadores, 37.647 aposentadorias acumuladas, 800 transferências, 100% de cobertura, 100 resumos retidos, idempotência e round-trip de save aprovados.
+- `tests/living-world-scale.test.cjs`: 1.645 clubes em uma temporada. Aprovado localmente; 29.610 jogadores iniciais, 30.116 após a temporada, 29 transferências e 100% de cobertura.
+
+Os dois testes foram adicionados ao workflow de exportação para acompanhar a fonte reconstruída. Isso demonstra longevidade em escala reduzida e escala mundial em uma temporada; não substitui o estresse combinado de 1.645 clubes × 200 temporadas, que segue pendente por timeout.
