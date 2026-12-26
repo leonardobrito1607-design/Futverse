@@ -26,6 +26,8 @@ on:
       - 'tests/native-snapshot-restore.test.cjs'
       - 'scripts/apply-native-career-dashboard.py'
       - 'tests/native-career-dashboard.test.cjs'
+      - 'scripts/apply-native-career-sections.py'
+      - 'tests/native-career-sections.test.cjs'
   workflow_dispatch:
 
 permissions:
@@ -120,6 +122,10 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/apply-native-career-dashboard.py" "$PROJECT"
           cp "$GITHUB_WORKSPACE/tests/native-career-dashboard.test.cjs" "$PROJECT/tests/native-career-dashboard.test.cjs"
           node "$GITHUB_WORKSPACE/tests/native-career-dashboard.test.cjs" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-career-sections.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-career-sections.py" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/native-career-sections.test.cjs" "$PROJECT/tests/native-career-sections.test.cjs"
+          node "$GITHUB_WORKSPACE/tests/native-career-sections.test.cjs" "$PROJECT"
           node "$GITHUB_WORKSPACE/tests/native-info-screens.test.cjs" "$PROJECT"
           node "$GITHUB_WORKSPACE/tests/native-save-export.test.cjs" "$PROJECT"
           node "$PROJECT/tests/native-shell-integration.test.cjs" "$PROJECT"
