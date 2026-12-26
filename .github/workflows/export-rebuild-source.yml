@@ -38,7 +38,7 @@ permissions:
 jobs:
   export:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 95
     steps:
       - uses: actions/checkout@v4
       - name: Reconstruct source and apply guarded improvements
@@ -139,6 +139,13 @@ jobs:
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/android/app/src/main/assets/v18-ui.css"
           echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
+      - name: Full-scale 1,645-club × 200-season living-world regression
+        timeout-minutes: 80
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$FUTVERSE_PROJECT/tests/living-world.test.js"
+          /usr/bin/time -v timeout --signal=TERM --kill-after=60s 80m node "$FUTVERSE_PROJECT/tests/living-world.test.js"
       - name: Set up Java 17 and Android SDK
         uses: actions/setup-java@v4
         with:
