@@ -25,3 +25,77 @@ assert.match(importer, /state=previous\.state;competitions=previous\.competition
 assert.match(importer, /recoverySaveRaw=raw;preserveExistingSave=true;storageAvailable=false/, 'Failed import must preserve imported JSON and lock overwrites');
 assert.match(importer, /resolve\(info\)/, 'Import must resolve after persistence succeeds');
 console.log('PASS save import safety contract: V19 envelope, rollback, verified commit and recovery preservation');
+
+
+// Execute the real importer body against isolated stubs to verify success and failure paths.
+const vm = require('node:vm');
+const importerStart = html.indexOf('function importSaveFile(file){');
+const importerEnd = html.indexOf('function resetAll(){', importerStart);
+assert.notEqual(importerStart, -1, 'Importer source must exist');
+assert.notEqual(importerEnd, -1, 'Importer end marker must exist');
+const importerSource = html.slice(importerStart, importerEnd);
+function createHarness(writeOk) {
+  const context = {
+    state: { career: 'previous' },
+    competitions: [{ id: 'previous' }],
+    globalClubDirectoryCache: { cached: true },
+    migrationMessage: 'previous message',
+    storageAvailable: true,
+    recoverySaveRaw: null,
+    preserveExistingSave: false,
+    persist: () => writeOk,
+    restoreSaveData(data) {
+      if (!data || !data.state) throw new Error('invalid fixture');
+      context.state = data.state;
+      context.competitions = data.competitions || [];
+      context.globalClubDirectoryCache = null;
+      context.migrationMessage = 'imported';
+      context.recoverySaveRaw = null;
+      context.preserveExistingSave = false;
+      return { imported: true };
+    },
+    FileReader: class {
+      readAsText(file) {
+        if (file.readError) { this.onerror(); return; }
+        this.result = file.content;
+        this.onload();
+      }
+    },
+    Error,
+    Promise,
+    console
+  };
+  vm.runInNewContext(importerSource, context);
+  return context;
+}
+(async () => {
+  const validRaw = JSON.stringify({ state: { career: 'new' }, competitions: [{ id: 'new' }] });
+  const success = createHarness(true);
+  const successResult = await success.importSaveFile({ content: validRaw });
+  assert.equal(successResult.imported, true);
+  assert.equal(success.state.career, 'new');
+  assert.equal(success.recoverySaveRaw, null);
+  assert.equal(success.preserveExistingSave, false);
+
+  const failure = createHarness(false);
+  const oldState = failure.state;
+  const oldCompetitions = failure.competitions;
+  await assert.rejects(failure.importSaveFile({ content: validRaw }), /não pôde ser gravado/i);
+  assert.equal(failure.state, oldState, 'Failed write must restore prior state reference');
+  assert.equal(failure.competitions, oldCompetitions, 'Failed write must restore prior competition reference');
+  assert.equal(failure.recoverySaveRaw, validRaw, 'Failed write must retain imported raw JSON');
+  assert.equal(failure.preserveExistingSave, true, 'Failed write must lock later overwrites');
+  assert.equal(failure.storageAvailable, false);
+
+  const invalid = createHarness(true);
+  const invalidState = invalid.state;
+  await assert.rejects(invalid.importSaveFile({ content: '{broken json' }));
+  assert.equal(invalid.state, invalidState, 'Invalid JSON must not mutate the current career');
+
+  const readError = createHarness(true);
+  await assert.rejects(readError.importSaveFile({ readError: true }), /Não foi possível ler/);
+  console.log('PASS executable save import scenarios: successful commit, failed write rollback, invalid JSON and read error');
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
