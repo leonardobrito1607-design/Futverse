@@ -40,6 +40,12 @@ class MemoryStorage{
  assert.equal((await restore(rawTarget,s,async()=>true,true)).code,'RESTORE_ROLLED_BACK');assert.deepEqual(s.entries(),original);
  s=new MemoryStorage(original);s.failRead=true;
  assert.equal((await restore(rawTarget,s,async()=>true,true)).code,'BACKUP_READ_FAILED');
+ s=new MemoryStorage([['oversized','x'.repeat(16*1024*1024+1)]]);
+ const oversized=await restore(rawTarget,s,async()=>true,true);
+ assert.equal(oversized.code,'EMERGENCY_BACKUP_TOO_LARGE');
+ assert.equal(s.clearCalls,0,'Oversized current storage must abort before mutation');
+ s={length:50001,key:()=>null,getItem:()=>null,clear(){throw Error('must not clear')},setItem(){throw Error('must not write')}};
+ assert.equal((await restore(rawTarget,s,async()=>true,true)).code,'EMERGENCY_BACKUP_TOO_LARGE');
  s=new MemoryStorage(original);s.failSetAt=2;s.failClearAt=2;
  assert.equal((await restore(rawTarget,s,async()=>true,true)).code,'ROLLBACK_FAILED');
  console.log('PASS snapshot restore transaction: preview, confirmation, validation, external backup gate, replacement, exact verification, rollback and critical rollback reporting.');
