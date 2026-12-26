@@ -152,7 +152,8 @@ replacements=[
 ('const score=playMatch(home,away);playoffRecord(compId,home,away,score.home,score.away,label);','const score=playMatch(home,away,true,compId);playoffRecord(compId,home,away,score.home,score.away,label);','single playoff routing'),
 ('const first=playMatch(lower,higher);playoffRecord(compId,lower,higher,first.home,first.away,`${label} • ida`);','const first=playMatch(lower,higher,true,compId);playoffRecord(compId,lower,higher,first.home,first.away,`${label} • ida`);','first leg routing'),
 ('const second=playMatch(higher,lower);playoffRecord(compId,higher,lower,second.home,second.away,`${label} • volta`);','const second=playMatch(higher,lower,true,compId);playoffRecord(compId,higher,lower,second.home,second.away,`${label} • volta`);','second leg routing')]
-for (const [old,new,label] of replacements) html=replace_once(html,old,new,label)[0];
+for old,new,label in replacements:
+    html=replace_once(html,old,new,label)[0]
 engine_path.write_text(engine,encoding='utf-8')
 html_path.write_text(html,encoding='utf-8')
 print(f'competition registration patch complete; engineChanged={changed_engine}, exportChecked={changed_export}')
