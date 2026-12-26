@@ -1,10 +1,13 @@
-'use strict';
 const fs=require('fs'),path=require('path'),root=process.argv[2];
 const html=fs.readFileSync(path.join(root,'pwa/index.html'),'utf8');
-if(!html.includes('const api={'))throw Error('FutverseShell API missing');
-if(!html.includes('restoreStorageSnapshot:async(raw,backup,confirmed)=>{const result=await window.FutverseSnapshotRestore.restore(raw,localStorage,backup,confirmed);'))throw Error('Restore API must use real localStorage');
-if(!html.includes("window.__FUTVERSE_STORAGE_WRITE_LOCKED__=true;storageUsable=false;"))throw Error('Restore API must lock persistence after rollback failure');
-if(!html.includes('function restore(raw,storage,createEmergencyBackup,confirmed)'))throw Error('Restore transaction module not embedded');
-if(!html.includes('ROLLBACK_FAILED')||!html.includes('BACKUP_NOT_SAVED'))throw Error('Fail-safe transaction outcomes missing');
-if(!html.includes('global.__FUTVERSE_STORAGE_WRITE_LOCKED__===true'))throw Error('Automatic save persistence is not blocked after critical rollback failure');
-console.log('PASS snapshot restore shell integration: explicit confirmation, external backup, and persistent write lock after critical rollback failure.');
+for(const [ok,msg] of [
+ [html.includes('const api={'),'FutverseShell API missing'],
+ [html.includes('previewStorageSnapshot:raw=>window.FutverseSnapshotRestore.preview(raw)'),'Read-only snapshot preview API missing'],
+ [html.includes('restoreStorageSnapshot:async(raw,backup,confirmed)=>{const result=await window.FutverseSnapshotRestore.restore(raw,localStorage,backup,confirmed);'),'Restore API missing'],
+ [html.includes('window.__FUTVERSE_STORAGE_WRITE_LOCKED__=true;storageUsable=false;'),'Critical rollback must lock persistence'],
+ [html.includes('function preview(raw)'),'Snapshot preview module missing'],
+ [html.includes('ROLLBACK_FAILED'),'Critical rollback status missing'],
+ [html.includes('BACKUP_NOT_SAVED'),'External backup gate missing'],
+ [html.includes('global.__FUTVERSE_STORAGE_WRITE_LOCKED__===true'),'Persist must honor critical lock']
+]) if(!ok) throw Error(msg);
+console.log('PASS snapshot restore shell integration, read-only preview, and critical persistence lock.');
