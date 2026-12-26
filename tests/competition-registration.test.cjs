@@ -29,10 +29,14 @@ assert.equal(b.limit,18);assert.equal(b.count,18);
 assert.equal(c.limit,22);assert.equal(c.count,22);
 for(const entry of [a,b,c]){
  assert.equal(new Set(entry.players.map(p=>p.id)).size,entry.count,'registration must not duplicate players');
- assert.ok(entry.players.some(p=>p.position==='GOL'),'registration must preserve goalkeeper coverage');
- assert.ok(entry.players.some(p=>['ZAG','LAT'].includes(p.position)),'registration must preserve defensive coverage');
- assert.ok(entry.players.some(p=>['VOL','MC','MEI'].includes(p.position)),'registration must preserve midfield coverage');
- assert.ok(entry.players.some(p=>['PE','PD','ATA'].includes(p.position)),'registration must preserve attacking coverage');
+ const count=positions=>entry.players.filter(p=>positions.includes(p.position)).length;
+ assert.ok(count(['GOL'])>=1,'registration must preserve goalkeeper coverage');
+ assert.ok(count(['ZAG','LAT'])>=4,'registration must preserve defensive coverage');
+ assert.ok(count(['VOL','MC','MEI'])>=3,'registration must preserve midfield coverage');
+ assert.ok(count(['PE','PD','ATA'])>=3,'registration must preserve attacking coverage');
+ if(entry.limit===25){assert.ok(count(['GOL'])>=2&&count(['ZAG','LAT'])>=7&&count(['VOL','MC','MEI'])>=8&&count(['PE','PD','ATA'])>=8,'25-player list must preserve balanced positional quotas');}
+ if(entry.limit===22){assert.ok(count(['GOL'])>=2&&count(['ZAG','LAT'])>=6&&count(['VOL','MC','MEI'])>=7&&count(['PE','PD','ATA'])>=7,'22-player list must preserve balanced positional quotas');}
+ if(entry.limit===18){assert.ok(count(['GOL'])>=2&&count(['ZAG','LAT'])>=5&&count(['VOL','MC','MEI'])>=6&&count(['PE','PD','ATA'])>=5,'18-player list must preserve balanced positional quotas');}
 }
 const latePlayer={id:'late-signing-aurora',name:'Contratação após prazo',club:clubs[0],age:22,birthSeason:2005,ageAtBirth:22,position:'ATA',nationality:'Brasil',overall:99,potential:99,value:50,contractYears:3,status:'professional',generated:true,apps:0,goals:0};
 world.players.push(latePlayer);
