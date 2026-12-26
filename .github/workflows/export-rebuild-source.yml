@@ -5,6 +5,8 @@ on:
     branches: [rebuild/second-major-native-mobile]
     paths:
       - '.github/workflows/export-rebuild-source.yml'
+      - 'scripts/apply-legacy-save-inventory.py'
+      - 'tests/legacy-save-inventory.test.cjs'
   workflow_dispatch:
 
 permissions:
