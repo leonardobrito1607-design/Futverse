@@ -45,9 +45,30 @@ if new not in s:
     if s.count(old) != 1: raise SystemExit("Unrecognized native shell screen switch")
     s = s.replace(old, new)
 host.write_text(s, encoding="utf-8")
+if "fun handleSystemBack(): Boolean" not in s:
+    if not s.endswith("\\n}"): raise SystemExit("Unexpected NativeShellHostView ending")
+    s = s[:-2] + """
+    fun handleSystemBack(): Boolean {
+        if (visibility != VISIBLE || screen == "launcher") return false
+        showLauncher()
+        actions.onBackToLauncher()
+        return true
+    }
+}"""
+    host.write_text(s, encoding="utf-8")
 activity = project / "android/app/src/main/java/com/futverse/app/MainActivity.java"
 a = activity.read_text(encoding="utf-8")
 a = a.replace('@Override public void onSettings() { showLegacyMenuAction("settings"); }', '@Override public void onSettings() { }')
 a = a.replace('@Override public void onAbout() { showLegacyMenuAction("about"); }', '@Override public void onAbout() { }')
+old_back = """    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) webView.goBack();
+        else super.onBackPressed();
+    }"""
+new_back = """    public void onBackPressed() {
+        if (nativeShell != null && nativeShell.handleSystemBack()) return;
+        if (webView != null && webView.canGoBack()) webView.goBack();
+        else super.onBackPressed();
+    }"""
+a = a.replace(old_back, new_back)
 activity.write_text(a, encoding="utf-8")
 print("Native Settings and About screens connected to Compose navigation.")
