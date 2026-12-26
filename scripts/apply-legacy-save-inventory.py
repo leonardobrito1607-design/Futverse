@@ -16,6 +16,8 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
   function inspectStorageReadOnly(){
     const keys=safeKeys(),meta=readMeta(),active=activeId(),records=[],knownIds=new Set();
     const candidates=keys.filter(key=>key===LEGACY_KEY||key.startsWith(SLOT_PREFIX));
+    const systemKeys=new Set([LEGACY_KEY,META_KEY,ACTIVE_KEY,ENTER_KEY]);
+    const unclassifiedKeys=keys.filter(key=>!systemKeys.has(key)&&!key.startsWith(SLOT_PREFIX)).map(key=>({key,characters:String(safeGet(key)||'').length}));
     for(const key of candidates){
       const id=key===LEGACY_KEY?'principal':key.slice(SLOT_PREFIX.length);
       knownIds.add(id);
@@ -27,7 +29,7 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
     }
     const metadataOnly=Object.keys(meta).filter(id=>!knownIds.has(id)).map(id=>({id,name:String(meta[id]?.name||`Carreira ${id}`),updatedAt:String(meta[id]?.updatedAt||'')}));
     const validCount=records.filter(x=>x.status==='valid').length;
-    return {schemaVersion:1,readOnly:true,activeId:active,storageAvailable:storageUsable,keysScanned:keys.length,records,metadataOnly,summary:{valid:validCount,invalid:records.length-validCount,metadataOnly:metadataOnly.length}};
+    return {schemaVersion:1,readOnly:true,activeId:active,storageAvailable:storageUsable,keysScanned:keys.length,records,metadataOnly,unclassifiedKeys,summary:{valid:validCount,invalid:records.length-validCount,metadataOnly:metadataOnly.length}};
   }
 '''
     source = source.replace(anchor, function + anchor)
@@ -53,10 +55,10 @@ data class LegacySaveRecord(
 data class LegacySaveInventory(
     val schemaVersion: Int, val activeId: String, val storageAvailable: Boolean,
     val keysScanned: Int, val records: List<LegacySaveRecord>,
-    val metadataOnlyIds: List<String>, val validCount: Int, val invalidCount: Int
+    val metadataOnlyIds: List<String>, val unclassifiedKeys: List<String>, val validCount: Int, val invalidCount: Int
 ) {
     val hasRecoverableData: Boolean get() = records.any { it.status == "valid" }
-    val hasRecoveryWarnings: Boolean get() = invalidCount > 0 || metadataOnlyIds.isNotEmpty()
+    val hasRecoveryWarnings: Boolean get() = invalidCount > 0 || metadataOnlyIds.isNotEmpty() || unclassifiedKeys.isNotEmpty()
     companion object {
         fun parse(json: String): LegacySaveInventory {
             val root = JSONObject(json)
@@ -82,10 +84,16 @@ data class LegacySaveInventory(
                     orphanSource.optJSONObject(i)?.optString("id")?.takeIf { it.isNotBlank() }?.let(::add)
                 }
             }
+            val unknownSource = root.optJSONArray("unclassifiedKeys") ?: JSONArray()
+            val unknownKeys = buildList {
+                for (i in 0 until unknownSource.length()) {
+                    unknownSource.optJSONObject(i)?.optString("key")?.takeIf { it.isNotBlank() }?.let(::add)
+                }
+            }
             val summary = root.optJSONObject("summary") ?: JSONObject()
             return LegacySaveInventory(
                 1, root.optString("activeId", "principal"), root.optBoolean("storageAvailable"),
-                root.optInt("keysScanned"), records, orphans,
+                root.optInt("keysScanned"), records, orphans, unknownKeys,
                 summary.optInt("valid", records.count { it.status == "valid" }),
                 summary.optInt("invalid", records.count { it.status != "valid" })
             )
