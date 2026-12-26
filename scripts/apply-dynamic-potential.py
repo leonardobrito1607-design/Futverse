@@ -60,4 +60,9 @@ s = s.replace("version:saved.version, matchSequence:saved.matchSequence||0, seed
 for token in ["function createCareerSeed(state)", "function applyDynamicPotential(world)", "applyDynamicPotential(world);", "potentialVersion:world.potentialVersion||0"]:
     if token not in s: raise SystemExit("Patch verification failed: " + token)
 engine.write_text(s, encoding="utf-8")
-print("Career seed and dynamic potential applied:", engine)
+service_worker = project / 'pwa' / 'service-worker.js'
+if service_worker.is_file():
+    worker_text = service_worker.read_text(encoding='utf-8')
+    worker_text = worker_text.replace("futverse-pwa-v9", "futverse-pwa-v10")
+    service_worker.write_text(worker_text, encoding='utf-8')
+print("Career seed, dynamic potential and PWA cache version applied:", engine)
