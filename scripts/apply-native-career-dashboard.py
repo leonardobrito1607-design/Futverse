@@ -105,7 +105,7 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
                 Panel("ÚLTIMAS PARTIDAS",Modifier.weight(1f)){FixtureList(data.recent,"Ainda não há resultados. Simule a próxima rodada para iniciar a temporada.")}
             }
             Column(Modifier.weight(.85f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                Panel("MUNDO VIVO",Modifier.weight(1f)){Info("Treinadores",data.managers);Info("Jovens ativos",data.players);Info("Transferências",data.transfers)}
+                Panel("MUNDO VIVO",Modifier.weight(1f)){Info("Treinadores",data.managers);Info("Jogadores ativos",data.players);Info("Transferências",data.transfers)}
                 Panel("ACESSO RÁPIDO",Modifier.weight(1f)){
                     listOf("Competições" to "competitions","Calendário" to "calendar","Clubes" to "clubs","Força e evolução" to "strength","Temporada e saves" to "save").forEach{(label,key)->
                         TextButton(onClick={onAction("navigate",key)},modifier=Modifier.fillMaxWidth()){Text(label,color=Color.White,modifier=Modifier.weight(1f));Text("→",color=lime)}
