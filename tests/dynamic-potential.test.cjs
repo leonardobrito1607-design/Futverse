@@ -45,6 +45,11 @@ for(let i=0;i<100;i++){
  distribution.push(potential);
 }
 assert.ok(new Set(distribution).size>=10,'100 careers should produce a meaningful potential range');
+const highOverallPotentials=[];
+for(let i=0;i<500;i++) highOverallPotentials.push(career('high-overall-'+i).player.potential);
+assert.ok(highOverallPotentials.some(p=>p>=83),'a 78-OVR player must sometimes receive potential above 82');
+assert.ok(highOverallPotentials.some(p=>p>=97),'a 78-OVR player must sometimes receive elite potential 97+');
+assert.ok(new Set(highOverallPotentials).size>=10,'high-OVR player potential must vary meaningfully across careers');
 
 
 const v1State={season:2027,profiles:{Clube:{strength:70}},livingWorld:{version:1,seed:'v1-career',potentialVersion:1,initializedSeason:2027,lastProcessedSeason:null,clubs:['Clube'],managers:{},players:[{id:'v1-player',name:'Jogador salvo',club:'Clube',age:22,overall:70,potential:83,position:'MC',nationality:'Brasil',status:'professional',apps:0,goals:0,assists:0}],transfers:[],managerHistory:[],news:[],seasons:[],retiredPlayers:0,totals:{generated:0,transfers:0,managerChanges:0,retirements:0}}};
