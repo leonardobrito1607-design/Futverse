@@ -30,7 +30,8 @@ s = s.replace("                            onOpenSave = actions::onOpenSave,\n  
 host.write_text(s, encoding="utf-8")
 activity = project / "android/app/src/main/java/com/futverse/app/MainActivity.java"
 s = activity.read_text(encoding="utf-8")
-s = s.replace('                @Override public void onOpenSave(String id) { runLegacyShellAction("openSave", id); }', '                @Override public void onOpenSave(String id) { runLegacyShellAction("openSave", id); }\n                @Override public void onExportSave(String id) { exportLegacySave(id); }')
+if "@Override public void onExportSave(String id)" not in s:
+    s = s.replace('                @Override public void onOpenSave(String id) { runLegacyShellAction("openSave", id); }', '                @Override public void onOpenSave(String id) { runLegacyShellAction("openSave", id); }\n                @Override public void onExportSave(String id) { exportLegacySave(id); }')
 if "private void exportLegacySave(String id)" not in s:
     anchor = "    private void runLegacyShellAction(String action, String id) {"
     method = '''    private void exportLegacySave(String id) {
