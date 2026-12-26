@@ -9,6 +9,16 @@ function career(seed){
  return {state,player:state.livingWorld.players.find(p=>p.id==='p123'),manager:state.livingWorld.managers.Clube};
 }
 const a=career('0'),b=career('1');
+function legacyCareer(){
+ const state={season:2027,profiles:{Clube:{strength:70}},livingWorld:{version:1,seed:'FUTVERSE-LIVING-WORLD-V1',initializedSeason:2027,lastProcessedSeason:null,clubs:['Clube'],managers:{},players:[{id:'p123',name:'Estêvão',club:'Clube',birthSeason:2027,ageAtBirth:18,age:18,position:'PE',nationality:'Brasil',overall:78,potential:97,value:2,contractYears:3,status:'professional',createdSeason:2027,apps:0,goals:0,assists:0,generated:false}],transfers:[],managerHistory:[],news:[],seasons:[],retiredPlayers:0,totals:{generated:0,transfers:0,managerChanges:0,retirements:0}}};
+ Engine.ensure(state,[{id:'liga',type:'league',region:'Brasil',teams:['Clube']}]);
+ return state;
+}
+const legacyA=legacyCareer(),legacyB=legacyCareer();
+assert.notEqual(legacyA.livingWorld.seed,'FUTVERSE-LIVING-WORLD-V1','legacy saves must migrate away from the shared seed');
+assert.notEqual(legacyA.livingWorld.seed,legacyB.livingWorld.seed,'different legacy careers must receive distinct seeds');
+assert.equal(legacyA.livingWorld.players.find(p=>p.id==='p123').overall,78,'legacy player OVR must remain unchanged');
+assert.equal(legacyA.livingWorld.potentialVersion,1,'legacy player potential must migrate once');
 assert.equal(a.player.overall,78,'initial OVR must remain unchanged');
 assert.equal(b.player.overall,78,'initial OVR must remain unchanged in every career');
 assert.notEqual(a.player.potential,b.player.potential,'career seeds should create different potentials');
@@ -37,4 +47,4 @@ for(let i=0;i<100;i++){
 assert.ok(new Set(distribution).size>=10,'100 careers should produce a meaningful potential range');
 const serviceWorker=fs.readFileSync(path.join(__dirname,'..','pwa','service-worker.js'),'utf8');
 assert.match(serviceWorker,/futverse-pwa-v10/,'PWA cache must be invalidated for the changed engine');
-console.log(JSON.stringify({ok:true,ovrPreserved:78,careerA:a.player.potential,careerB:b.player.potential,managerA:a.manager.name,managerB:b.manager.name,freshCareerSeedsUnique:true,potentialValuesAcross100Careers:new Set(distribution).size,pwaCacheInvalidation:'PASS',saveRoundTrip:'PASS',rerollOnLoad:false},null,2));
+console.log(JSON.stringify({ok:true,ovrPreserved:78,careerA:a.player.potential,careerB:b.player.potential,managerA:a.manager.name,managerB:b.manager.name,freshCareerSeedsUnique:true,legacyCareerMigration:'PASS',potentialValuesAcross100Careers:new Set(distribution).size,pwaCacheInvalidation:'PASS',saveRoundTrip:'PASS',rerollOnLoad:false},null,2));
