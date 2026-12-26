@@ -12,7 +12,7 @@ if "restoreStorageSnapshot:" not in source:
     if source.count(api_anchor) != 1:
         raise SystemExit("Refusing unrecognized FutverseShell API insertion point")
     api_start = source.index(api_anchor)
-    source = source[:api_start] + module + "\\n" + source[api_start:]
+    source = source[:api_start] + module + "\n" + source[api_start:]
     source = source.replace(api_anchor, api_anchor + "previewStorageSnapshot:raw=>window.FutverseSnapshotRestore.preview(raw),restoreStorageSnapshot:async(raw,backup,confirmed)=>{const result=await window.FutverseSnapshotRestore.restore(raw,localStorage,backup,confirmed);if(result&&result.code==='ROLLBACK_FAILED'){window.__FUTVERSE_STORAGE_WRITE_LOCKED__=true;storageUsable=false;}return result;},", 1)
 elif "previewStorageSnapshot:" not in source:
     source = source.replace(api_anchor, api_anchor + "previewStorageSnapshot:raw=>window.FutverseSnapshotRestore.preview(raw),", 1)
