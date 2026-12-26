@@ -151,3 +151,19 @@ Após a compilação Kotlin/Java do workflow **51946208605**, o pacote-fonte exp
 - Longevidade, 120 clubes × 200 temporadas: **aprovado**, 2.457 jogadores finais, 37.647 aposentadorias, 800 transferências, 100% de cobertura, 100 resumos retidos, round-trip de save e idempotência aprovados.
 
 Os tempos variam por ambiente e não devem ser tratados como garantia de desempenho em aparelho. O cenário combinado de **1.645 clubes × 200 temporadas continua sem aprovação**; os testes separados não substituem esse requisito.
+
+
+## Aprovação do estresse combinado em CI (26/12/2026)
+
+A execução **52001034338** do workflow `Futverse — export reconstruction source` concluiu com sucesso o teste original combinado `tests/living-world.test.js`, usando o artefato reconstruído do branch nativo. Esta execução substitui o estado anterior de timeout documentado acima para a versão testada; não apaga os resultados históricos das execuções anteriores.
+
+Resultado observado no runner Linux do GitHub Actions:
+
+- **1.645 clubes × 200 temporadas: aprovado**.
+- 33.466 jogadores ativos ao final; 5.800 transferências; 11.536 mudanças de treinador; 515.178 aposentadorias acumuladas.
+- Cobertura de elencos: 100%; 100 resumos de temporada retidos; 300 notícias no limite configurado.
+- Save do mundo vivo: 1.569.364 bytes; save compacto: 1.569.394 bytes.
+- Determinismo, idempotência, round-trip de save e isolamento do gerador aleatório: todos **PASS**.
+- Tempo de parede: **23,13 s**; pico de RSS: **253.732 KiB**; código de saída 0.
+
+O mesmo workflow também aprovou a compilação Kotlin/Compose e Java e exportou o pacote-fonte. Os testes menores de escala e longevidade também passaram. A medição de 23,13 s e o pico de RSS pertencem ao runner Linux do CI e não são uma previsão direta de tempo ou consumo no Android. A aprovação elimina o bloqueio do teste de estresse combinado para esta versão do motor, mas não substitui testes de desempenho em aparelhos reais nem a avaliação de realismo esportivo.
