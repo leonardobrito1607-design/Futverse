@@ -91,7 +91,7 @@ for(let season=0;season<200;season++){
     const upBottom=bottomRows.slice(0,2).map(x=>x.name),downMiddle=middleRows.slice(-2).map(x=>x.name);
     moves.push({up:upMiddle,down:downTop},{up:upBottom,down:downMiddle});
     if(p===0&&downTop.includes(giant))giantRelegations++;
-    if(p===0&&topRows[0]?.name)champions[topRows[0].name]=(champions[topRows[0].name]||0)+1;
+    if(topRows[0]?.name)champions[topRows[0].name]=(champions[topRows[0].name]||0)+1;
   }
   hooks.updateClubEcosystem(moves);
   for(let p=0;p<2;p++){
