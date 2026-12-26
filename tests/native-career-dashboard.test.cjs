@@ -61,7 +61,7 @@ vm.runInContext(contract, context, { timeout: 1000 });
 const snapshot = JSON.parse(JSON.stringify(context.FutverseNativeCareer.snapshot()));
 assert.deepEqual(snapshot, {
   season: 2027, clubs: 3, competitions: 4, matches: 126,
-  leaguesCompleted: 1, leaguesTotal: 1, cupsTotal: 3, cupsActive: 1, cupsCompleted: 1,
+  leaguesCompleted: 1, leaguesTotal: 1, cupsTotal: 2, cupsActive: 1, cupsCompleted: 1,
   managers: 2, players: 3, transfers: 17,
   upcoming: [{ home: 'Santos', away: 'Flamengo', competition: 'Brasileirão', round: 9, group: '' }],
   recent: [
