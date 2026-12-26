@@ -1,0 +1,106 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = process.argv[2];
+assert.ok(root, 'project root argument is required');
+const html = fs.readFileSync(path.join(root, 'pwa/index.html'), 'utf8');
+const androidHtml = fs.readFileSync(path.join(root, 'android/app/src/main/assets/index.html'), 'utf8');
+const activity = fs.readFileSync(path.join(root, 'android/app/src/main/java/com/futverse/app/MainActivity.java'), 'utf8');
+const host = fs.readFileSync(path.join(root, 'android/app/src/main/java/com/futverse/app/presentation/NativeShellHostView.kt'), 'utf8');
+const screen = fs.readFileSync(path.join(root, 'android/app/src/main/java/com/futverse/app/presentation/NativeCareerSectionScreen.kt'), 'utf8');
+
+function contract(source) {
+  const actionStart = source.indexOf('  global.FutverseNativeCareer={snapshot:nativeCareerDashboardSnapshot');
+  const renderStart = source.indexOf('  function render(){', actionStart);
+  assert.ok(actionStart >= 0 && renderStart > actionStart, 'native section API must be present');
+  const actionAndSectionApi = source.slice(actionStart, renderStart);
+  assert.match(actionAndSectionApi, /function nativeCareerSectionSnapshot\(route/);
+  assert.match(actionAndSectionApi, /onCareerSectionSnapshot/);
+  return actionAndSectionApi;
+}
+const jsContract = contract(html);
+const androidContract = contract(androidHtml);
+assert.equal(jsContract, androidContract, 'Android assets and PWA must expose the same native contract');
+
+const bridged = [];
+const context = {
+  state: { season: 2027 },
+  competitions: [
+    { id: 'brA', name: 'Brasileirão Série A', region: 'Brasil', type: 'league', teams: ['Santos', 'Palmeiras'] },
+    { id: 'liberta', name: 'Libertadores', region: 'América do Sul', type: 'cup', teams: ['Santos', 'River Plate'] },
+    { id: 'brB', name: 'Brasileirão Série B', region: 'Brasil', type: 'league', teams: ['Sport', 'Ceará'] }
+  ],
+  currentView: 'home',
+  nativeCareerDashboardSnapshot: () => ({}),
+  progressFor: comp => ({ label: comp.id === 'brA' ? '8/38 rodadas' : '0/38 rodadas' }),
+  competitionDisplayName: comp => comp.name,
+  nextFixturesPreview: () => [
+    { comp: { id: 'brA', name: 'Brasileirão Série A' }, round: 9, a: 'Santos', b: 'Flamengo', group: '' },
+    { comp: { id: 'brB', name: 'Brasileirão Série B' }, round: 2, a: 'Sport', b: 'Ceará', group: '' }
+  ],
+  globalClubDirectory: () => [
+    { name: 'Santos', country: 'Brasil', primaryLeague: 'Brasileirão Série A', competitions: [{ id: 'brA' }], profile: { value: 93 } },
+    { name: 'Palmeiras', country: 'Brasil', primaryLeague: 'Brasileirão Série A', competitions: [{ id: 'brA' }], profile: { value: 88 } },
+    { name: 'Sport', country: 'Brasil', primaryLeague: 'Brasileirão Série B', competitions: [{ id: 'brB' }], profile: { value: 61 } }
+  ],
+  normalizeName: value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
+  clubDisplayStrength: (name, profile) => profile.value,
+  strengthBand: score => score >= 90 ? 'Elite' : score >= 80 ? 'Muito forte' : 'Competitivo',
+  navigate: view => { context.currentView = view; },
+  global: { FutverseAndroid: { onCareerSectionSnapshot: (route, raw) => bridged.push({ route, data: JSON.parse(raw) }) } }
+};
+context.global.global = context.global;
+vm.createContext(context);
+vm.runInContext(jsContract, context, { timeout: 1000 });
+const api = context.global.FutverseNativeCareer;
+
+const competitions = api && (() => {
+  context.competitions;
+  return vm.runInContext('nativeCareerSectionSnapshot("competitions")', context);
+})();
+assert.equal(competitions.total, 3);
+assert.equal(competitions.items.length, 3);
+assert.equal(competitions.items[0].title, 'Brasileirão Série A');
+assert.equal(competitions.items[0].detail, '8/38 rodadas');
+
+const filteredCompetitions = vm.runInContext('nativeCareerSectionSnapshot("competitions","libertadores")', context);
+assert.equal(filteredCompetitions.total, 1);
+assert.equal(filteredCompetitions.items[0].id, 'liberta');
+
+const calendar = vm.runInContext('nativeCareerSectionSnapshot("calendar")', context);
+assert.equal(calendar.total, 2);
+assert.equal(calendar.items[0].title, 'Santos  ×  Flamengo');
+
+const clubs = vm.runInContext('nativeCareerSectionSnapshot("clubs","santos")', context);
+assert.equal(clubs.total, 1);
+assert.equal(clubs.items[0].title, 'Santos');
+
+const strength = vm.runInContext('nativeCareerSectionSnapshot("strength")', context);
+assert.equal(strength.items[0].title, 'Santos', 'strength ranking must sort on the true combined squad rating');
+assert.match(strength.items[0].tag, /★/);
+assert.equal(strength.items[0].detail, 'Elite');
+
+assert.equal(api.action('navigate', 'clubs'), true);
+assert.equal(context.currentView, 'clubs');
+assert.equal(bridged.at(-1).route, 'clubs');
+assert.equal(bridged.at(-1).data.total, 3);
+assert.equal(api.action('search-section', 'sport'), true);
+assert.equal(bridged.at(-1).data.total, 1);
+assert.equal(bridged.at(-1).data.items[0].title, 'Sport');
+assert.equal(api.action('navigate', 'home'), true);
+assert.equal(context.currentView, 'home');
+assert.equal(api.action('navigate', 'unknown'), false);
+
+assert.match(host, /"career-section" ->/);
+assert.match(host, /showCareerSection\(route: String, json: String\)/);
+assert.match(host, /NativeCareerSectionScreen/);
+assert.match(activity, /onCareerSectionSnapshot\(String route, String json\)/);
+assert.match(activity, /showCareerSection\(route, json\)/);
+assert.match(activity, /search-section/);
+assert.match(screen, /fun NativeCareerSectionScreen/);
+assert.match(screen, /LazyColumn/);
+assert.match(screen, /onSearch\(query\)/);
+assert.match(screen, /VISÃO GERAL/);
+console.log('Native career sections data contracts, search, routing and Compose handoff tests passed.');
