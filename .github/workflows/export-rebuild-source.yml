@@ -51,6 +51,10 @@ jobs:
           # Keep the runtime copies byte-identical to the tested root engine.
           cp "$PROJECT/living-world-engine.js" "$PROJECT/pwa/living-world-engine.js"
           cp "$PROJECT/living-world-engine.js" "$PROJECT/android/app/src/main/assets/living-world-engine.js"
+          # Generate the deterministic, explicitly non-official offline fallback artwork.
+          node "$PROJECT/scripts/generate-local-fallback-pngs.cjs"
+          cp -a "$PROJECT/pwa/club-fallbacks" "$PROJECT/android/app/src/main/assets/"
+          cp -a "$PROJECT/pwa/state-emblems" "$PROJECT/android/app/src/main/assets/"
           cp "$GITHUB_WORKSPACE/tests/living-world-benchmark.cjs" "$PROJECT/tests/living-world-benchmark.cjs"
           mkdir -p "$PROJECT/pwa" "$PROJECT/android/app/src/main/assets"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
