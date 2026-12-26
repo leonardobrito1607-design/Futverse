@@ -125,3 +125,18 @@ As três transformações (ensureSquads, trimPlayers e generateYouth) são aplic
 A fonte exportada no workflow `51890673315` (artefato `17888913517`) foi baixada e testada após a reconstrução. As três cópias do motor estão byte a byte idênticas; 443 PNGs de fallback de clubes e 30 emblemas estaduais existem tanto na PWA quanto nos assets Android. Essas imagens de fallback são arte local não oficial.
 
 O estresse combinado de 1.645 clubes × 200 temporadas ainda excede os limites de execução observados (240–300 s). A divisão dos testes comprova longevidade reduzida e escala mundial de uma temporada, mas não encerra esse requisito de estresse combinado. A auditoria de estádios também continua pendente.
+
+
+## Perfil instrumentado do estresse combinado
+
+Foi adicionado `tests/living-world-profile.cjs`, um instrumento diagnóstico que registra por temporada o tempo de processamento, população ativa, jogadores gerados/aposentados, transferências, registros arquivados, heap utilizado, limite de heap e RSS. O script não altera o motor. Um modo opcional força GC entre temporadas e exige `node --expose-gc`.
+
+Execuções locais no artefato otimizado:
+
+- 1.645 clubes × 100 temporadas: concluído. Soma dos tempos medidos dentro de `processSeasonEnd`: 29,50 s; média 295 ms/temporada; mediana 289,8 ms; P95 383 ms. Média das primeiras 10 temporadas: 316 ms; das últimas 10: 291,5 ms. População final: 33.509 jogadores (estável na faixa de 33,4–33,6 mil). Heap observado no início/fim do registro: 20,7/120,5 MB; RSS: 78,9/209 MB.
+- 1.645 clubes × 200 temporadas: a execução foi interrompida pelo limite de 240 s do ambiente após 95 temporadas. Até o ponto de interrupção, a média medida por temporada foi 359,2 ms, com heap de 123,5 MB e RSS de 211,5 MB. Não é um resultado aprovado.
+- Repetição com GC explícito após cada temporada: também atingiu o limite do ambiente antes de completar 200 temporadas (89 temporadas observadas). Isso não demonstra que GC seja a causa nem que o modo resolva o problema.
+
+Interpretação provisória: no trecho concluído de 100 temporadas, o tempo interno por temporada não apresenta tendência de crescimento e o total de jogadores permanece estável. O heap cresce entre coletas, enquanto o RSS sobe de forma gradual; a execução de 200 temporadas, porém, continua sem conclusão. Os dados atuais não isolam a causa do timeout: pode envolver pausas de runtime/GC, carga do ambiente ou outras operações do processo. Não foi aplicada nenhuma alteração de produção com base nessa hipótese.
+
+Próximo passo: executar o profiler em ambiente controlado com telemetria de GC e CPU (e repetir o mesmo seed), depois comparar com perfil de heap/CPU antes de otimizar qualquer etapa. O requisito de 1.645 × 200 permanece aberto.
