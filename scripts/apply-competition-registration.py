@@ -147,3 +147,5 @@ for (const [old,new,label] of replacements) html=replace_once(html,old,new,label
 engine_path.write_text(engine,encoding='utf-8')
 html_path.write_text(html,encoding='utf-8')
 print(f'competition registration patch complete; engineChanged={changed_engine}, exportChecked={changed_export}')
+
+# CI regression: registration limits are verified on every reconstruction build.
