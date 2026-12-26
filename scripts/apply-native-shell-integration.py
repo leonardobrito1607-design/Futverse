@@ -69,6 +69,12 @@ if "view.setAlpha(0f); nativeShell.showLauncher();" not in source:
     if source.count(anchor) != 1: raise SystemExit("Unrecognized JavaScript-ready callback")
     source = source.replace(anchor, ready)
 
+activation = '                                if ("true".equals(result)) { view.setAlpha(0f); nativeShell.showLauncher(); }'
+while source.count(activation) > 1:
+    first = source.find(activation)
+    second = source.find(activation, first + len(activation))
+    source = source[:second] + activation.replace('nativeShell.showLauncher(); ', '') + source[second + len(activation):]
+
 if "private void runLegacyShellAction(" not in source:
     anchor = "    /** Exposes a strictly read-only legacy save inventory to the native migration flow. */\n"
     methods = r'''    private void runLegacyShellAction(String action, String id) {
