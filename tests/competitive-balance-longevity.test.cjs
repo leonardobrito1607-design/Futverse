@@ -58,6 +58,7 @@ Object.assign(state.profiles[underdog],{
   academy:88,recruitment:86,leadership:{quality:90,term:1,changes:0,lastChangeSeason:2027}
 });
 hooks.setStateAndCompetitions(state,competitions);
+Engine.ensure(state,competitions);
 function blank(name){return {name,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0};}
 function record(table,home,away,homeGoals,awayGoals){
   const h=table.get(home),a=table.get(away);
@@ -75,10 +76,10 @@ for(let season=0;season<200;season++){
     const table=new Map(comp.teams.map(name=>[name,blank(name)]));
     for(let i=0;i<comp.teams.length;i++)for(let j=i+1;j<comp.teams.length;j++){
       const home=comp.teams[i],away=comp.teams[j];
-      let result=hooks.playMatch(home,away,false,comp.id);
+      let result=hooks.playMatch(home,away,false,null);
       record(table,home,away,result.home,result.away);
       hooks.updateClubForm(home,result.home,result.away);hooks.updateClubForm(away,result.away,result.home);
-      result=hooks.playMatch(away,home,false,comp.id);
+      result=hooks.playMatch(away,home,false,null);
       record(table,away,home,result.home,result.away);
       hooks.updateClubForm(away,result.home,result.away);hooks.updateClubForm(home,result.away,result.home);
     }
@@ -106,6 +107,7 @@ for(let season=0;season<200;season++){
     bottom.teams=[...C.slice(2,20).map(x=>x.name),...B.slice(-2).map(x=>x.name)];
   }
   underdogReachedTop=underdogReachedTop||competitions[0].teams.includes(underdog);
+  Engine.processSeasonEnd(state,competitions,moves);
   state.season++;
 }
 const strengths=Object.values(state.profiles).map(p=>p.strength).sort((a,b)=>a-b);
