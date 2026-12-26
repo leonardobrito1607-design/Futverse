@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Move launcher Settings/About content to native Compose screens."""
+from pathlib import Path
+import sys
+project = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+host = project / "android/app/src/main/java/com/futverse/app/presentation/NativeShellHostView.kt"
+s = host.read_text(encoding="utf-8")
+old = '''                when (screen) {
+                    "saves" -> {
+                        val state = inventory
+                        NativeSaveSelectionScreen(
+                            saves = state?.saves.orEmpty(),
+                            onOpenSave = actions::onOpenSave,
+                            onCreateCareer = actions::onCreateCareer,
+                            onBack = { showLauncher(); actions.onBackToLauncher() },
+                            recoveryWarning = state?.recoveryWarning
+                        )
+                    }
+                    else -> NativeLauncherScreen(
+                        onPlay = actions::onPlay,
+                        onSettings = actions::onSettings,
+                        onAbout = actions::onAbout
+                    )
+                }'''
+new = '''                when (screen) {
+                    "saves" -> {
+                        val state = inventory
+                        NativeSaveSelectionScreen(
+                            saves = state?.saves.orEmpty(),
+                            onOpenSave = actions::onOpenSave,
+                            onCreateCareer = actions::onCreateCareer,
+                            onBack = { showLauncher(); actions.onBackToLauncher() },
+                            recoveryWarning = state?.recoveryWarning
+                        )
+                    }
+                    "settings" -> NativeSettingsScreen(onBack = ::showLauncher)
+                    "about" -> NativeAboutScreen(onBack = ::showLauncher)
+                    else -> NativeLauncherScreen(
+                        onPlay = actions::onPlay,
+                        onSettings = { screen = "settings" },
+                        onAbout = { screen = "about" }
+                    )
+                }'''
+if new not in s:
+    if s.count(old) != 1: raise SystemExit("Unrecognized native shell screen switch")
+    s = s.replace(old, new)
+host.write_text(s, encoding="utf-8")
+activity = project / "android/app/src/main/java/com/futverse/app/MainActivity.java"
+a = activity.read_text(encoding="utf-8")
+a = a.replace('@Override public void onSettings() { showLegacyMenuAction("settings"); }', '@Override public void onSettings() { }')
+a = a.replace('@Override public void onAbout() { showLegacyMenuAction("about"); }', '@Override public void onAbout() { }')
+activity.write_text(a, encoding="utf-8")
+print("Native Settings and About screens connected to Compose navigation.")
