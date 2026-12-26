@@ -1,7 +1,7 @@
 # Futverse — plano de restauração segura do snapshot local
 
 Data: 26/12/2026  
-Escopo: próxima etapa da Segunda Grande Atualização. Este documento especifica os critérios; **não afirma que a restauração esteja implementada**.
+Escopo: próxima etapa da Segunda Grande Atualização. Este documento registra os critérios e o estado parcial da implementação; a restauração ainda não está disponível no fluxo do usuário.
 
 ## Decisão de produto
 
@@ -68,7 +68,7 @@ A tarefa só pode ser marcada como concluída quando os testes automatizados cob
 - Núcleo transacional de restauração: implementado e integrado à API `FutverseShell`; exige confirmação explícita e callback de backup externo bem-sucedido, substitui o conjunto de chaves e verifica igualdade após a gravação. A captura do estado atual agora limita quantidade de chaves, tamanho individual de chave/valor e bytes agregados antes de iniciar a mutação.
 - Testes isolados do núcleo: aprovados para confirmação ausente, arquivo inválido, backup externo recusado, sucesso, falhas de escrita/leitura/limpeza, rollback e falha crítica do rollback. Foram acrescentados casos de armazenamento atual acima dos limites, confirmando abortar antes de limpar ou gravar.
 - Teste de integração do shell: aprovado; regressão de exportação existente também foi ajustada para coexistir com o módulo de restauração.
-- Restauração ainda não disponível ao usuário: falta conectar seletor de arquivo Android, gravação externa SAF e o fluxo de confirmação na interface nativa. O shell agora ativa um bloqueio global de escrita após `ROLLBACK_FAILED`, e a rotina principal de persistência consulta esse bloqueio antes de gravar. A proteção precisa ser validada no CI e, depois, em aparelho Android.
+- Restauração ainda não disponível ao usuário: falta conectar seletor de arquivo Android, gravação externa SAF e o fluxo de confirmação na interface nativa. O shell agora ativa um bloqueio global de escrita após `ROLLBACK_FAILED` e um bloqueio temporário durante toda a operação assíncrona de restauração, inclusive enquanto aguarda o backup externo; chamadas simultâneas de restauração são recusadas e o bloqueio temporário é liberado em `finally`. A rotina principal de persistência consulta ambos os bloqueios antes de gravar. A proteção aguarda validação no CI e, depois, em aparelho Android.
 - Escrita física e reabertura de backup no Android: pendentes.
 - Interface Compose do launcher, seleção de carreira, Configurações e Sobre: integrada e compilada; telas internas do jogo continuam no WebView.
 - Auditoria de estádios: 1.391/1.645 com estádio identificado; 254 pendentes.
