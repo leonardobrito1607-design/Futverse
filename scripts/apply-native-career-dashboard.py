@@ -130,14 +130,105 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
 ''', encoding="utf-8")
 
 host = presentation / "NativeShellHostView.kt"
-s=host.read_text(encoding="utf-8")
-if "onCareerDashboardAction" not in s:
-    s=s.replace("    fun onCreateCareer()\n}", "    fun onCreateCareer()\n    fun onCareerDashboardAction(action: String, value: String?)\n    fun onCareerDashboardMenu()\n")
-    s=s.replace("    private var inventory by mutableStateOf<NativeSaveInventoryUiState?>(null)\n","    private var inventory by mutableStateOf<NativeSaveInventoryUiState?>(null)\n    private var dashboard by mutableStateOf<CareerDashboardUi?>(null)\n")
-    s=s.replace('                when (screen) {\n                    "saves" -> {','                when (screen) {\n                    "career-dashboard" -> {\n                        val model = dashboard\n                        if (model != null) NativeCareerDashboardScreen(model, actions::onCareerDashboardAction, actions::onCareerDashboardMenu)\n                        else NativeLauncherScreen(onPlay = actions::onPlay, onSettings = actions::onSettings, onAbout = actions::onAbout)\n                    }\n                    "saves" -> {')
-    s=s.replace('    fun showSaves(state: NativeSaveInventoryUiState) { inventory = state; screen = "saves"; visibility = VISIBLE }\n','    fun showSaves(state: NativeSaveInventoryUiState) { inventory = state; screen = "saves"; visibility = VISIBLE }\n    fun showCareerDashboard(json: String) {\n        try {\n            dashboard = CareerDashboardUi.fromJson(json)\n            screen = "career-dashboard"\n            visibility = VISIBLE\n        } catch (_: Exception) {\n            // Keep the previous screen when a bridge payload is malformed.\n        }\n    }\n')
-    s=s.replace('        if (visibility != VISIBLE || screen == "launcher") return false\n        showLauncher()','        if (visibility != VISIBLE || screen == "launcher") return false\n        if (screen == "career-dashboard") {\n            actions.onCareerDashboardMenu()\n            return true\n        }\n        showLauncher()')
-host.write_text(s,encoding="utf-8")
+host.write_text(r'''package com.futverse.app.presentation
+
+import android.content.Context
+import android.widget.FrameLayout
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.ComposeView
+
+interface NativeShellActions {
+    fun onPlay()
+    fun onSettings()
+    fun onAbout()
+    fun onBackToLauncher()
+    fun onOpenSave(id: String)
+    fun onExportSave(id: String)
+    fun onExportAllData()
+    fun onRestoreSnapshot()
+    fun onCreateCareer()
+    fun onCareerDashboardAction(action: String, value: String?)
+    fun onCareerDashboardMenu()
+}
+
+/** Native Compose host for the launcher, save recovery and the first migrated career screen. */
+class NativeShellHostView(context: Context, private val actions: NativeShellActions) : FrameLayout(context) {
+    private val composeView = ComposeView(context)
+    private var screen by mutableStateOf("launcher")
+    private var inventory by mutableStateOf<NativeSaveInventoryUiState?>(null)
+    private var dashboard by mutableStateOf<CareerDashboardUi?>(null)
+
+    init {
+        addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        composeView.setContent {
+            FutverseNativeTheme {
+                when (screen) {
+                    "career-dashboard" -> {
+                        val model = dashboard
+                        if (model != null) {
+                            NativeCareerDashboardScreen(model, actions::onCareerDashboardAction, actions::onCareerDashboardMenu)
+                        } else {
+                            NativeLauncherScreen(onPlay = actions::onPlay, onSettings = actions::onSettings, onAbout = actions::onAbout)
+                        }
+                    }
+                    "saves" -> {
+                        val state = inventory
+                        NativeSaveSelectionScreen(
+                            saves = state?.saves.orEmpty(),
+                            onOpenSave = actions::onOpenSave,
+                            onExportSave = actions::onExportSave,
+                            onExportAllData = actions::onExportAllData,
+                            onRestoreSnapshot = actions::onRestoreSnapshot,
+                            onCreateCareer = actions::onCreateCareer,
+                            onBack = { showLauncher(); actions.onBackToLauncher() },
+                            recoveryWarning = state?.recoveryWarning
+                        )
+                    }
+                    "settings" -> NativeSettingsScreen(onBack = ::showLauncher)
+                    "about" -> NativeAboutScreen(onBack = ::showLauncher)
+                    else -> NativeLauncherScreen(
+                        onPlay = actions::onPlay,
+                        onSettings = { screen = "settings" },
+                        onAbout = { screen = "about" }
+                    )
+                }
+            }
+        }
+    }
+
+    fun showLauncher() {
+        screen = "launcher"
+        visibility = VISIBLE
+    }
+
+    fun showSaves(state: NativeSaveInventoryUiState) {
+        inventory = state
+        screen = "saves"
+        visibility = VISIBLE
+    }
+
+    fun showCareerDashboard(json: String) {
+        try {
+            dashboard = CareerDashboardUi.fromJson(json)
+            screen = "career-dashboard"
+            visibility = VISIBLE
+        } catch (_: Exception) {
+            // Keep the previous screen when a bridge payload is malformed.
+        }
+    }
+
+    fun handleSystemBack(): Boolean {
+        if (visibility != VISIBLE || screen == "launcher") return false
+        if (screen == "career-dashboard") {
+            actions.onCareerDashboardMenu()
+            return true
+        }
+        showLauncher()
+        actions.onBackToLauncher()
+        return true
+    }
+}
+''', encoding="utf-8")
 
 activity=root/"android/app/src/main/java/com/futverse/app/MainActivity.java"
 s=activity.read_text(encoding="utf-8")
