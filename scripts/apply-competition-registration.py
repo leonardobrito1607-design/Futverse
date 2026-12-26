@@ -53,7 +53,9 @@ new_engine='''  function getSquadBreakdown(state, club) {
     return Number.isInteger(value)&&value>=11&&value<=40?value:25;
   }
   function selectRegisteredPlayers(world, club, limit=25) {
-    const roster=activeSquad(world,club);
+    const rosterById=new Map(activeSquad(world,club).map(p=>[String(p.id),p]));
+    for(const p of (world.players||[]))if(p.club===club&&p.status!=='free_agent'&&p.retired!==true&&p.inactive!==true&&p.id!=null)rosterById.set(String(p.id),p);
+    const roster=[...rosterById.values()];
     const cap=Math.max(11,Math.min(40,Number.isInteger(Number(limit))?Number(limit):25));
     if(roster.length<=cap)return roster;
     const goalkeeperQuota=cap>=18?2:1;
@@ -97,7 +99,7 @@ new_engine='''  function getSquadBreakdown(state, club) {
       entry={season:Number(state.season)||0,competitionId:String(competitionId),club:String(club),limit,playerIds:players.map(p=>String(p.id)),registeredAtMatchSequence:Number(world.matchSequence)||0};
       state.competitionRegistrations[key]=entry;
     }
-    const current=new Map(activeSquad(world,club).map(p=>[String(p.id),p]));
+    const current=new Map((world.players||[]).filter(p=>p.club===club&&p.status!=='free_agent'&&p.retired!==true&&p.inactive!==true&&p.id!=null).map(p=>[String(p.id),p]));
     const players=entry.playerIds.map(id=>current.get(String(id))).filter(Boolean);
     return {competitionId,club,limit:Number(entry.limit)||limit,players,count:players.length,registered:true,registrationKey:key};
   }
@@ -205,3 +207,5 @@ print(f'competition registration patch complete; engineChanged={changed_engine},
 # Registration list is season-scoped, uses quality-first positional quotas, and prunes prior-season entries.
 
 # Registered squads and starting lineups retain quality order.
+
+# Registration uses the live player registry, avoiding stale squad-cache omissions after transfers.
