@@ -1,6 +1,6 @@
 --- a/living-world-engine.js
 +++ b/living-world-engine.js
-@@ -168,12 +168,20 @@
+@@ -168,9 +168,18 @@
    function ensureSquads(world, state, competitions, season, regionIndex) {
      const regions = regionIndex || buildRegionIndex(competitions);
 -    const existingIds = new Set(world.players.map(p=>p.id));
