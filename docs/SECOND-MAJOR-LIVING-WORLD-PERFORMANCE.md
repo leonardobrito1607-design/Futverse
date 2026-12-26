@@ -140,3 +140,14 @@ Execuções locais no artefato otimizado:
 Interpretação provisória: no trecho concluído de 100 temporadas, o tempo interno por temporada não apresenta tendência de crescimento e o total de jogadores permanece estável. O heap cresce entre coletas, enquanto o RSS sobe de forma gradual; a execução de 200 temporadas, porém, continua sem conclusão. Os dados atuais não isolam a causa do timeout: pode envolver pausas de runtime/GC, carga do ambiente ou outras operações do processo. Não foi aplicada nenhuma alteração de produção com base nessa hipótese.
 
 Próximo passo: executar o profiler em ambiente controlado com telemetria de GC e CPU (e repetir o mesmo seed), depois comparar com perfil de heap/CPU antes de otimizar qualquer etapa. O requisito de 1.645 × 200 permanece aberto.
+
+
+## Reexecução independente no artefato nativo mais recente (26/12/2026)
+
+Após a compilação Kotlin/Java do workflow **51946208605**, o pacote-fonte exportado foi extraído e os testes de desempenho foram reexecutados localmente:
+
+- Escala mundial, 1.645 clubes × 1 temporada: **aprovado**, 550,3 ms, 30.116 jogadores finais, 100% de cobertura.
+- Benchmark, 1.645 clubes × 10 temporadas: **aprovado**, 2.528 ms totais, 33.721 jogadores finais, 100% de cobertura; RSS observado de aproximadamente 121,9 MB e heap usado de 50,6 MB ao final.
+- Longevidade, 120 clubes × 200 temporadas: **aprovado**, 2.457 jogadores finais, 37.647 aposentadorias, 800 transferências, 100% de cobertura, 100 resumos retidos, round-trip de save e idempotência aprovados.
+
+Os tempos variam por ambiente e não devem ser tratados como garantia de desempenho em aparelho. O cenário combinado de **1.645 clubes × 200 temporadas continua sem aprovação**; os testes separados não substituem esse requisito.
