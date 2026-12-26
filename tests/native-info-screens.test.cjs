@@ -8,6 +8,8 @@ for(const [ok,msg] of [
  [host.includes('onSettings = { screen = "settings" }')&&host.includes('onAbout = { screen = "about" }'),'Launcher actions must navigate to native screens'],
  [screens.includes('fun NativeSettingsScreen(')&&screens.includes('fun NativeAboutScreen('),'Native screen composables missing'],
  [screens.includes('Paisagem fixa')&&screens.includes('Tela imersiva'),'Settings must accurately describe Android behavior'],
- [!activity.includes('onSettings() { showLegacyMenuAction("settings"); }')&&!activity.includes('onAbout() { showLegacyMenuAction("about"); }'),'About/settings should not be routed through the legacy menu']
+ [!activity.includes('onSettings() { showLegacyMenuAction("settings"); }')&&!activity.includes('onAbout() { showLegacyMenuAction("about"); }'),'About/settings should not be routed through the legacy menu'],
+ [host.includes('fun handleSystemBack(): Boolean'),'Native screens must handle Android system back'],
+ [activity.includes('nativeShell.handleSystemBack()'),'Activity must delegate system back to native shell']
 ]) if(!ok) throw Error(msg);
 console.log('PASS: native Settings/About screens and Compose-only launcher navigation.');
