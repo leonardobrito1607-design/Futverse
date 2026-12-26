@@ -10,7 +10,7 @@ const storage=new Map([
  ['futverseActiveCareerSlotV1','alpha'],['unrelated.preference','keep-me']
 ]);
 const before=JSON.stringify([...storage.entries()]);
-const context={LEGACY_KEY:'footballUniverse2027',SLOT_PREFIX:'futverseCareerSlotV1_',storageUsable:true,
+const context={LEGACY_KEY:'footballUniverse2027',SLOT_PREFIX:'futverseCareerSlotV1_',META_KEY:'futverseCareerSlotsMetaV1',ACTIVE_KEY:'futverseActiveCareerSlotV1',ENTER_KEY:'futverseEnterCareerV1',storageUsable:true,
  safeKeys:()=>[...storage.keys()],safeGet:key=>storage.has(key)?storage.get(key):null,
  readMeta:()=>JSON.parse(storage.get('futverseCareerSlotsMetaV1')),activeId:()=>storage.get('futverseActiveCareerSlotV1')};
 vm.createContext(context);vm.runInContext(match[0]+';this.inspect=inspectStorageReadOnly;',context);
