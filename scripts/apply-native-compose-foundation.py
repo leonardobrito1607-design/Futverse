@@ -51,19 +51,11 @@ if "compose = true" not in app:
     app = app.replace(old_features, new_features)
 if "compileSdk = 36" not in app:
     raise SystemExit("Expected the verified compileSdk 36 baseline.")
-if "kotlinOptions {" not in app:
-    old_compile = '''    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }'''
-    new_compile = old_compile + '''
-
-    kotlinOptions {
+legacy_kotlin_options = '''    kotlinOptions {
         jvmTarget = "17"
-    }'''
-    if old_compile not in app:
-        raise SystemExit("Unrecognized compileOptions block.")
-    app = app.replace(old_compile, new_compile)
+    }
+'''
+app = app.replace(legacy_kotlin_options, "")
 if "androidx.compose:compose-bom:2026.04.01" not in app:
     old_dependencies = '''dependencies {
     implementation("androidx.webkit:webkit:1.15.0")
