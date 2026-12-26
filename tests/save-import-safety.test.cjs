@@ -30,6 +30,7 @@ assert.match(html, /const FORMAT_VERSION\s*=\s*19\s*;/, 'Legacy save format must
 assert.match(html, /return \{formatVersion:FORMAT_VERSION,state:snapshot,competitions:clone\(competitions\),savedAt:/, 'Save envelope contract changed');
 assert.match(persist, /if\(preserveExistingSave\)[\s\S]*?return false/, 'Recovery lock must block overwrites');
 assert.match(persist, /localStorage\.setItem\(STORAGE_KEY,JSON\.stringify\(serializeSave\(\)\)\)/, 'Persistence must write serialized save');
+assert.match(persist, /catch\(error\)\{storageAvailable=false;return false;\}[\s\S]*?try\{global\.FutverseShell\?\.syncCurrentSave\?\.\(state\);\}[\s\S]*?catch\(error\)\{console\.warn/, 'Metadata failure must not be reported as a failed data commit');
 assert.match(restore, /const previous=\{state,competitions,globalClubDirectoryCache,migrationMessage,storageAvailable\}/, 'Restore must retain rollback references');
 assert.match(restore, /catch\(error\)[\s\S]*?state=previous\.state;competitions=previous\.competitions/, 'Restore must roll back invalid input');
 assert.match(importer, /if\(!persist\(\)\)/, 'Import must reject if storage write fails');
