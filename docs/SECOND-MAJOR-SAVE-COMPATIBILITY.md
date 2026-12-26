@@ -189,3 +189,10 @@ Workflow **51950058910**, commit `c8d5e2eafb87ecda39bd121b085ce4176f997a17`, art
 - Regressão geral: **127/128**, com a auditoria de estádios ainda pendente. Smoke da simulação, 898 jogos na primeira rodada, 28 copas concluídas e virada real de temporada 2027→2028 passaram.
 
 **Limites:** a compilação do workflow não gera APK e não substitui teste em aparelho. O seletor Android ainda precisa ser exercitado fisicamente para confirmar gravação, reabertura e integridade do arquivo. Ainda não existe fluxo nativo de restauração/importação do snapshot. O motor e as telas internas da carreira continuam dependentes do WebView; a migração integral para Compose não está concluída. A regressão de estádios e o stress de 1.645 clubes por 200 temporadas também continuam pendentes.
+
+
+### Detalhamento da pendência de estádios após reexecução local
+
+A auditoria foi instrumentada temporariamente no harness local para expor a lista completa, sem alterar a fonte do jogo. O resultado real é **1.391 de 1.645 clubes com estádio cadastrado (84,6%)**, deixando **254 clubes sem identificação nominal**. Portanto, a falha não é um único clube isolado: a suíte tem uma única categoria de teste pendente, mas essa categoria representa uma lacuna relevante de dados, concentrada sobretudo em divisões inferiores e ligas de vários países.
+
+A lista nominal foi extraída do conjunto de clubes efetivamente carregado nas competições; nenhum estádio genérico foi atribuído para forçar aprovação. A correção deve ser feita por pesquisa e confirmação clube a clube, mantendo a distinção entre estádio principal, estádio temporário/mando alternativo e centro de treinamento. Até essa validação, o teste permanece legitimamente pendente.
