@@ -1,0 +1,38 @@
+'use strict';
+const assert=require('node:assert/strict');
+const Engine=require('../living-world-engine.js');
+function career(seed){
+ const state={season:2027,careerSeed:seed,profiles:{Clube:{strength:70,academy:60}},standings:{liga:[{name:'Clube',p:0,pts:0,gf:0,ga:0}]},livingWorld:{version:1,seed:'career-'+seed,potentialVersion:0,initializedSeason:2027,lastProcessedSeason:null,clubs:['Clube'],managers:{},players:[{id:'p123',name:'Estêvão',club:'Clube',birthSeason:2027,ageAtBirth:18,age:18,position:'PE',nationality:'Brasil',overall:78,potential:97,value:2,contractYears:3,status:'professional',createdSeason:2027,apps:0,goals:0,assists:0,generated:false}],transfers:[],managerHistory:[],news:[],seasons:[],retiredPlayers:0,totals:{generated:0,transfers:0,managerChanges:0,retirements:0}}};
+ Engine.ensure(state,[{id:'liga',type:'league',region:'Brasil',teams:['Clube']}]);
+ return {state,player:state.livingWorld.players.find(p=>p.id==='p123'),manager:state.livingWorld.managers.Clube};
+}
+const a=career('0'),b=career('1');
+assert.equal(a.player.overall,78,'initial OVR must remain unchanged');
+assert.equal(b.player.overall,78,'initial OVR must remain unchanged in every career');
+assert.notEqual(a.player.potential,b.player.potential,'career seeds should create different potentials');
+assert.notEqual(a.manager.name,b.manager.name,'career seeds should diversify generated managers');
+assert.ok(a.player.potential>=78&&a.player.potential<=99);
+assert.ok(b.player.potential>=78&&b.player.potential<=99);
+const freshA={season:2027,profiles:{Clube:{strength:65,academy:55}},livingWorld:null};
+const freshB={season:2027,profiles:{Clube:{strength:65,academy:55}},livingWorld:null};
+Engine.ensure(freshA,[{id:'fresh',type:'league',region:'Brasil',teams:['Clube']}]);
+Engine.ensure(freshB,[{id:'fresh',type:'league',region:'Brasil',teams:['Clube']}]);
+assert.notEqual(freshA.livingWorld.seed,freshB.livingWorld.seed,'new careers must receive independent world seeds');
+const original=a.player.potential;
+const packed=Engine.compact(a.state.livingWorld);
+const restored=Engine.hydrate(JSON.parse(JSON.stringify(packed)));
+const restoredState={season:2027,profiles:a.state.profiles,standings:a.state.standings,livingWorld:restored};
+Engine.ensure(restoredState,[{id:'liga',type:'league',region:'Brasil',teams:['Clube']}]);
+assert.equal(restored.players.find(p=>p.id==='p123').potential,original,'loading a save must not reroll potential');
+assert.equal(restored.players.find(p=>p.id==='p123').overall,78);
+assert.equal(restored.potentialVersion,1,'potential version must persist');
+const distribution=[];
+for(let i=0;i<100;i++){
+ const world={seed:'distribution-'+i,potentialVersion:0,players:[{id:'p123',overall:78,potential:97,age:18}]};
+ Engine.applyDynamicPotential(world);
+ const potential=world.players[0].potential;
+ assert.ok(potential>=78&&potential<=99);
+ distribution.push(potential);
+}
+assert.ok(new Set(distribution).size>=10,'100 careers should produce a meaningful potential range');
+console.log(JSON.stringify({ok:true,ovrPreserved:78,careerA:a.player.potential,careerB:b.player.potential,managerA:a.manager.name,managerB:b.manager.name,freshCareerSeedsUnique:true,potentialValuesAcross100Careers:new Set(distribution).size,saveRoundTrip:'PASS',rerollOnLoad:false},null,2));
