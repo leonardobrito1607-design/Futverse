@@ -177,3 +177,11 @@ Foi adicionado o patch guardado `scripts/apply-living-world-position-balance.py`
 Novo teste `tests/living-world-position-balance.test.cjs`: 120 clubes × 200 temporadas, auditoria a cada 25 temporadas, mínimo de 18 atletas ativos, template posicional completo, IDs únicos, 100% de cobertura, round-trip de save. Resultado local: **PASS**; 0 clubes com posições faltantes, 2.826 atletas ativos ao final, 800 transferências, 45.119 aposentadorias; elencos entre 18 e 24 jogadores.
 
 O teste e o patch foram adicionados ao workflow de reconstrução. Na execução **52003860751**, a etapa de reconstrução e testes (incluindo o novo teste posicional) passou, assim como o estresse combinado original de **1.645 clubes × 200 temporadas**. A compilação Kotlin/Compose e Java ainda estava em execução no momento desta atualização. A medição de 120 clubes é uma fixture de regressão, não uma validação da distribuição de elencos reais do banco 2027.
+
+## Limite de inscrição por competição — 26/12/2026
+
+O motor agora separa o tamanho do elenco do clube da lista elegível em cada competição. O padrão é **25 inscritos por clube e por competição**. Um campeonato pode definir outro limite em `registrationLimit`, `maxRegisteredPlayers` ou `rules.registrationLimit`; na ausência de regra explícita, aplica-se 25.
+
+A seleção procura preservar cobertura por setor (goleiros, defesa, meio-campo e ataque) antes de completar a lista com os melhores jogadores restantes. O limite afeta a força de elenco usada naquela competição e a elegibilidade para escalação/estatísticas de partidas; não elimina atletas do elenco global nem impede que o clube mantenha mais de 25 jogadores.
+
+Novo teste: `tests/competition-registration.test.cjs`. Cenários verificados: padrão 25, exceções 18 e 22, lista sem duplicações, cobertura dos setores, elenco global com 34 atletas e bloqueio de participações de jogadores não inscritos. Resultado local: aprovado.
