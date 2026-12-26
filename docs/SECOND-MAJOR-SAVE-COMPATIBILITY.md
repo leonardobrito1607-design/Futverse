@@ -128,3 +128,20 @@ O parser Kotlin `LegacySaveInventory` valida o marcador de somente leitura e a v
 `tests/legacy-save-inventory.test.cjs` executa a função real extraída do HTML em um ambiente Node isolado com armazenamento simulado. Os cenários confirmam identificação de dois saves válidos, JSON inválido, slot ativo, metadados órfãos e igualdade byte a byte do conjunto de chaves/valores antes e depois da leitura.
 
 **Limite desta fatia:** o método JS e o modelo Kotlin estão implementados; a ponte `evaluateJavascript`, a apresentação do inventário no Compose e qualquer migração/gravação nativa ainda não estão conectadas. A WebView continua sendo a interface ativa. A validação CI da primeira fatia foi concluída com sucesso no workflow 51944155511 (artefato 17910436814): o teste de inventário passou e a compilação Kotlin/Compose foi aprovada. A ponte de leitura também foi adicionada ao MainActivity por meio de `inspectLegacySaves(...)` e do `LegacySaveInventoryGateway`, e a compilação Kotlin/Java passou no workflow 51944347637 (artefato 17909799525). O teste ampliado para chaves não classificadas e o parser atualizado estão em uma execução CI posterior.
+
+
+## Revalidação da integração nativa de launcher e carreiras (26/12/2026)
+
+Workflow GitHub Actions **51946208605** (`587498e76b9b288ecfc61cf0103a2fe5e0852d03`) concluído com sucesso:
+
+- Reconstrução da fonte e aplicação dos patchers guardados: aprovada.
+- Testes de importação/recuperação V19: aprovados.
+- Inventário somente leitura: aprovado; confirma que a enumeração não altera nenhuma chave ou valor do armazenamento.
+- Mapper da seleção nativa: aprovado; somente saves válidos são selecionáveis e avisos de recuperação são apresentados.
+- Integração do launcher Compose e ponte de ações de carreira: aprovada por contrato estático.
+- Compilação Kotlin/Compose e Java Android: aprovada.
+- Exportação do pacote-fonte: aprovada; artefato **17911251930**, SHA-256 informado pelo GitHub Actions: `00aa10f1a489dfd90f2acc999a5c030fcbae7757d820503bf81ba30a2263e4c7`.
+
+Reexecução local dos testes do artefato exportado confirmou: importação segura, inventário, mapper, integração do shell, elenco, inicialização, cobertura de dados 2027 e regressão geral. A regressão permanece em **127/128**, com a auditoria de estádios como única pendência identificada.
+
+**Limites ainda vigentes:** o artefato contém código-fonte, não APK; o workflow compila Kotlin e Java, mas não executa `assembleDebug`. A integração nativa cobre launcher e seleção de carreira, enquanto o motor e as telas internas continuam no WebView. Não houve teste em aparelho Android nem round-trip com saves reais de usuário. Portanto, esta etapa comprova compilação e contratos de integração, não conclusão da migração nativa ou prontidão de lançamento.
