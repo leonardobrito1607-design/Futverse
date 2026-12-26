@@ -68,7 +68,7 @@ A tarefa só pode ser marcada como concluída quando os testes automatizados cob
 - Núcleo transacional de restauração: implementado e integrado à API `FutverseShell`; exige confirmação explícita e callback de backup externo bem-sucedido, substitui o conjunto de chaves e verifica igualdade após a gravação.
 - Testes isolados do núcleo: aprovados para confirmação ausente, arquivo inválido, backup externo recusado, sucesso, falhas de escrita/leitura/limpeza, rollback e falha crítica do rollback.
 - Teste de integração do shell: aprovado; regressão de exportação existente também foi ajustada para coexistir com o módulo de restauração.
-- Restauração ainda não disponível ao usuário: falta conectar seletor de arquivo Android, gravação externa SAF e o fluxo de confirmação na interface nativa. A falha crítica de rollback ainda precisa acionar um bloqueio persistente de gravações antes de liberar o recurso.
+- Restauração ainda não disponível ao usuário: falta conectar seletor de arquivo Android, gravação externa SAF e o fluxo de confirmação na interface nativa. O shell agora ativa um bloqueio global de escrita após `ROLLBACK_FAILED`, e a rotina principal de persistência consulta esse bloqueio antes de gravar. A proteção precisa ser validada no CI e, depois, em aparelho Android.
 - Escrita física e reabertura de backup no Android: pendentes.
 - Interface Compose do launcher, seleção de carreira, Configurações e Sobre: integrada e compilada; telas internas do jogo continuam no WebView.
 - Auditoria de estádios: 1.391/1.645 com estádio identificado; 254 pendentes.
