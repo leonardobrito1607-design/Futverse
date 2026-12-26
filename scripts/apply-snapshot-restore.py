@@ -7,7 +7,7 @@ project = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 module = Path(__file__).with_name("futverse-snapshot-restore.js").read_text(encoding="utf-8")
 html = project / "pwa/index.html"
 source = html.read_text(encoding="utf-8")
-api_anchor = "  const api={"
+api_anchor = "  const api={getActiveId:activeId,"
 if "function preview(raw)" not in source:
     if source.count(api_anchor) != 1:
         raise SystemExit("Refusing unrecognized FutverseShell API insertion point")
