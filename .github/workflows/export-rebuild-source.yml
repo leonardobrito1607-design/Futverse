@@ -14,6 +14,8 @@ on:
       - 'scripts/apply-native-info-screens.py'
       - 'tests/native-info-screens.test.cjs'
       - 'patches/native-info-screens/NativeInfoScreens.kt'
+      - 'scripts/apply-native-save-export.py'
+      - 'tests/native-save-export.test.cjs'
   workflow_dispatch:
 
 permissions:
@@ -69,6 +71,8 @@ jobs:
           cp "$GITHUB_WORKSPACE/patches/native-info-screens/NativeInfoScreens.kt" "$PROJECT/android/app/src/main/java/com/futverse/app/presentation/NativeInfoScreens.kt"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-info-screens.py"
           python3 "$GITHUB_WORKSPACE/scripts/apply-native-info-screens.py" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-save-export.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-save-export.py" "$PROJECT"
           cp "$PROJECT/pwa/index.html" "$PROJECT/android/app/src/main/assets/index.html"
           cp "$PROJECT/living-world-engine.js" "$PROJECT/pwa/living-world-engine.js"
           cp "$PROJECT/living-world-engine.js" "$PROJECT/android/app/src/main/assets/living-world-engine.js"
@@ -87,7 +91,9 @@ jobs:
           node "$PROJECT/tests/native-save-inventory-ui.test.cjs" "$PROJECT"
           cp "$GITHUB_WORKSPACE/tests/native-shell-integration.test.cjs" "$PROJECT/tests/native-shell-integration.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/native-info-screens.test.cjs" "$PROJECT/tests/native-info-screens.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/native-save-export.test.cjs" "$PROJECT/tests/native-save-export.test.cjs"
           node "$GITHUB_WORKSPACE/tests/native-info-screens.test.cjs" "$PROJECT"
+          node "$GITHUB_WORKSPACE/tests/native-save-export.test.cjs" "$PROJECT"
           node "$PROJECT/tests/native-shell-integration.test.cjs" "$PROJECT"
           mkdir -p "$PROJECT/pwa" "$PROJECT/android/app/src/main/assets"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
