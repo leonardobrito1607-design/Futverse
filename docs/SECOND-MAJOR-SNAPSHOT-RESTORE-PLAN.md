@@ -51,15 +51,16 @@ A exportação deve continuar somente leitura e falhar de forma fechada. Não tr
 
 A tarefa só pode ser marcada como concluída quando os testes automatizados cobrirem todos os cenários de falha e o round-trip físico no Android passar. Compilar Kotlin/Java ou abrir o launcher no emulador não comprova a restauração de saves.
 
-## Sequência de engenharia após esta especificação
+## Sequência de engenharia após a implementação do núcleo
 
-1. Validar fisicamente exportação individual e snapshot completo via seletor Android.
-2. Implementar parser/validador puro e testes negativos, sem acesso ao armazenamento real.
-3. Implementar restauração transacional isolada com rollback verificável.
-4. Conectar o fluxo nativo somente depois de passar os testes anteriores.
-5. Migrar as telas internas da carreira para Compose por domínio, mantendo o motor legado isolado até equivalência funcional.
-6. Resolver a auditoria de 254 estádios ausentes com fontes específicas, sem atribuições genéricas.
-7. Repetir perfil de longevidade e stress de 1.645 clubes × 200 temporadas; resultado anterior não passou por timeout e continua pendente.
+1. Inspecionar o `MainActivity` efetivamente reconstruído e a ponte JavaScript já existente antes de alterar o fluxo de documentos; não presumir que a Activity tenha APIs de ciclo de vida ou contratos ainda não confirmados.
+2. Integrar `ACTION_OPEN_DOCUMENT` com leitura limitada em fluxo (até 64 MiB), cancelamento seguro e fechamento garantido do stream; não transportar snapshots grandes em literais de `evaluateJavascript`.
+3. Exibir prévia nativa somente depois da validação JS/pura, com data do backup, número de chaves, saves reconhecidos, metadados, chaves desconhecidas e aviso destacado de substituição integral.
+4. Na confirmação, criar o arquivo emergencial com `ACTION_CREATE_DOCUMENT`, gravar e fechar o stream, confirmar o sucesso real da gravação e só então chamar a restauração transacional. Cancelamento ou falha do seletor deve abortar sem mutação.
+5. Após a restauração, executar inventário somente leitura e validar a carreira ativa; testar round-trip em armazenamento descartável e em dispositivo antes de habilitar o recurso ao usuário.
+6. Migrar as telas internas da carreira para Compose por domínio, mantendo o motor legado isolado até equivalência funcional.
+7. Resolver a auditoria de 254 estádios ausentes com fontes específicas, sem atribuições genéricas.
+8. Repetir perfil de longevidade e stress de 1.645 clubes × 200 temporadas; resultado anterior não passou por timeout e continua pendente.
 
 ## Estado atualizado em 26/12/2026
 
@@ -68,7 +69,8 @@ A tarefa só pode ser marcada como concluída quando os testes automatizados cob
 - Núcleo transacional de restauração: implementado e integrado à API `FutverseShell`; exige confirmação explícita e callback de backup externo bem-sucedido, substitui o conjunto de chaves e verifica igualdade após a gravação. A captura do estado atual agora limita quantidade de chaves, tamanho individual de chave/valor e bytes agregados antes de iniciar a mutação.
 - Testes isolados do núcleo: aprovados para confirmação ausente, arquivo inválido, backup externo recusado, sucesso, falhas de escrita/leitura/limpeza, rollback e falha crítica do rollback. Foram acrescentados casos de armazenamento atual acima dos limites, confirmando abortar antes de limpar ou gravar.
 - Teste de integração do shell: aprovado; regressão de exportação existente também foi ajustada para coexistir com o módulo de restauração.
-- Restauração ainda não disponível ao usuário: falta conectar seletor de arquivo Android, gravação externa SAF e o fluxo de confirmação na interface nativa. O shell agora ativa um bloqueio global de escrita após `ROLLBACK_FAILED` e um bloqueio temporário durante toda a operação assíncrona de restauração, inclusive enquanto aguarda o backup externo; chamadas simultâneas de restauração são recusadas e o bloqueio temporário é liberado em `finally`. A rotina principal de persistência consulta ambos os bloqueios antes de gravar. A proteção aguarda validação no CI e, depois, em aparelho Android.
+- CI da reconstrução, execução nº 102 (run `51956962497`, commit `7e67a10c139a0e3c3eb205adc032cc82ee5e87c5`): concluído com sucesso. Os testes de reconstrução/integração, compilação Kotlin Compose, compilação Java, exportação do arquivo-fonte e upload do artefato terminaram sem falha. Isso comprova compilação do código reconstruído, não execução física no aparelho nem disponibilidade do fluxo de restauração.
+- Restauração ainda não disponível ao usuário: falta conectar seletor de arquivo Android, gravação externa SAF e o fluxo de confirmação na interface nativa. O shell agora ativa um bloqueio global de escrita após `ROLLBACK_FAILED` e um bloqueio temporário durante toda a operação assíncrona de restauração, inclusive enquanto aguarda o backup externo; chamadas simultâneas de restauração são recusadas e o bloqueio temporário é liberado em `finally`. A rotina principal de persistência consulta ambos os bloqueios antes de gravar. O CI nº 102 aprovou a reconstrução e a compilação; a validação física em aparelho Android continua pendente.
 - Escrita física e reabertura de backup no Android: pendentes.
 - Interface Compose do launcher, seleção de carreira, Configurações e Sobre: integrada e compilada; telas internas do jogo continuam no WebView.
 - Auditoria de estádios: 1.391/1.645 com estádio identificado; 254 pendentes.
