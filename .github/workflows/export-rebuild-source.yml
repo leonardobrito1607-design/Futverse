@@ -220,3 +220,5 @@ jobs:
 # Re-run after aligning the Compose compiler plugin with the Kotlin 2.4 patch release.
 
 # Re-run after fixing the generated Compose visual-polish anchors.
+
+# Re-run native Compose polish and animated navigation validation.
