@@ -185,3 +185,9 @@ O motor agora separa o tamanho do elenco do clube da lista elegível em cada com
 A seleção procura preservar cobertura por setor (goleiros, defesa, meio-campo e ataque) antes de completar a lista com os melhores jogadores restantes. O limite afeta a força de elenco usada naquela competição e a elegibilidade para escalação/estatísticas de partidas; não elimina atletas do elenco global nem impede que o clube mantenha mais de 25 jogadores.
 
 Novo teste: `tests/competition-registration.test.cjs`. Cenários verificados: padrão 25, exceções 18 e 22, lista sem duplicações, cobertura dos setores, elenco global com 34 atletas e bloqueio de participações de jogadores não inscritos. Resultado local: aprovado.
+
+## Lista de inscritos fixa por competição — 26/12/2026
+
+A primeira implementação calculava os 25 elegíveis novamente a cada partida. Isso permitiria que uma contratação posterior ao prazo entrasse automaticamente na lista. A regra foi refinada: a primeira utilização do clube na competição cria um registro por temporada, competição e clube, com IDs dos atletas e limite aplicável. O registro fica no estado do save e permanece estável até uma atualização explícita pela função `refreshCompetitionRegistration`, destinada a uma janela oficial de inscrição/substituição.
+
+Jogadores que saem do clube deixam de estar disponíveis na escalação, mas novas contratações não entram automaticamente em uma lista já fechada. A mudança de temporada cria uma chave nova, sem reutilizar a lista anterior. O teste `tests/competition-registration.test.cjs` agora inclui uma contratação de overall 99 após o fechamento, confirma que ela fica de fora até atualização explícita, verifica o limite de 25 e a serialização do registro.
