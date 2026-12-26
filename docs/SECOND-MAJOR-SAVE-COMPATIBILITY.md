@@ -42,3 +42,30 @@
 ## Estado desta etapa
 
 Contrato e riscos identificados por leitura da implementação V17.0.0/V18.0.0 recuperada. Ainda não foi alterado o formato de save nem iniciada a migração.
+
+## Auditoria complementar do fluxo real (26/12/2026)
+
+Leitura direta dos blocos FutverseShell (linhas aproximadas 770–890), serializeSave/restoreSaveData (6748–6814) e inicialização (7610+):
+
+- O shell define chaves para save principal, prefixo de slots, metadados, seleção ativa e marcador de entrada. A chave de dados ativa é escolhida por FutverseShell.getStorageKey().
+- allSlots() descobre saves válidos lendo o save principal e cada chave que começa com o prefixo de slots; metadados sem JSON de save válido não aparecem como carreira carregável.
+- createCareer() grava primeiro metadados de slot e depois recarrega para inicializar o simulador. Isso cria uma janela de falha: se o processo for encerrado antes da primeira persistência do simulador, o metadado fica órfão. Uma migração deve tolerar e relatar metadados órfãos sem os apagar automaticamente.
+- delete-save remove somente a chave de dados daquele slot e a entrada correspondente em metadados. O slot principal também é removível pela interface; a migração nativa não deve presumir que footballUniverse2027 sempre existe.
+- resetAll() remove apenas a chave de dados ativa, não todos os slots nem os metadados globais. O comportamento atual é de reinicialização da carreira ativa, não de limpeza total da biblioteca.
+- restoreSaveData() faz rollback das referências em memória em caso de exceção, mas não é uma transação de armazenamento. importSaveFile() chama persist() após a restauração, porém não verifica o retorno booleano de persist(): a importação pode resolver mesmo se a gravação falhar. A nova camada de armazenamento deve tornar o resultado da gravação explícito e manter o arquivo importado recuperável.
+- loadStoredData() chama persist() depois de carregar com sucesso; portanto o formato carregado pode ser reserializado imediatamente. A cópia original deve ser preservada antes dessa etapa durante a migração nativa.
+- A restauração não rejeita explicitamente formatVersion maior que 19. Como os campos são reconstruídos por lista explícita, campos futuros desconhecidos podem ser descartados. A migração deve bloquear versão futura desconhecida ou preservar o payload bruto integral para exportação; não deve interpretar silenciosamente como formato suportado.
+- restoreSaveDataUnsafe() reconstrói competições a partir do catálogo instalado, aplica equipes e grupos salvos quando a competição correspondente existe e reexecuta initCompetition() em ligas. Isso pode reconstruir calendários/tabelas; comparar apenas o JSON exportado antes/depois não é critério suficiente. A validação precisa comparar invariantes de temporada e competição e identificar reconstruções.
+
+## Decisões de engenharia derivadas
+
+1. O armazenamento nativo deve ser implementado como adaptador isolado, sem alterar inicialmente o contrato JSON V19.
+2. A primeira entrega de compatibilidade será somente leitura + backup/exportação + relatório de validação; nenhuma migração destrutiva automática.
+3. A importação só poderá confirmar sucesso depois de gravar, reler e validar o save no destino.
+4. Slots, metadados e save ativo são uma unidade lógica; snapshots devem capturar todas as chaves relacionadas, inclusive metadados órfãos.
+5. Versões futuras (formatVersion > 19) devem entrar em modo de recuperação e continuar exportáveis até existir migrador específico.
+6. Os testes de falha devem simular gravação negada, quota excedida, JSON truncado, slot órfão, chave ativa ausente e formato futuro.
+
+## Evidência e limites
+
+Esta auditoria é estática: foi feita por leitura da implementação recuperada, sem alterar o código de persistência. Os cenários acima são riscos observados no fluxo ou casos de falha deduzidos diretamente dele; ainda não são correções implementadas. Nenhum teste Android de migração foi executado nesta etapa.
