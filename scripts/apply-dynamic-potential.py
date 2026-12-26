@@ -19,20 +19,23 @@ if "function createCareerSeed(state)" not in s:
     return state.careerSeed;
   }
   function applyDynamicPotential(world) {
-    if(Number(world.potentialVersion)>=1) return 0;
+    // Preserve careers already randomized by v1; never reroll an existing save.
+    if(Number(world.potentialVersion)>=1) { world.potentialVersion=2; return 0; }
     let changed=0;
     for(const player of world.players||[]) {
       const overall=clamp(Number(player.overall)||40,20,99);
-      const base=clamp(Number(player.potential)||overall,overall,99);
-      const age=Number(player.age)||Number(player.ageAtBirth)||24;
-      const range=age<=21?14:age<=24?10:age<=27?6:3;
-      const random=rng(`dynamic-potential|${world.seed}|${player.id}`);
-      const ceilingBias=Math.max(0,base-88)*.35;
-      const shift=Math.round((random()+random()-1)*range-ceilingBias);
-      player.potential=clamp(base+shift,overall,99);
+      const random=rng(`dynamic-potential-v2|${world.seed}|${player.id}`);
+      const tier=random();
+      let ceiling;
+      if(tier<.42) ceiling=55+Math.floor(random()*18);
+      else if(tier<.74) ceiling=73+Math.floor(random()*10);
+      else if(tier<.91) ceiling=83+Math.floor(random()*8);
+      else if(tier<.98) ceiling=91+Math.floor(random()*6);
+      else ceiling=97+Math.floor(random()*3);
+      player.potential=clamp(Math.max(overall,ceiling),overall,99);
       changed++;
     }
-    world.potentialVersion=1;
+    world.potentialVersion=2;
     return changed;
   }
 """
@@ -63,6 +66,6 @@ engine.write_text(s, encoding="utf-8")
 service_worker = project / 'pwa' / 'service-worker.js'
 if service_worker.is_file():
     worker_text = service_worker.read_text(encoding='utf-8')
-    worker_text = worker_text.replace("futverse-pwa-v9", "futverse-pwa-v10")
+    worker_text = worker_text.replace("futverse-pwa-v9", "futverse-pwa-v11")
     service_worker.write_text(worker_text, encoding='utf-8')
 print("Career seed, dynamic potential and PWA cache version applied:", engine)
