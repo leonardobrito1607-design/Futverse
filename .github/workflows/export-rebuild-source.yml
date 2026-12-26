@@ -35,6 +35,7 @@ on:
       - 'scripts/apply-league-match-atomicity.py'
       - 'tests/league-match-atomicity.test.cjs'
       - 'scripts/apply-dynamic-potential.py'
+      - 'scripts/apply-dynamic-potential-v3.py'
       - 'tests/dynamic-potential.test.cjs'
   workflow_dispatch:
 
@@ -116,6 +117,8 @@ jobs:
           cp "$GITHUB_WORKSPACE/tests/living-world-position-balance.test.cjs" "$PROJECT/tests/living-world-position-balance.test.cjs"
           node "$PROJECT/tests/living-world-position-balance.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/dynamic-potential.test.cjs" "$PROJECT/tests/dynamic-potential.test.cjs"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-dynamic-potential-v3.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-dynamic-potential-v3.py" "$PROJECT"
           node "$PROJECT/tests/dynamic-potential.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/competition-registration.test.cjs" "$PROJECT/tests/competition-registration.test.cjs"
           node "$PROJECT/tests/competition-registration.test.cjs"
