@@ -30,6 +30,8 @@ on:
       - 'tests/native-career-dashboard.test.cjs'
       - 'scripts/apply-native-career-sections.py'
       - 'tests/native-career-sections.test.cjs'
+      - 'scripts/apply-native-game-ui-polish.py'
+      - 'tests/native-game-ui-polish.test.cjs'
       - 'tests/android-platform-validation.test.cjs'
       - 'scripts/apply-competition-registration.py'
       - 'tests/competition-registration.test.cjs'
@@ -163,6 +165,10 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/apply-native-career-sections.py" "$PROJECT"
           cp "$GITHUB_WORKSPACE/tests/native-career-sections.test.cjs" "$PROJECT/tests/native-career-sections.test.cjs"
           node "$GITHUB_WORKSPACE/tests/native-career-sections.test.cjs" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-game-ui-polish.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-game-ui-polish.py" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/native-game-ui-polish.test.cjs" "$PROJECT/tests/native-game-ui-polish.test.cjs"
+          node "$PROJECT/tests/native-game-ui-polish.test.cjs" "$PROJECT"
           cp "$GITHUB_WORKSPACE/tests/android-platform-validation.test.cjs" "$PROJECT/tests/android-platform-validation.test.cjs"
           node "$GITHUB_WORKSPACE/tests/android-platform-validation.test.cjs" "$PROJECT"
           node "$GITHUB_WORKSPACE/tests/native-info-screens.test.cjs" "$PROJECT"
