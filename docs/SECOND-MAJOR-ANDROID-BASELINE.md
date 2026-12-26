@@ -36,3 +36,13 @@ Base inspecionada: árvore recuperada de Futverse V16.1.1, incluindo camada V18 
 ## Limites desta auditoria
 
 A inspeção foi estática. Nenhuma migração para Compose foi implementada neste documento; nenhuma compilação Android ou teste em dispositivo foi concluído nesta etapa. As constatações acima descrevem a árvore-fonte recuperada, não uma validação de APK instalado.
+
+
+## Atualização da reconstrução — 26/12/2026
+
+- A fundação Jetpack Compose foi adicionada ao projeto reconstruído: launcher, seleção/inventário de carreiras, Configurações e Sobre são apresentados pelo host nativo.
+- A seleção de carreira consulta o inventário legado em modo somente leitura; apenas registros válidos são oferecidos para abertura. Registros inválidos, metadados órfãos e chaves não classificadas são reportados para recuperação, sem descarte automático.
+- A interface nativa oferece exportação de backup individual e completo e, após integração SAF, fluxo de prévia/confirmação/restauração com backup emergencial. O recurso continua bloqueado para uso real até teste físico.
+- CI nº 103 (51958761079) e nº 104 (51961421663) concluíram com sucesso a reconstrução do projeto, testes de integração, compilação Kotlin/Compose, compilação Java e exportação do código-fonte. O CI 104 também verificou a prévia com data/tamanho e o tratamento de exceções no início da restauração.
+- Limite atual: as telas internas da carreira e do simulador continuam no WebView. A presença de launcher e telas informativas Compose não equivale à migração nativa completa.
+- Validação ainda pendente: instalação e navegação em aparelho/emulador, ciclo de vida, ocultação efetiva das barras do sistema, abertura/criação de carreira, SAF com arquivos reais, round-trip de backup/restauração, modo offline e perfil de desempenho.
