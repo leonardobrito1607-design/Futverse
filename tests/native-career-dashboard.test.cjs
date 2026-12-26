@@ -13,8 +13,8 @@ const screen = fs.readFileSync(path.join(root, 'android/app/src/main/java/com/fu
 
 for (const source of [html, androidHtml]) {
   assert.match(source, /nativeCareerDashboardSnapshot/);
-  assert.match(source, /onCareerDashboardSnapshot\\(JSON\\.stringify\\(nativeCareerDashboardSnapshot\\(\\)\\)\\)/);
-  assert.match(source, /global\\.FutverseNativeCareer/);
+  assert.ok(source.includes('onCareerDashboardSnapshot(JSON.stringify(nativeCareerDashboardSnapshot()))'));
+  assert.ok(source.includes('global.FutverseNativeCareer'));
 }
 const start = html.indexOf('  function nativeCareerDashboardSnapshot(){');
 const end = html.indexOf('  function render(){', start);
@@ -79,12 +79,12 @@ assert.match(screen, /fun NativeCareerDashboardScreen/);
 assert.match(screen, /SIMULAR PRÓXIMA RODADA/);
 assert.match(screen, /PRÓXIMOS COMPROMISSOS/);
 assert.match(screen, /ÚLTIMAS PARTIDAS/);
-assert.match(screen, /CareerDashboardUi\\(o\\.optInt/);
+assert.ok(screen.includes('CareerDashboardUi(o.optInt'));
 assert.match(host, /"career-dashboard"/);
-assert.match(host, /showCareerDashboard\\(json: String\\)/);
-assert.match(activity, /onCareerDashboardSnapshot\\(String json\\)/);
+assert.ok(host.includes('showCareerDashboard(json: String)'));
+assert.ok(activity.includes('onCareerDashboardSnapshot(String json)'));
 assert.match(activity, /runNativeCareerDashboardAction/);
 assert.match(activity, /showNativeCareerMenu/);
-assert.match(activity, /api\\.snapshot\\(\\)/);
+assert.ok(activity.includes('api.snapshot()'));
 assert.match(activity, /FutverseNativeCareer/);
 console.log('Native career dashboard contract, live-data mapping and action integration tests passed.');
