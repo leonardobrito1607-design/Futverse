@@ -111,8 +111,17 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
         if source.count(anchor) != 1:
             raise SystemExit(f"Unknown render anchor in {rel}")
         source = source.replace(anchor, api + anchor)
+    if "action:(action,value,entity)=>{" not in source:
+        source = source.replace("action:(action,value)=>{","action:(action,value,entity)=>{")
     old = "    if(['calendar','competitions','clubs','strength','save'].includes(value)){navigate(value);return true;}return false;"
-    new = """    if(action==='navigate'&&value==='home'){navigate('home');return true;}\n    if(['calendar','competitions','clubs','strength','save'].includes(value)){
+    new = """    if(action==='navigate'&&value==='home'){navigate('home');return true;}\n    if(action==='open-detail'&&['competitions','clubs'].includes(value)&&entity){
+      const route=value==='competitions'?'competition-detail':'club-detail';
+      if(global.FutverseAndroid?.onCareerSectionSnapshot){
+        try{global.FutverseAndroid.onCareerSectionSnapshot(route,JSON.stringify(nativeCareerSectionSnapshot(route,'',entity)));}catch(error){console.warn('Native detail sync deferred.',error);}
+      }
+      return true;
+    }
+    if(['calendar','competitions','clubs','strength','save'].includes(value)){
       navigate(value);
       if(value!=='save'&&global.FutverseAndroid?.onCareerSectionSnapshot){
         try{global.FutverseAndroid.onCareerSectionSnapshot(value,JSON.stringify(nativeCareerSectionSnapshot(value)));}catch(error){console.warn('Native section sync deferred.',error);}
@@ -139,6 +148,7 @@ screen.write_text(r'''package com.futverse.app.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -155,7 +165,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 data class CareerSectionRowUi(val id:String,val title:String,val subtitle:String,val tag:String,val detail:String)
-data class CareerSectionUi(val route:String,val title:String,val subtitle:String,val season:Int,val total:Int,val items:List<CareerSectionRowUi>) {
+data class CareerSectionUi(val route:String,val title:String,val subtitle:String,val season:Int,val total:Int,val parentRoute:String,val items:List<CareerSectionRowUi>) {
     companion object {
         fun fromJson(route:String,raw:String):CareerSectionUi {
             val json=JSONObject(raw)
@@ -164,13 +174,13 @@ data class CareerSectionUi(val route:String,val title:String,val subtitle:String
                 val item=rows.optJSONObject(index)?:return@mapNotNull null
                 CareerSectionRowUi(item.optString("id"),item.optString("title"),item.optString("subtitle"),item.optString("tag"),item.optString("detail"))
             }
-            return CareerSectionUi(route,json.optString("title","Carreira"),json.optString("subtitle"),json.optInt("season",2027),json.optInt("total",items.size),items)
+            return CareerSectionUi(route,json.optString("title","Carreira"),json.optString("subtitle"),json.optInt("season",2027),json.optInt("total",items.size),json.optString("parentRoute"),items)
         }
     }
 }
 
 @Composable
-fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(String)->Unit) {
+fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(String)->Unit,onOpen:(String,String)->Unit) {
     val bg=Color(0xFF06110D)
     val panel=Color(0xFF10251B)
     val lime=Color(0xFFC8F36A)
@@ -192,7 +202,7 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
             Text("\${data.total} registros disponíveis",color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.weight(1f))
             Text("\${data.items.size} exibidos",color=Color(0xFF9BB1A1),fontSize=10.sp)
         }
-        if(data.route!="calendar") {
+        if(data.route=="clubs"||data.route=="competitions"||data.route=="strength") {
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.weight(1f),singleLine=true,
@@ -211,11 +221,17 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
         } else {
             LazyColumn(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp),contentPadding=PaddingValues(bottom=12.dp)) {
                 items(data.items,key={it.id}) { row ->
-                    Row(Modifier.fillMaxWidth().background(panel,RoundedCornerShape(9.dp)).border(1.dp,Color(0xFF294735),RoundedCornerShape(9.dp)).padding(horizontal=12.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
+                    val rowModifier = Modifier.fillMaxWidth().then(
+                        if ((data.route=="clubs" || data.route=="competitions") && data.route!="club-detail" && data.route!="competition-detail")
+                            Modifier.clickable { onOpen(data.route,row.id) } else Modifier
+                    ).background(panel,RoundedCornerShape(9.dp)).border(1.dp,Color(0xFF294735),RoundedCornerShape(9.dp)).padding(horizontal=12.dp,vertical=9.dp)
+                    Row(rowModifier,verticalAlignment=Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(row.title,color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp)
                             Text(row.subtitle,color=Color(0xFF9BB1A1),fontSize=9.sp)
                             if(row.detail.isNotBlank()) Text(row.detail,color=Color(0xFF779486),fontSize=9.sp)
+                            if((data.route=="clubs"||data.route=="competitions")&&data.route!="club-detail"&&data.route!="competition-detail")
+                                Text("TOQUE PARA ABRIR  →",color=Color(0xFF779486),fontSize=7.sp,fontWeight=FontWeight.Bold)
                         }
                         if(row.tag.isNotBlank()) Text(row.tag,color=lime,fontWeight=FontWeight.Bold,fontSize=11.sp)
                     }
@@ -236,9 +252,12 @@ if '"career-section" ->' not in h:
     anchor = '                    "saves" -> {\n'
     branch = '''                    "career-section" -> {
                         val section = careerSection
-                        if (section != null) NativeCareerSectionScreen(section, actions::onCareerDashboardMenu) { query ->
-                            actions.onCareerDashboardAction("search-section", query)
-                        }
+                        if (section != null) NativeCareerSectionScreen(
+                            section,
+                            onBack = { actions.onCareerDashboardAction("navigate", section.parentRoute) },
+                            onSearch = { query -> actions.onCareerDashboardAction("search-section", query) },
+                            onOpen = { parent, id -> actions.onCareerDashboardAction("open-detail", parent + "|" + id) }
+                        )
                     }
 '''
     if h.count(anchor) != 1: raise SystemExit("Unknown native host section insertion point")
@@ -246,7 +265,7 @@ if '"career-section" ->' not in h:
 if "fun showCareerSection(route: String, json: String)" not in h:
     anchor = "    fun showCareerDashboard(json: String) {\n"
     method = '''    fun showCareerSection(route: String, json: String) {
-        if (route !in setOf("competitions", "calendar", "clubs", "strength")) return
+        if (route !in setOf("competitions", "calendar", "clubs", "strength", "competition-detail", "club-detail")) return
         try {
             careerSection = CareerSectionUi.fromJson(route, json)
             screen = "career-section"
@@ -283,7 +302,8 @@ if "onCareerSectionSnapshot(String route" not in a:
     bridge = '''        @JavascriptInterface
         public void onCareerSectionSnapshot(String route, String json) {
             if (route == null || json == null || json.length() > 250000) return;
-            if (!("competitions".equals(route) || "calendar".equals(route) || "clubs".equals(route) || "strength".equals(route))) return;
+            if (!("competitions".equals(route) || "calendar".equals(route) || "clubs".equals(route) || "strength".equals(route)
+                    || "competition-detail".equals(route) || "club-detail".equals(route))) return;
             runOnUiThread(() -> {
                 if (nativeShell == null || webView == null || !pageReady) return;
                 webView.setAlpha(0f);
@@ -317,6 +337,14 @@ replacement = '''    private void runNativeCareerDashboardAction(String action, 
         }
         if ("search-section".equals(action) && value != null && value.length() <= 80) {
             current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;return api.action('search-section'," + org.json.JSONObject.quote(value) + ");})()", null);
+            return;
+        }
+        if ("open-detail".equals(action) && value != null) {
+            int split=value.indexOf('|');
+            if(split<1||split>=value.length()-1)return;
+            String parent=value.substring(0,split),entity=value.substring(split+1);
+            if(!("clubs".equals(parent)||"competitions".equals(parent))||entity.length()>160)return;
+            current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;return api.action('open-detail'," + org.json.JSONObject.quote(parent) + "," + org.json.JSONObject.quote(entity) + ");})()", null);
         }
     }
 
