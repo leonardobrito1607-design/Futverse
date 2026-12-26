@@ -32,3 +32,24 @@ A decomposição só será considerada válida quando os testes menores cobrirem
 ## Próxima otimização a investigar
 
 Instrumentar tempos por etapa dentro de `processSeasonEnd` (evolvePlayers, renewContracts, generateYouth, updateManagers, runTransferMarket, ensureSquads), com profiling desligado por padrão. A medição deve usar a mesma fixture/seed e não alterar a ordem aleatória nem o estado do motor. Só otimizar depois de identificar a etapa dominante e criar teste de equivalência do resultado.
+
+## Profiling incremental realizado (26/12/2026)
+
+A fixture de 1.645 clubes foi executada com medição por etapa em uma cópia temporária instrumentada do motor; o arquivo oficial não foi alterado. Resultados de três temporadas consecutivas (ms aproximados, variam por máquina):
+
+| Etapa | Temporada 1 | Temporada 2 | Temporada 3 |
+|---|---:|---:|---:|
+| evolvePlayers | 120 | 15 | 30 |
+| renewContracts | 10 | 15 | 41 |
+| generateYouth | 20 | 19 | 53 |
+| updateManagers | 8 | 4 | 6 |
+| runTransferMarket | 46 | 60 | 179 |
+| ensureSquads | 35 | 89 | 108 |
+
+A primeira temporada inclui custo adicional de inicialização/JIT. A amostra sugere que mercado de transferências e recomposição de elencos merecem investigação prioritária; não prova que sejam os únicos gargalos. A soma das etapas não representa o tempo total de parede e a instrumentação altera ligeiramente o custo.
+
+Uma execução separada de 100 temporadas foi interrompida pelo limite de 300 segundos após registrar 71 temporadas. O tempo medido dentro de cada chamada de processSeasonEnd variou aproximadamente de 0,27 a 0,88 segundo, mostrando que o custo externo/GC e a evolução do cenário também precisam ser observados. O teste integral original de 200 temporadas permanece reprovado por timeout, não por falha de asserção.
+
+## Decisão atual
+
+Não foi aplicada otimização ao motor ainda. A próxima alteração deve começar com profiling sem instrumentação invasiva e microbenchmarks reproduzíveis para runTransferMarket e ensureSquads. Qualquer cache compartilhado deve ser invalidado quando clubes, competições, elencos ou perfis mudarem; qualquer otimização deve preservar a sequência determinística de RNG e ser comparada contra snapshots de referência. Não trocar o teste integral por uma fixture menor como se fosse equivalente.
