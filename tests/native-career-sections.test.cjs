@@ -34,7 +34,6 @@ const context = {
   competitions: [
     { id: 'brA', name: 'Brasileirão Série A', region: 'Brasil', type: 'league', teams: ['Santos', 'Palmeiras'] },
     { id: 'liberta', name: 'Libertadores', region: 'América do Sul', type: 'cup', teams: ['Santos', 'River Plate'] },
-    { id: 'liberta', name: 'Libertadores', region: 'América do Sul', type: 'cup', teams: ['Santos', 'River Plate'] },
     { id: 'brB', name: 'Brasileirão Série B', region: 'Brasil', type: 'league', teams: ['Sport', 'Ceará'] }
   ],
   currentView: 'home',
@@ -51,7 +50,7 @@ const context = {
     { name: 'Sport', country: 'Brasil', primaryLeague: 'Brasileirão Série B', competitions: [{ id: 'brB' }], profile: { value: 61 } }
   ],
   normalizeName: value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
-  clubDisplayStrength: (name, profile) => profile.value,
+  clubDisplayStrength: (name, profile) => profile?.strength || profile?.value || 55,
   strengthBand: score => score >= 90 ? 'Elite' : score >= 80 ? 'Muito forte' : 'Competitivo',
   navigate: view => { context.currentView = view; },
   global: { FutverseLivingWorld: { getSquadBreakdown: () => ({ rating: 91.2, realCount: 12, generatedCount: 16 }) }, FutverseAndroid: { onCareerSectionSnapshot: (route, raw) => bridged.push({ route, data: JSON.parse(raw) }) } }
