@@ -167,3 +167,13 @@ Resultado observado no runner Linux do GitHub Actions:
 - Tempo de parede: **23,13 s**; pico de RSS: **253.732 KiB**; código de saída 0.
 
 O mesmo workflow também aprovou a compilação Kotlin/Compose e Java e exportou o pacote-fonte. Os testes menores de escala e longevidade também passaram. A medição de 23,13 s e o pico de RSS pertencem ao runner Linux do CI e não são uma previsão direta de tempo ou consumo no Android. A aprovação elimina o bloqueio do teste de estresse combinado para esta versão do motor, mas não substitui testes de desempenho em aparelhos reais nem a avaliação de realismo esportivo.
+
+## Correção de cobertura posicional em elencos — 26/12/2026
+
+Uma auditoria adicional de qualidade, além da contagem de jogadores por clube, encontrou que a cobertura de elenco podia permanecer em 100% enquanto a composição por posição se degradava após aposentadorias e transferências. Na fixture de 120 clubes × 200 temporadas, 51 clubes tinham pelo menos uma posição abaixo da composição-base; houve clubes sem goleiro disponível. A causa era o reabastecimento condicionado apenas ao total de 18 atletas ativos, sem reparar posições ausentes quando o elenco já atingia esse total.
+
+Foi adicionado o patch guardado `scripts/apply-living-world-position-balance.py`. Ele reconcilia as quantidades mínimas por posição a cada reabastecimento sazonal, libera jogadores gerados excedentes quando há excesso em outras posições e preserva jogadores identificados como reais. O patch recusa alterações se não reconhecer exatamente a implementação esperada de `ensureSquads`.
+
+Novo teste `tests/living-world-position-balance.test.cjs`: 120 clubes × 200 temporadas, auditoria a cada 25 temporadas, mínimo de 18 atletas ativos, template posicional completo, IDs únicos, 100% de cobertura, round-trip de save. Resultado local: **PASS**; 0 clubes com posições faltantes, 2.826 atletas ativos ao final, 800 transferências, 45.119 aposentadorias; elencos entre 18 e 24 jogadores.
+
+O teste e o patch foram adicionados ao workflow de reconstrução. Na execução **52003860751**, a etapa de reconstrução e testes (incluindo o novo teste posicional) passou, assim como o estresse combinado original de **1.645 clubes × 200 temporadas**. A compilação Kotlin/Compose e Java ainda estava em execução no momento desta atualização. A medição de 120 clubes é uma fixture de regressão, não uma validação da distribuição de elencos reais do banco 2027.
