@@ -1,6 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict');
 const Engine=require('../living-world-engine.js');
+const fs=require('node:fs');
+const path=require('node:path');
 function career(seed){
  const state={season:2027,careerSeed:seed,profiles:{Clube:{strength:70,academy:60}},standings:{liga:[{name:'Clube',p:0,pts:0,gf:0,ga:0}]},livingWorld:{version:1,seed:'career-'+seed,potentialVersion:0,initializedSeason:2027,lastProcessedSeason:null,clubs:['Clube'],managers:{},players:[{id:'p123',name:'Estêvão',club:'Clube',birthSeason:2027,ageAtBirth:18,age:18,position:'PE',nationality:'Brasil',overall:78,potential:97,value:2,contractYears:3,status:'professional',createdSeason:2027,apps:0,goals:0,assists:0,generated:false}],transfers:[],managerHistory:[],news:[],seasons:[],retiredPlayers:0,totals:{generated:0,transfers:0,managerChanges:0,retirements:0}}};
  Engine.ensure(state,[{id:'liga',type:'league',region:'Brasil',teams:['Clube']}]);
@@ -33,4 +35,6 @@ for(let i=0;i<100;i++){
  distribution.push(potential);
 }
 assert.ok(new Set(distribution).size>=10,'100 careers should produce a meaningful potential range');
-console.log(JSON.stringify({ok:true,ovrPreserved:78,careerA:a.player.potential,careerB:b.player.potential,managerA:a.manager.name,managerB:b.manager.name,freshCareerSeedsUnique:true,potentialValuesAcross100Careers:new Set(distribution).size,saveRoundTrip:'PASS',rerollOnLoad:false},null,2));
+const serviceWorker=fs.readFileSync(path.join(__dirname,'..','pwa','service-worker.js'),'utf8');
+assert.match(serviceWorker,/futverse-pwa-v10/,'PWA cache must be invalidated for the changed engine');
+console.log(JSON.stringify({ok:true,ovrPreserved:78,careerA:a.player.potential,careerB:b.player.potential,managerA:a.manager.name,managerB:b.manager.name,freshCareerSeedsUnique:true,potentialValuesAcross100Careers:new Set(distribution).size,pwaCacheInvalidation:'PASS',saveRoundTrip:'PASS',rerollOnLoad:false},null,2));
