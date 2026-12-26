@@ -11,7 +11,7 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
     path = project / rel
     html = path.read_text(encoding="utf-8")
     old = "  const api={getActiveId:activeId,getStorageKey:()=>storageKey(activeId()),syncCurrentSave,allSlots,inspectStorageReadOnly,isCareerLaunched:()=>runtimeLaunched,storageAvailable:()=>storageUsable};"
-    new = "  const openSave=id=>{const slot=allSlots().find(item=>item.id===id);if(!slot)return false;selectedSaveId=id;enterCareer(id);return true;};\\n  const api={getActiveId:activeId,getStorageKey:()=>storageKey(activeId()),syncCurrentSave,allSlots,inspectStorageReadOnly,openSave,createCareer,isCareerLaunched:()=>runtimeLaunched,storageAvailable:()=>storageUsable};"
+    new = "  const openSave=id=>{const slot=allSlots().find(item=>item.id===id);if(!slot)return false;selectedSaveId=id;enterCareer(id);return true;};\n  const api={getActiveId:activeId,getStorageKey:()=>storageKey(activeId()),syncCurrentSave,allSlots,inspectStorageReadOnly,openSave,createCareer,isCareerLaunched:()=>runtimeLaunched,storageAvailable:()=>storageUsable};"
     if new not in html:
         if html.count(old) != 1: raise SystemExit(f"Unrecognized FutverseShell API in {rel}")
         path.write_text(html.replace(old, new), encoding="utf-8")
@@ -22,16 +22,16 @@ import com.futverse.app.presentation.NativeShellActions;
 import com.futverse.app.presentation.NativeSaveInventoryMapperKt;
 """
 if "NativeShellHostView" not in source:
-    anchor = "import android.widget.LinearLayout;\\n"
+    anchor = "import android.widget.LinearLayout;\n"
     if source.count(anchor) != 1: raise SystemExit("Unrecognized MainActivity imports")
     source = source.replace(anchor, anchor + imports)
 
 if "private FrameLayout appRoot;" not in source:
-    anchor = "    private WebView webView;\\n"
+    anchor = "    private WebView webView;\n"
     if source.count(anchor) != 1: raise SystemExit("Unrecognized MainActivity fields")
-    source = source.replace(anchor, anchor + "    private FrameLayout appRoot;\\n    private NativeShellHostView nativeShell;\\n")
+    source = source.replace(anchor, anchor + "    private FrameLayout appRoot;\n    private NativeShellHostView nativeShell;\n")
 
-old_content = "            setContentView(next);\\n            applyImmersiveMode();"
+old_content = "            setContentView(next);\n            applyImmersiveMode();"
 new_content = """            appRoot = new FrameLayout(this);
             appRoot.addView(next, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             nativeShell = new NativeShellHostView(this, new NativeShellActions() {
@@ -70,7 +70,7 @@ if "view.setAlpha(0f); nativeShell.showLauncher();" not in source:
     source = source.replace(anchor, ready)
 
 if "private void runLegacyShellAction(" not in source:
-    anchor = "    /** Exposes a strictly read-only legacy save inventory to the native migration flow. */\\n"
+    anchor = "    /** Exposes a strictly read-only legacy save inventory to the native migration flow. */\n"
     methods = r'''    private void runLegacyShellAction(String action, String id) {
         WebView current = webView;
         if (current == null || !pageReady) return;
