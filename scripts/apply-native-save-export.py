@@ -79,8 +79,8 @@ if "private void exportLegacySave(String id)" not in s:
     }
 
 '''
-    if s.count(anchor) != 1: raise SystemExit("Unrecognized MainActivity per-save backup insertion point")
-    s = s.replace(anchor, method + anchor)
+    if anchor not in s: raise SystemExit("Unrecognized MainActivity per-save backup insertion point")
+    s = s.replace(anchor, method + anchor, 1)
 if "private void exportAllLegacyData()" not in s:
     method = '''    private void exportAllLegacyData() {
         WebView current = webView;
@@ -92,7 +92,7 @@ if "private void exportAllLegacyData()" not in s:
     }
 
 '''
-    if s.count(anchor) != 1: raise SystemExit("Unrecognized MainActivity complete-backup insertion point")
-    s = s.replace(anchor, method + anchor)
+    if anchor not in s: raise SystemExit("Unrecognized MainActivity complete-backup insertion point")
+    s = s.replace(anchor, method + anchor, 1)
 activity.write_text(s, encoding="utf-8")
 print("Native per-career and complete local-storage backups installed.")
