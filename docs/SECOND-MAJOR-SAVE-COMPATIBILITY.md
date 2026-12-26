@@ -95,3 +95,17 @@ A função persist() também separa a confirmação do dado principal da sincron
 - Artefato baixado e verificado: teste de contrato, sintaxe das três cópias do motor, elenco, inicialização, cobertura 2027, escala (1.645 clubes × 1 temporada) e longevidade (120 clubes × 200 temporadas) aprovados. Regressão geral: 127/128, com auditoria de estádios ainda pendente.
 
 **Limite:** os cenários de importação usam harness de teste isolado, não um dispositivo Android com saves reais. A integração nativa de armazenamento e a migração de WebView para Compose ainda não foram implementadas. O formato V19 e as chaves legadas continuam sem migração destrutiva.
+
+
+### Revalidação no artefato completo da fundação Compose
+
+O artefato mais recente, workflow 51895630557 / artifact 17891622564, foi baixado após a compilação Kotlin/Compose. Nele foram repetidos:
+
+- save import safety: contrato V19 e quatro cenários executáveis aprovados;
+- squad-strength, startup-safety e data coverage 2027: aprovados;
+- core regression: 127/128, única pendência conhecida Auditoria de estádios;
+- escala mundial: 1.645 clubes × 1 temporada, 100% de cobertura;
+- longevidade: 120 clubes × 200 temporadas, save round-trip e idempotência aprovados;
+- benchmark: 1.645 clubes × 10 temporadas aprovado (2,8 s nesta execução).
+
+A compilação Compose também passou no mesmo workflow. Isso confirma que o endurecimento do importador e a nova camada de apresentação coexistem no mesmo pacote-fonte. Não equivale a teste de migração em aparelho nem a integração do Compose com os saves reais.
