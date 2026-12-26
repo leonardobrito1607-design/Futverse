@@ -46,8 +46,9 @@ if new not in s:
     s = s.replace(old, new)
 host.write_text(s, encoding="utf-8")
 if "fun handleSystemBack(): Boolean" not in s:
-    if not s.endswith("\\n}"): raise SystemExit("Unexpected NativeShellHostView ending")
-    s = s[:-2] + """
+    s = s.rstrip()
+    if not s.endswith("}"): raise SystemExit("Unexpected NativeShellHostView ending")
+    s = s[:-1] + """
     fun handleSystemBack(): Boolean {
         if (visibility != VISIBLE || screen == "launcher") return false
         showLauncher()
