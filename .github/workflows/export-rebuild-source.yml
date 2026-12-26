@@ -37,6 +37,7 @@ on:
       - 'scripts/apply-dynamic-potential.py'
       - 'scripts/apply-dynamic-potential-v3.py'
       - 'tests/dynamic-potential.test.cjs'
+      - 'tests/competitive-balance-calibration.test.cjs'
   workflow_dispatch:
 
 permissions:
@@ -120,6 +121,8 @@ jobs:
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-dynamic-potential-v3.py"
           python3 "$GITHUB_WORKSPACE/scripts/apply-dynamic-potential-v3.py" "$PROJECT"
           node "$PROJECT/tests/dynamic-potential.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/competitive-balance-calibration.test.cjs" "$PROJECT/tests/competitive-balance-calibration.test.cjs"
+          node "$PROJECT/tests/competitive-balance-calibration.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/competition-registration.test.cjs" "$PROJECT/tests/competition-registration.test.cjs"
           node "$PROJECT/tests/competition-registration.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/league-match-atomicity.test.cjs" "$PROJECT/tests/league-match-atomicity.test.cjs"
