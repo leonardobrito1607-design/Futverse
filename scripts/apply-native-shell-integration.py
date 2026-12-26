@@ -106,6 +106,7 @@ host = project / "android/app/src/main/java/com/futverse/app/presentation/Native
 host_source = r'''package com.futverse.app.presentation
 
 import android.content.Context
+import android.widget.FrameLayout
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.ComposeView
 
@@ -119,12 +120,14 @@ interface NativeShellActions {
 }
 
 /** Compose host kept above the legacy engine until the full native screen migration is validated. */
-class NativeShellHostView(context: Context, private val actions: NativeShellActions) : ComposeView(context) {
+class NativeShellHostView(context: Context, private val actions: NativeShellActions) : FrameLayout(context) {
+    private val composeView = ComposeView(context)
     private var screen by mutableStateOf("launcher")
     private var inventory by mutableStateOf<NativeSaveInventoryUiState?>(null)
 
     init {
-        setContent {
+        addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        composeView.setContent {
             FutverseNativeTheme {
                 when (screen) {
                     "saves" -> {
