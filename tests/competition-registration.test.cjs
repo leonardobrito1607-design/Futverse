@@ -40,6 +40,7 @@ for(const entry of [a,b,c]){
 }
 const latePlayer={id:'late-signing-aurora',name:'Contratação após prazo',club:clubs[0],age:22,birthSeason:2005,ageAtBirth:22,position:'ATA',nationality:'Brasil',overall:99,potential:99,value:50,contractYears:3,status:'professional',generated:true,apps:0,goals:0};
 world.players.push(latePlayer);
+Engine.ensure(state,competitions); // Rebuild squad indexes after the simulated transfer.
 const frozen=Engine.competitionRegistration(state,clubs[0],'default_25',competitions);
 assert.ok(!frozen.players.some(p=>p.id===latePlayer.id),'late signing must not enter a locked competition list automatically');
 Engine.recordPlayerMatch(state,clubs[0],clubs[1],1,0,'default_25',competitions);
