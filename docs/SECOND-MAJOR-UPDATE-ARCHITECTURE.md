@@ -79,3 +79,36 @@ Toda remoção precisa de inventário, justificativa e teste de regressão.
 O projeto só pode ser chamado de concluído quando todos os sistemas planejados estiverem inventariados e tratados, os portões de qualidade estiverem aprovados, não houver bugs críticos conhecidos, os saves de teste forem preservados e a experiência visual e de desempenho tiver sido validada. Compilar ou abrir o aplicativo não significa que a reconstrução terminou.
 
 **Princípio central:** elevar o Futverse como produto completo. Qualidade, desempenho, profundidade e confiabilidade acima de rapidez ou de uma entrega apenas cosmética.
+
+
+## Fundação inicial da interface nativa — validada em CI (26/12/2026)
+
+Foi adicionada uma primeira camada de apresentação Jetpack Compose, sem substituir ainda a Activity/WebView que mantém o jogo legado acessível:
+
+- NativeLauncherScreen.kt: tema escuro próprio, verde-lima, layout paisagem em duas áreas e ações de entrada/configurações/sobre por callbacks.
+- NativeSaveSelectionScreen.kt: componente de seleção de carreiras com slots identificados, temporada, partidas, data de atualização e callbacks explícitos para abrir/criar/voltar.
+- NativeSaveSlotUiModel: modelo de apresentação separado do armazenamento real; nenhum slot fictício é criado.
+- FutverseNativeTheme: cores e tema centralizados.
+
+A fundação é deliberadamente isolada. Não foi ligada à MainActivity nem ao armazenamento WebView; isso evita expor uma tela nova que ainda não consegue listar/importar/abrir as carreiras reais. A integração só deve ocorrer depois de implementar o repositório de saves, a descoberta de todos os slots, o backup bruto V19 e a navegação/estado da aplicação.
+
+### Configuração e validação
+
+- AGP 9.5.3 usa Kotlin integrado; o plugin org.jetbrains.kotlin.android foi removido após o compilador confirmar que ele entra em conflito com o suporte Kotlin integrado do AGP 9.
+- Plugin do compilador Compose alinhado ao Kotlin 2.4.10.
+- Compose BOM 2026.04.01 (linha estável Compose 1.11) e Activity Compose 1.13.0.
+- compileSdk mantido em 36; a linha Compose 1.12 requer API 37, que não estava disponível no repositório SDK consultado, então a base foi fixada na linha 1.11/API 36 em vez de forçar uma atualização de plataforma não publicada.
+- GitHub Actions executou :app:compileDebugKotlin e :app:compileDebugJavaWithJavac com sucesso. Não executou assembleDebug, não produziu APK e não publicou pacote instalável.
+- Workflow 51895630557 concluído com sucesso; artefato de fonte 17891622564 baixado e inspecionado. As duas novas fontes Kotlin estavam presentes.
+- O teste de contrato/importação V19, testes de elenco, inicialização e cobertura 2027 passaram no artefato baixado. As cópias do motor continuaram byte a byte idênticas e a cópia HTML/PWA ficou idêntica aos assets Android.
+
+### Próximos passos obrigatórios
+
+1. Implementar inventário e leitura não destrutiva dos saves WebView (save principal, slots, metadados e órfãos), com exportação/backup bruto.
+2. Criar um repositório Android de saves com leitura, validação e operações transacionais; ainda não habilitar gravação/migração destrutiva.
+3. Ligar a tela de seleção aos dados reais, incluindo recuperação e tratamento de slots inválidos.
+4. Implementar navegação e estado da Activity nativa e validar ciclo de vida, orientação imersiva e retomada.
+5. Migrar as telas de jogo por domínio, sem remover a Activity antiga até haver equivalência funcional e testes de saves.
+6. Executar testes visuais em emuladores/dispositivos landscape e revisão tela a tela contra as referências selecionadas.
+
+**Estado atual:** fundação Compose compila, mas ainda não é a interface ativa do jogo. A experiência Android completa, a migração de saves, a integração de navegação e os testes visuais continuam pendentes.
