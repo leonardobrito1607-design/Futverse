@@ -26,7 +26,7 @@ assert.equal(jsContract, androidContract, 'Android assets and PWA must expose th
 
 const bridged = [];
 const context = {
-  state: { season: 2027, standings: { brA: [{ name: 'Santos', p: 9, w: 7, d: 1, l: 1, gf: 18, ga: 4, pts: 22 }] }, cupResults: { liberta: { season: 2027, winner: 'Santos', rounds: [{ name: 'Final', matches: [{ a: 'Santos', b: 'River Plate', h: 2, v: 0, winner: 'Santos' }] }] } }, clubRecords: { Santos: { trophies: [{ season: 2027, competition: 'Libertadores' }], events: [{ season: 2027, type: 'promotion', title: 'Título continental', detail: 'Campeão da Libertadores' }] } }, profiles: { Santos: { strength: 93, momentum: 4, reputation: 90 } } },
+  state: { season: 2027, standings: { brA: [{ name: 'Santos', p: 9, w: 7, d: 1, l: 1, gf: 18, ga: 4, pts: 22 }] }, cupResults: { liberta: { season: 2027, winner: 'Santos', groups: [{ name: 'Grupo A', standings: [{ name: 'Santos', p: 6, w: 2, d: 0, l: 0, gf: 5, ga: 1, pts: 6 }] }], rounds: [{ name: 'Final', matches: [{ a: 'Santos', b: 'River Plate', h: 2, v: 0, winner: 'Santos' }] }] } }, clubRecords: { Santos: { trophies: [{ season: 2027, competition: 'Libertadores' }], events: [{ season: 2027, type: 'promotion', title: 'Título continental', detail: 'Campeão da Libertadores' }] } }, profiles: { Santos: { strength: 93, momentum: 4, reputation: 90 } } },
   DB: { clubStadiums: { Santos: 'Vila Belmiro' } },
   standingsFor: comp => context.state.standings[comp.id] || [],
   clubDisplayStrength: (name, profile) => profile?.strength || 55,
@@ -73,6 +73,9 @@ const filteredCompetitions = vm.runInContext('nativeCareerSectionSnapshot("compe
 assert.equal(filteredCompetitions.total, 1);
 assert.equal(filteredCompetitions.items[0].id, 'liberta');
 
+assert.equal(competitions.items.find(item => item.id === 'liberta').detail, '1 fase • concluída');
+
+
 const calendar = vm.runInContext('nativeCareerSectionSnapshot("calendar")', context);
 assert.equal(calendar.total, 2);
 assert.equal(calendar.items[0].title, 'Santos  ×  Flamengo');
@@ -104,7 +107,12 @@ assert.equal(leagueDetail.items[0].tag, '22 pts');
 assert.match(leagueDetail.items[0].subtitle, /7 V/);
 const cupDetail = vm.runInContext('nativeCareerSectionSnapshot("competition-detail","","liberta")', context);
 assert.equal(cupDetail.items[0].title, 'Campeão da temporada');
-assert.match(cupDetail.items[1].title, /Santos.*2 × 0.*River Plate/);
+
+assert.equal(cupDetail.items[1].title, 'Grupo A');
+assert.equal(cupDetail.items[2].title, '1. Santos');
+assert.equal(cupDetail.items[2].tag, '6 pts');
+assert.match(cupDetail.items[3].title, /Santos.*2 × 0.*River Plate/);
+
 const clubDetail = vm.runInContext('nativeCareerSectionSnapshot("club-detail","","Santos")', context);
 assert.equal(clubDetail.parentRoute, 'clubs');
 assert.equal(clubDetail.items.find(item => item.id === 'stadium').subtitle, 'Vila Belmiro');
@@ -119,6 +127,9 @@ assert.match(unverifiedClub.items.find(item => item.id === 'no-trophies').detail
 assert.equal(api.action('open-detail', 'clubs', 'Santos'), true);
 assert.equal(bridged.at(-1).route, 'club-detail');
 assert.equal(bridged.at(-1).data.title, 'Santos');
+assert.equal(api.action('open-detail', 'strength', 'Santos'), true);
+assert.equal(bridged.at(-1).route, 'club-detail');
+assert.equal(bridged.at(-1).data.parentRoute, 'strength');
 assert.equal(api.action('open-detail', 'competitions', 'brA'), true);
 assert.equal(bridged.at(-1).route, 'competition-detail');
 
