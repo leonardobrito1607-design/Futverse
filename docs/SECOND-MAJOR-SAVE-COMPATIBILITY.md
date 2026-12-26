@@ -69,3 +69,29 @@ Leitura direta dos blocos FutverseShell (linhas aproximadas 770–890), serializ
 ## Evidência e limites
 
 Esta auditoria é estática: foi feita por leitura da implementação recuperada, sem alterar o código de persistência. Os cenários acima são riscos observados no fluxo ou casos de falha deduzidos diretamente dele; ainda não são correções implementadas. Nenhum teste Android de migração foi executado nesta etapa.
+
+
+## Correção de importação e fronteira de persistência (26/12/2026)
+
+A auditoria identificou que importSaveFile() resolvia a Promise mesmo quando persist() retornava false. Isso permitia apresentar uma importação como concluída sem confirmar a gravação no armazenamento.
+
+A implementação reconstruída agora:
+
+1. Lê e mantém o texto JSON bruto recebido.
+2. Captura referências do estado e das competições atuais antes da restauração.
+3. Valida/restaura o conteúdo em memória.
+4. Só resolve a importação depois que a gravação principal retorna sucesso.
+5. Se a gravação falhar, restaura as referências anteriores, mantém o JSON importado em recoverySaveRaw, ativa preserveExistingSave e rejeita a operação com mensagem explícita.
+6. Se o JSON for inválido ou a leitura falhar, rejeita sem alterar a carreira atual.
+
+A função persist() também separa a confirmação do dado principal da sincronização de metadados do slot. Falha ao gravar o JSON retorna false; falha posterior ao sincronizar metadados é registrada, mas não é reportada como falha do commit do save já gravado.
+
+### Validação
+
+- tests/save-import-safety.test.cjs: verifica o contrato V19 e executa o corpo real de importSaveFile() em harness isolado.
+- Cenários executáveis aprovados: importação com gravação bem-sucedida; falha de gravação com rollback das referências anteriores e preservação do JSON; JSON inválido; erro de leitura.
+- Patcher scripts/apply-save-import-safety.py: aplicado a uma cópia limpa da fonte e executado novamente; segunda execução identificou as duas alterações já aplicadas, confirmando idempotência.
+- Workflow de exportação 51894273314, artefato 17890737251: concluído com sucesso após corrigir o patcher para manter ambas as substituições no mesmo buffer.
+- Artefato baixado e verificado: teste de contrato, sintaxe das três cópias do motor, elenco, inicialização, cobertura 2027, escala (1.645 clubes × 1 temporada) e longevidade (120 clubes × 200 temporadas) aprovados. Regressão geral: 127/128, com auditoria de estádios ainda pendente.
+
+**Limite:** os cenários de importação usam harness de teste isolado, não um dispositivo Android com saves reais. A integração nativa de armazenamento e a migração de WebView para Compose ainda não foram implementadas. O formato V19 e as chaves legadas continuam sem migração destrutiva.
