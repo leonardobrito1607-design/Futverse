@@ -56,20 +56,25 @@ new_engine='''  function getSquadBreakdown(state, club) {
     const roster=activeSquad(world,club);
     const cap=Math.max(11,Math.min(40,Number.isInteger(Number(limit))?Number(limit):25));
     if(roster.length<=cap)return roster;
+    const goalkeeperQuota=cap>=18?2:1;
+    const defenderQuota=Math.max(4,Math.round(cap*.28));
+    const midfieldQuota=Math.max(3,Math.round(cap*.32));
+    const forwardQuota=Math.max(3,cap-goalkeeperQuota-defenderQuota-midfieldQuota);
     const groups=[
-      {positions:['GOL'],minimum:2},
-      {positions:['ZAG','LAT'],minimum:7},
-      {positions:['VOL','MC','MEI'],minimum:8},
-      {positions:['PE','PD','ATA'],minimum:6}
+      {positions:['GOL'],minimum:goalkeeperQuota},
+      {positions:['ZAG','LAT'],minimum:defenderQuota},
+      {positions:['VOL','MC','MEI'],minimum:midfieldQuota},
+      {positions:['PE','PD','ATA'],minimum:forwardQuota}
     ];
+    const byQuality=(a,b)=>(Number(b.overall)||0)-(Number(a.overall)||0)||playerSort(a,b);
     const selected=[],used=new Set();
     for(const group of groups){
-      for(const player of roster.filter(p=>group.positions.includes(p.position)).sort(playerSort).slice(0,group.minimum)){
+      for(const player of roster.filter(p=>group.positions.includes(p.position)).sort(byQuality).slice(0,group.minimum)){
         if(selected.length>=cap)break;
         selected.push(player);used.add(player.id);
       }
     }
-    for(const player of [...roster].sort(playerSort)){
+    for(const player of [...roster].sort(byQuality)){
       if(selected.length>=cap)break;
       if(!used.has(player.id)){selected.push(player);used.add(player.id);}
     }
@@ -84,7 +89,7 @@ new_engine='''  function getSquadBreakdown(state, club) {
     const world=state?.livingWorld;
     const limit=registrationLimit(competitions,competitionId);
     if(!world)return {competitionId,club,limit,players:[],count:0,registered:false};
-    if(!state.competitionRegistrations || typeof state.competitionRegistrations!=='object')state.competitionRegistrations={};
+    if(!state.competitionRegistrations || typeof state.competitionRegistrations!=='object' || Number(state.competitionRegistrations.__season)!==(Number(state.season)||0))state.competitionRegistrations={__season:Number(state.season)||0};
     const key=JSON.stringify([Number(state.season)||0,String(competitionId),String(club)]);
     let entry=state.competitionRegistrations[key];
     if(!entry || !Array.isArray(entry.playerIds)){
@@ -98,7 +103,7 @@ new_engine='''  function getSquadBreakdown(state, club) {
   }
   function refreshCompetitionRegistration(state, club, competitionId, competitions) {
     if(!state?.livingWorld)return {competitionId,club,limit:registrationLimit(competitions,competitionId),players:[],count:0,registered:false};
-    if(!state.competitionRegistrations || typeof state.competitionRegistrations!=='object')state.competitionRegistrations={};
+    if(!state.competitionRegistrations || typeof state.competitionRegistrations!=='object' || Number(state.competitionRegistrations.__season)!==(Number(state.season)||0))state.competitionRegistrations={__season:Number(state.season)||0};
     const limit=registrationLimit(competitions,competitionId);
     const players=selectRegisteredPlayers(state.livingWorld,club,limit);
     const key=JSON.stringify([Number(state.season)||0,String(competitionId),String(club)]);
@@ -196,3 +201,5 @@ print(f'competition registration patch complete; engineChanged={changed_engine},
 # Match appearance recording must consume the persisted competition list, never recalculate it.
 
 # Each positional registration quota is filled by the best eligible players first.
+
+# Registration list is season-scoped, uses quality-first positional quotas, and prunes prior-season entries.
