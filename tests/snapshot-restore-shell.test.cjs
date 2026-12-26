@@ -3,7 +3,7 @@ const html=fs.readFileSync(path.join(root,'pwa/index.html'),'utf8');
 for(const [ok,msg] of [
  [html.includes('const api={'),'FutverseShell API missing'],
  [html.includes('previewStorageSnapshot:raw=>window.FutverseSnapshotRestore.preview(raw)'),'Read-only snapshot preview API missing'],
- [html.includes('restoreStorageSnapshot:async(raw,backup,confirmed)=>{const result=await window.FutverseSnapshotRestore.restore(raw,localStorage,backup,confirmed);'),'Restore API missing'],
+ [html.includes('restoreStorageSnapshot:async(raw,backup,confirmed)=>{if(window.__FUTVERSE_STORAGE_RESTORE_IN_PROGRESS__===true)'),'Restore API missing'],
  [html.includes('window.__FUTVERSE_STORAGE_WRITE_LOCKED__=true;storageUsable=false;'),'Critical rollback must lock persistence'],
  [html.includes('window.__FUTVERSE_STORAGE_RESTORE_IN_PROGRESS__=true;try{const result=await window.FutverseSnapshotRestore.restore(raw,localStorage,backup,confirmed);'),'Restore must hold a transaction lock while awaiting external backup'],
  [html.includes("code:'RESTORE_IN_PROGRESS'"),'Concurrent restore requests must be rejected'],
