@@ -78,7 +78,7 @@ sections.write_text(s, encoding="utf-8")
 host = presentation / "NativeShellHostView.kt"
 h = host.read_text(encoding="utf-8")
 if "import androidx.compose.animation.Crossfade" not in h:
-    h = h.replace("import android.widget.FrameLayout\\n", "import android.widget.FrameLayout\\nimport androidx.compose.animation.Crossfade\\n")
+    h = h.replace("import android.widget.FrameLayout\n", "import android.widget.FrameLayout\nimport androidx.compose.animation.Crossfade\n")
 if "Crossfade(targetState = screen" not in h:
     old = """                when (screen) {
 """
