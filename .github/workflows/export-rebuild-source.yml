@@ -34,6 +34,8 @@ on:
       - 'tests/competition-registration.test.cjs'
       - 'scripts/apply-league-match-atomicity.py'
       - 'tests/league-match-atomicity.test.cjs'
+      - 'scripts/apply-dynamic-potential.py'
+      - 'tests/dynamic-potential.test.cjs'
   workflow_dispatch:
 
 permissions:
@@ -78,6 +80,8 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/apply-living-world-optimization.py" "$PROJECT/living-world-engine.js"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-living-world-position-balance.py"
           python3 "$GITHUB_WORKSPACE/scripts/apply-living-world-position-balance.py" "$PROJECT/living-world-engine.js"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-dynamic-potential.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-dynamic-potential.py" "$PROJECT"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-competition-registration.py"
           python3 "$GITHUB_WORKSPACE/scripts/apply-competition-registration.py" "$PROJECT"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-league-match-atomicity.py"
@@ -111,6 +115,8 @@ jobs:
           node "$PROJECT/tests/living-world-longevity.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/living-world-position-balance.test.cjs" "$PROJECT/tests/living-world-position-balance.test.cjs"
           node "$PROJECT/tests/living-world-position-balance.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/dynamic-potential.test.cjs" "$PROJECT/tests/dynamic-potential.test.cjs"
+          node "$PROJECT/tests/dynamic-potential.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/competition-registration.test.cjs" "$PROJECT/tests/competition-registration.test.cjs"
           node "$PROJECT/tests/competition-registration.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/league-match-atomicity.test.cjs" "$PROJECT/tests/league-match-atomicity.test.cjs"
