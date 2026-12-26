@@ -155,14 +155,16 @@ replacements=[
 for old,new,label in replacements:
     html=replace_once(html,old,new,label)[0]
 test_path=root/'tests/core-regression.test.cjs'
+changed_regression=False
 if test_path.exists():
     regression=test_path.read_text(encoding='utf-8')
-    old_assertion="assert.ok(/teamRating\\\\?\\\\.\\\\(state,homeName\\\\)/.test(html) && /recordPlayerMatch\\\\?\\\\./.test(html),'legacy match engine must consume squad ratings and record player statistics');"
+    old_marker='legacy match engine must consume squad ratings and record player statistics'
     new_assertion="assert.ok(/teamRating\\\\?\\\\.\\\\(state,homeName,competitionId,competitions\\\\)/.test(html) && /recordPlayerMatch\\\\?\\\\.\\\\(state,homeName,awayName,result.home,result.away,competitionId,competitions\\\\)/.test(html),'match engine must use competition-registered squad ratings and player statistics');"
-    regression,changed_regression=replace_once(regression,old_assertion,new_assertion,'core match regression assertion')
+    if old_marker in regression:
+        old_line=next(line for line in regression.splitlines() if old_marker in line)
+        regression=regression.replace(old_line,new_assertion,1)
+        changed_regression=True
     test_path.write_text(regression,encoding='utf-8')
-else:
-    changed_regression=False
 engine_path.write_text(engine,encoding='utf-8')
 html_path.write_text(html,encoding='utf-8')
 print(f'competition registration patch complete; engineChanged={changed_engine}, exportChecked={changed_export}, regressionTest={changed_regression}')
