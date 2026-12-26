@@ -9,6 +9,10 @@ A pesquisa detalhada de jogadores e técnicos fica fora do caminho crítico dest
 
 A restauração de snapshot também não deve ser habilitada no fluxo normal até concluir os testes em dispositivo Android. O backup completo já exporta o conteúdo textual de todas as chaves; ainda não existe importador/restaurador nativo.
 
+## Exceção de preservação autorizada pelo usuário
+
+O usuário autorizou que os dados/carreiras identificados como **Sevilla** e **Diego** possam ser descartados caso estejam corrompidos ou impeçam a reconstrução. Essa exceção é restrita a esses itens; não autoriza apagar outros saves, chaves desconhecidas ou metadados íntegros. Não descartar automaticamente: primeiro identificar com segurança o item e registrar a razão da exclusão.
+
 ## Contrato do snapshot atual
 
 O formato exportado é:
