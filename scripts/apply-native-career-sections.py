@@ -28,6 +28,14 @@ api = r"""
       }else{
         const result=state.cupResults?.[comp.id];
         if(result?.season===state.season){
+          (result.groups||[]).forEach((group,gi)=>{
+            rows.push({id:'group-'+gi,title:group.name||('Grupo '+String.fromCharCode(65+gi)),subtitle:'Classificação da fase de grupos',tag:'',detail:'Tabela atual registrada na carreira.'});
+            (group.standings||[]).forEach((row,index)=>rows.push({
+              id:'group-'+gi+'-'+row.name,title:(index+1)+'. '+row.name,
+              subtitle:row.p+' J • '+row.w+' V • '+row.d+' E • '+row.l+' D',
+              tag:row.pts+' pts',detail:row.gf+' GP • '+row.ga+' GC'
+            }));
+          });
           (result.rounds||[]).forEach((round,ri)=>(round.matches||[]).forEach((match,mi)=>{
             rows.push({
               id:'round-'+ri+'-'+mi,
