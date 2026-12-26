@@ -180,3 +180,5 @@ jobs:
           name: Futverse-Reconstruction-Source
           path: ${{ runner.temp }}/Futverse-reconstruction-source.zip
           retention-days: 7
+
+# Triggered again after locking persisted competition registrations.
