@@ -16,3 +16,70 @@ html,body{background:#060d0b;color:var(--text)}body{background:radial-gradient(e
 @media(max-width:600px){.shell{padding-inline:12px}.hero{padding:19px;border-radius:17px}.grid,.grid.two{grid-template-columns:1fr}.topbar{padding:10px 12px}.brand-mark{width:36px;height:36px}.season-pill{font-size:9px;padding:6px 8px}}
 @media(orientation:landscape) and (max-height:520px){.topbar{padding-block:7px}.nav{margin-top:10px;padding-block:9px}.nav button{padding:8px}.hero{padding:18px}.section-head{margin-top:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* V18.0.1 — Android landscape layout repair.
+   The V17 shell already owns a fixed 82px navigation rail; do not add a second
+   220px grid column beside it. Keep the content area fluid on phone screens. */
+@media (orientation:landscape) and (min-width:700px) and (max-height:560px){
+  .shell{
+    display:block!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0 16px 16px!important;
+  }
+  #app, main{
+    display:block!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:12px 0 28px!important;
+  }
+  .footer{grid-column:auto!important;width:100%!important}
+  .country-grid{
+    display:grid!important;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important;
+    gap:12px!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  .country-card{
+    display:flex!important;
+    align-items:center!important;
+    gap:12px!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:82px!important;
+    padding:12px!important;
+  }
+  .country-card .country-flag{flex:0 0 44px!important;width:44px!important;height:44px!important}
+  .country-card .comp-meta{
+    display:block!important;
+    flex:1 1 auto!important;
+    min-width:0!important;
+    width:auto!important;
+    overflow-wrap:anywhere!important;
+  }
+  .country-card strong{
+    display:block!important;
+    font-size:clamp(13px,1.25vw,16px)!important;
+    line-height:1.25!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+  }
+  .country-card small{
+    display:block!important;
+    margin-top:4px!important;
+    font-size:clamp(10px,1vw,12px)!important;
+    line-height:1.35!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+  }
+  .toolbar{width:100%!important}
+  .toolbar input{width:100%!important;min-width:0!important;max-width:640px!important}
+}
+@media (orientation:landscape) and (min-width:700px) and (max-height:560px) and (max-width:760px){
+  .country-grid{grid-template-columns:minmax(0,1fr)!important}
+}
