@@ -8,12 +8,12 @@ s = html.read_text(encoding="utf-8")
 api_base = "  const api={getActiveId:activeId,getStorageKey:()=>storageKey(activeId()),syncCurrentSave,allSlots,inspectStorageReadOnly,openSave,createCareer,isCareerLaunched:()=>runtimeLaunched,storageAvailable:()=>storageUsable};"
 api_per_save = api_base.replace("inspectStorageReadOnly,openSave", "inspectStorageReadOnly,exportSaveRaw,openSave")
 api_full = api_base.replace("inspectStorageReadOnly,openSave", "inspectStorageReadOnly,exportStorageSnapshot,exportSaveRaw,openSave")
-export_functions = "  const exportSaveRaw=id=>{const key=storageKey(id);const raw=safeGet(key);return typeof raw==='string'&&raw&&readData(key)?raw:null;};\\n  const exportStorageSnapshot=()=>{if(!storageUsable)return null;const keys=safeKeys();return JSON.stringify({schema:'futverse-storage-snapshot',version:1,createdAt:new Date().toISOString(),entries:keys.map(key=>({key,value:safeGet(key)}))});};\\n"
+export_functions = "  const exportSaveRaw=id=>{const key=storageKey(id);const raw=safeGet(key);return typeof raw==='string'&&raw&&readData(key)?raw:null;};\n  const exportStorageSnapshot=()=>{if(!storageUsable)return null;const keys=safeKeys();return JSON.stringify({schema:'futverse-storage-snapshot',version:1,createdAt:new Date().toISOString(),entries:keys.map(key=>({key,value:safeGet(key)}))});};\n"
 if api_full not in s:
     if s.count(api_base) == 1:
         s = s.replace(api_base, export_functions + api_full)
     elif s.count(api_per_save) == 1:
-        s = s.replace(api_per_save, "  const exportStorageSnapshot=()=>{if(!storageUsable)return null;const keys=safeKeys();return JSON.stringify({schema:'futverse-storage-snapshot',version:1,createdAt:new Date().toISOString(),entries:keys.map(key=>({key,value:safeGet(key)}))});};\\n" + api_full)
+        s = s.replace(api_per_save, "  const exportStorageSnapshot=()=>{if(!storageUsable)return null;const keys=safeKeys();return JSON.stringify({schema:'futverse-storage-snapshot',version:1,createdAt:new Date().toISOString(),entries:keys.map(key=>({key,value:safeGet(key)}))});};\n" + api_full)
     else:
         raise SystemExit("Unrecognized FutverseShell API for complete backup")
 html.write_text(s, encoding="utf-8")
