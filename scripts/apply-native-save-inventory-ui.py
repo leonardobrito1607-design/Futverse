@@ -37,7 +37,11 @@ if warning_ui not in source:
     source = source.replace(warning_anchor, warning_ui)
 source = source.replace(
     "Nenhuma carreira encontrada. A lista será conectada ao repositório de saves.",
-    "Nenhuma carreira válida encontrada. Você pode criar uma nova carreira ou recuperar um save existente."
+    "Nenhuma carreira válida encontrada. Você pode criar uma nova carreira. Saves inválidos e órfãos foram preservados para recuperação."
+)
+source = source.replace(
+    "Nenhuma carreira válida encontrada. Você pode criar uma nova carreira ou recuperar um save existente.",
+    "Nenhuma carreira válida encontrada. Você pode criar uma nova carreira. Saves inválidos e órfãos foram preservados para recuperação."
 )
 source = source.replace(
     'val kind = if (save.isPrincipal) "SAVE PRINCIPAL" else "CARREIRA"',
