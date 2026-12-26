@@ -60,6 +60,7 @@ for(let i=0;i<500;i++){
 }
 assert.ok(weakPotentials.some(p=>p===68||p===73||p<74),'a low-OVR player must sometimes receive a modest 68–73 ceiling');
 assert.ok(weakPotentials.some(p=>p>=90),'a low-OVR player must sometimes receive an elite ceiling');
-\nconst serviceWorker=fs.readFileSync(path.join(__dirname,'..','pwa','service-worker.js'),'utf8');
+
+const serviceWorker=fs.readFileSync(path.join(__dirname,'..','pwa','service-worker.js'),'utf8');
 assert.match(serviceWorker,/futverse-pwa-v11/,'PWA cache must be invalidated for the changed engine');
 console.log(JSON.stringify({ok:true,ovrPreserved:78,careerA:a.player.potential,careerB:b.player.potential,managerA:a.manager.name,managerB:b.manager.name,freshCareerSeedsUnique:true,legacyCareerMigration:'PASS',potentialValuesAcross100Careers:new Set(distribution).size,weakPlayerPotentialRange:{min:Math.min(...weakPotentials),max:Math.max(...weakPotentials),values:new Set(weakPotentials).size},pwaCacheInvalidation:'PASS',saveRoundTrip:'PASS',rerollOnLoad:false},null,2));
