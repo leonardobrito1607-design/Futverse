@@ -82,10 +82,28 @@ new_engine='''  function getSquadBreakdown(state, club) {
   }
   function competitionRegistration(state, club, competitionId, competitions) {
     const world=state?.livingWorld;
-    if(!world)return {competitionId,club,limit:registrationLimit(competitions,competitionId),players:[],count:0};
     const limit=registrationLimit(competitions,competitionId);
-    const players=selectRegisteredPlayers(world,club,limit);
-    return {competitionId,club,limit,players,count:players.length};
+    if(!world)return {competitionId,club,limit,players:[],count:0,registered:false};
+    if(!state.competitionRegistrations || typeof state.competitionRegistrations!=='object')state.competitionRegistrations={};
+    const key=JSON.stringify([Number(state.season)||0,String(competitionId),String(club)]);
+    let entry=state.competitionRegistrations[key];
+    if(!entry || !Array.isArray(entry.playerIds)){
+      const players=selectRegisteredPlayers(world,club,limit);
+      entry={season:Number(state.season)||0,competitionId:String(competitionId),club:String(club),limit,playerIds:players.map(p=>String(p.id)),registeredAtMatchSequence:Number(world.matchSequence)||0};
+      state.competitionRegistrations[key]=entry;
+    }
+    const current=new Map(activeSquad(world,club).map(p=>[String(p.id),p]));
+    const players=entry.playerIds.map(id=>current.get(String(id))).filter(Boolean);
+    return {competitionId,club,limit:Number(entry.limit)||limit,players,count:players.length,registered:true,registrationKey:key};
+  }
+  function refreshCompetitionRegistration(state, club, competitionId, competitions) {
+    if(!state?.livingWorld)return {competitionId,club,limit:registrationLimit(competitions,competitionId),players:[],count:0,registered:false};
+    if(!state.competitionRegistrations || typeof state.competitionRegistrations!=='object')state.competitionRegistrations={};
+    const limit=registrationLimit(competitions,competitionId);
+    const players=selectRegisteredPlayers(state.livingWorld,club,limit);
+    const key=JSON.stringify([Number(state.season)||0,String(competitionId),String(club)]);
+    state.competitionRegistrations[key]={season:Number(state.season)||0,competitionId:String(competitionId),club:String(club),limit,playerIds:players.map(p=>String(p.id)),registeredAtMatchSequence:Number(state.livingWorld.matchSequence)||0};
+    return {competitionId,club,limit,players,count:players.length,registered:true,registrationKey:key};
   }
   function competitionTeamRating(state, club, competitionId, competitions) {
     const registration=competitionRegistration(state,club,competitionId,competitions);
@@ -137,7 +155,7 @@ if 'function registrationLimit(competitions, competitionId)' not in engine:
 else:
     changed_engine=False
 old_export='root.FutverseLivingWorld = { version:VERSION, ensure, processSeasonEnd, diagnostics, compact, hydrate, hash, teamRating, getSquadBreakdown, isRealPlayer, recordPlayerMatch, lineupFor, getSquad };'
-new_export='root.FutverseLivingWorld = { version:VERSION, ensure, processSeasonEnd, diagnostics, compact, hydrate, hash, teamRating, getSquadBreakdown, competitionRegistration, selectRegisteredPlayers, isRealPlayer, recordPlayerMatch, lineupFor, getSquad };'
+new_export='root.FutverseLivingWorld = { version:VERSION, ensure, processSeasonEnd, diagnostics, compact, hydrate, hash, teamRating, getSquadBreakdown, competitionRegistration, refreshCompetitionRegistration, selectRegisteredPlayers, isRealPlayer, recordPlayerMatch, lineupFor, getSquad };'
 engine,changed_export=replace_once(engine,old_export,new_export,'living-world public API')
 
 replacements=[
@@ -172,3 +190,5 @@ print(f'competition registration patch complete; engineChanged={changed_engine},
 # CI regression: registration limits are verified on every reconstruction build.
 
 # Squad depth weighting mirrors the global strength model within the competition list.
+
+# Registration lists are persisted by season/competition/club and only refreshed explicitly.
