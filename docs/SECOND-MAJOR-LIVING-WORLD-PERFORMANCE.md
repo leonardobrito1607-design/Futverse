@@ -103,3 +103,25 @@ Para separar custo de longevidade do custo de escala, foram criados dois testes 
 - `tests/living-world-scale.test.cjs`: 1.645 clubes em uma temporada. Aprovado localmente; 29.610 jogadores iniciais, 30.116 após a temporada, 29 transferências e 100% de cobertura.
 
 Os dois testes foram adicionados ao workflow de exportação para acompanhar a fonte reconstruída. Isso demonstra longevidade em escala reduzida e escala mundial em uma temporada; não substitui o estresse combinado de 1.645 clubes × 200 temporadas, que segue pendente por timeout.
+
+## Segunda rodada de redução de passagens pelo banco de jogadores
+
+O patcher foi ampliado para consolidar também:
+
+- `trimPlayers()`: o conjunto de IDs é construído durante o agrupamento por clube, eliminando uma varredura adicional.
+- `generateYouth()`: contagem por clube e conjunto de IDs são construídos na mesma passagem.
+
+As três transformações (ensureSquads, trimPlayers e generateYouth) são aplicadas pelo script `scripts/apply-living-world-optimization.py`, que é idempotente e interrompe a reconstrução se não reconhecer exatamente a estrutura esperada. O script reproduz o motor otimizado a partir do baseline V17 e não altera as regras de negócio.
+
+### Equivalência e testes no artefato exportado
+
+- SHA-256 final das três cópias do motor: `575f450bc845ab0bd325ca81f238253d06f2d6fefaea9bcb0bdcb87b348331e9`.
+- Comparação determinística baseline × otimizado, 1.645 clubes × 10 temporadas: estado final idêntico, SHA-256 `d6f5bda864efb8958da77560a1a0a01857d3336c6a495cf4668858907797665b` e mesmo tamanho JSON (10.754.530 caracteres).
+- Teste de longevidade: 120 clubes × 200 temporadas aprovado; 2.457 jogadores ativos, 37.647 aposentadorias acumuladas, 800 transferências, 100% de cobertura, idempotência e round-trip de save aprovados.
+- Teste de escala: 1.645 clubes × 1 temporada aprovado; 29.610 jogadores iniciais, 30.116 após a temporada e 100% de cobertura.
+- Benchmark padrão: 1.645 clubes × 10 temporadas aprovado; 33.721 jogadores e 100% de cobertura, aproximadamente 2,58 s nesta execução.
+- Regressões: elencos e inicialização aprovados; cobertura 2027 aprovada; regressão principal 127/128 com a auditoria de estádios ainda pendente.
+
+A fonte exportada no workflow `51890673315` (artefato `17888913517`) foi baixada e testada após a reconstrução. As três cópias do motor estão byte a byte idênticas; 443 PNGs de fallback de clubes e 30 emblemas estaduais existem tanto na PWA quanto nos assets Android. Essas imagens de fallback são arte local não oficial.
+
+O estresse combinado de 1.645 clubes × 200 temporadas ainda excede os limites de execução observados (240–300 s). A divisão dos testes comprova longevidade reduzida e escala mundial de uma temporada, mas não encerra esse requisito de estresse combinado. A auditoria de estádios também continua pendente.
