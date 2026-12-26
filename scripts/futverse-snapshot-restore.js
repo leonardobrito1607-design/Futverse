@@ -1,6 +1,9 @@
 'use strict';
 (function(root){
   const LIMITS={maxBytes:64*1024*1024,maxEntries:50000,maxKeyLength:1024,maxValueLength:16*1024*1024};
+  const LEGACY_SAVE_KEY='footballUniverse2027';
+  const SLOT_PREFIX='futverseCareerSlotV1_';
+  const META_KEYS=new Set(['futverseCareerSlotsMetaV1','futverseActiveCareerSlotV1','futverseEnterCareerV1']);
   function byteLength(value){return typeof TextEncoder!=='undefined'?new TextEncoder().encode(value).length:(typeof Buffer!=='undefined'?Buffer.byteLength(value,'utf8'):value.length);}
   function validate(raw){
     const fail=(code,message)=>({ok:false,code,message});
@@ -26,6 +29,24 @@
     }
     return {ok:true,snapshot:{schema:x.schema,version:x.version,createdAt:x.createdAt,entries}};
   }
+  function preview(raw){
+    const checked=validate(raw);
+    if(!checked.ok)return checked;
+    const keys=checked.snapshot.entries.map(e=>e.key);
+    const saveKeyCount=keys.filter(k=>k===LEGACY_SAVE_KEY||k.startsWith(SLOT_PREFIX)).length;
+    const metadataKeyCount=keys.filter(k=>META_KEYS.has(k)).length;
+    const known=new Set([LEGACY_SAVE_KEY,...META_KEYS]);
+    const unknownKeyCount=keys.filter(k=>!known.has(k)&&!k.startsWith(SLOT_PREFIX)).length;
+    return {ok:true,summary:{
+      createdAt:checked.snapshot.createdAt,
+      entryCount:keys.length,
+      saveKeyCount,
+      metadataKeyCount,
+      unknownKeyCount,
+      rawBytes:byteLength(raw),
+      replacesEntireLocalStorage:true
+    }};
+  }
   function capture(storage){
     const entries=[];
     for(let i=0;i<storage.length;i++){
@@ -48,6 +69,7 @@
     let previous;
     try{previous=capture(storage)}catch(e){return {ok:false,code:"BACKUP_READ_FAILED",message:"Não foi possível ler todos os dados atuais. Nada foi alterado."};}
     const emergencyRaw=JSON.stringify({schema:"futverse-storage-snapshot",version:1,createdAt:new Date().toISOString(),entries:previous});
+    if(!validate(emergencyRaw).ok)return {ok:false,code:"EMERGENCY_BACKUP_TOO_LARGE",message:"Os dados atuais excedem o limite de backup seguro. Nada foi alterado."};
     if(typeof createEmergencyBackup!=="function")return {ok:false,code:"BACKUP_REQUIRED",message:"É obrigatório salvar um backup de segurança externo antes de restaurar."};
     let backupOk=false;
     try{backupOk=(await createEmergencyBackup(emergencyRaw))===true}catch(_){backupOk=false}
@@ -68,7 +90,7 @@
       }
     }
   }
-  const api={validate,restore};
+  const api={validate,preview,restore};
   root.FutverseSnapshotRestore=api;
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
