@@ -207,3 +207,5 @@ jobs:
 # Re-run after live-registry registration refresh fix.
 
 # Re-run after independent dynamic-potential v2 regression correction.
+
+# Re-run after correcting champion concentration counting across both pyramids.
