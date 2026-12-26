@@ -92,10 +92,19 @@ new_engine='''  function getSquadBreakdown(state, club) {
     const roster=registration.players;
     if(!roster.length)return null;
     const starters=registeredLineup(roster),used=new Set(starters.map(p=>p.id));
-    const reserves=roster.filter(p=>!used.has(p.id)).slice(0,7);
+    const reserves=[];
+    const take=(positions,count)=>{
+      const picked=roster.filter(p=>!used.has(p.id)&&positions.includes(p.position)).slice(0,count);
+      for(const player of picked){reserves.push(player);used.add(player.id);}
+    };
+    take(['GOL'],1);take(['ZAG','LAT'],2);take(['VOL','MC','MEI'],2);take(['PE','PD','ATA'],2);
+    if(reserves.length<7)for(const player of roster.filter(p=>!used.has(p.id)).slice(0,7-reserves.length)){reserves.push(player);used.add(player.id);}
+    const unlisted=roster.filter(p=>!used.has(p.id));
     const avg=items=>items.length?items.reduce((sum,p)=>sum+(Number(p.overall)||40),0)/items.length:null;
-    const starter=avg(starters),reserve=avg(reserves);
-    const rating=reserve==null?starter:starter*.78+reserve*.22;
+    const groups=[[avg(starters),.72],[avg(reserves),.20],[avg(unlisted),.08]];
+    let rating=0,totalWeight=0;
+    for(const [value,weight] of groups)if(Number.isFinite(value)){rating+=value*weight;totalWeight+=weight;}
+    rating=totalWeight?rating/totalWeight:null;
     return Number.isFinite(rating)?Math.round(rating*10)/10:null;
   }
   function teamRating(state, club, competitionId=null, competitions=[]) {
@@ -149,3 +158,5 @@ html_path.write_text(html,encoding='utf-8')
 print(f'competition registration patch complete; engineChanged={changed_engine}, exportChecked={changed_export}')
 
 # CI regression: registration limits are verified on every reconstruction build.
+
+# Squad depth weighting mirrors the global strength model within the competition list.
