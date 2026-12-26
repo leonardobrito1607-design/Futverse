@@ -16,6 +16,7 @@ const snapshot=JSON.parse(makeSnapshot(true,()=>entries.map(x=>x[0]),key=>entrie
 if(snapshot.schema!=='futverse-storage-snapshot'||snapshot.version!==1) throw Error('Complete backup schema missing');
 for(const [key,value] of entries) if(!snapshot.entries.some(x=>x.key===key&&x.value===value)) throw Error('Complete backup omitted or changed '+key);
 if(makeSnapshot(false,()=>[],()=>null)()!==null) throw Error('Unavailable storage must not create an empty false backup');
+if(makeSnapshot(true,()=>['partial-key'],()=>null)()!==null) throw Error('Read failure must not create an incomplete snapshot');
 const screen=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/presentation/NativeSaveSelectionScreen.kt'),'utf8');
 const host=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/presentation/NativeShellHostView.kt'),'utf8');
 const activity=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/MainActivity.java'),'utf8');
