@@ -169,3 +169,23 @@ O teste `tests/native-save-export.test.cjs` executa a função real isoladamente
 O workflow **51949435057** reconstruiu a fonte limpa, aplicou os patchers em ordem e compilou Kotlin/Compose e Java com sucesso. O artefato baixado foi submetido novamente aos testes de backup individual, navegação nativa, inventário somente leitura e importação segura; todos passaram. A seleção vazia agora informa corretamente que saves inválidos e metadados órfãos foram preservados, sem prometer uma ação de importação nativa ainda inexistente.
 
 O teste de exportação confirma que o texto JSON do save válido é entregue idêntico ao original, incluindo espaços, sem gravar de volta no armazenamento. A ponte Android usa o seletor de documentos para a gravação UTF-8. A etapa de escrita física e leitura posterior do arquivo ainda não foi exercitada em dispositivo.
+
+
+
+## Snapshot completo do armazenamento local — compilado e validado por contrato (26/12/2026)
+
+Além do backup individual, a tela nativa de seleção de carreiras agora oferece **BACKUP COMPLETO**. A API `FutverseShell.exportStorageSnapshot()` cria um envelope `futverse-storage-snapshot` versão 1 com todas as entradas de `localStorage` como pares de chave/valor textual, incluindo saves válidos, JSON inválido, metadados, slots órfãos e chaves não classificadas. Os valores originais são mantidos como strings; a operação não grava, renomeia nem remove dados.
+
+O snapshot falha de forma fechada: se o armazenamento estiver indisponível, qualquer leitura falhar ou algum valor não for string, retorna `null` em vez de produzir um backup parcial. A ação nativa encaminha o envelope JSON para a ponte Android de criação de documento com o nome `futverse-storage-backup.json`. O backup individual por carreira continua disponível separadamente.
+
+### Validação integrada mais recente
+
+Workflow **51950058910**, commit `c8d5e2eafb87ecda39bd121b085ce4176f997a17`, artefato-fonte **17912878000**, SHA-256 do artefato informado pelo GitHub Actions: `c82f2657993778b0face035e29e7056e18ae3ea654bc82c492541c4c270901e8`.
+
+- Reconstrução da fonte e patchers: sucesso.
+- Compilação Kotlin/Compose e Java Android: sucesso.
+- Testes locais repetidos no artefato baixado: backup individual e snapshot completo; telas nativas Configurações/Sobre; integração do shell; mapper/inventário de saves; importação segura — todos aprovados.
+- Testes adicionais: força de elenco, segurança de inicialização, cobertura de dados 2027, escala mundial (1.645 clubes × 1 temporada, 100% de cobertura) e longevidade (120 clubes × 200 temporadas, round-trip e idempotência) — aprovados.
+- Regressão geral: **127/128**, com a auditoria de estádios ainda pendente. Smoke da simulação, 898 jogos na primeira rodada, 28 copas concluídas e virada real de temporada 2027→2028 passaram.
+
+**Limites:** a compilação do workflow não gera APK e não substitui teste em aparelho. O seletor Android ainda precisa ser exercitado fisicamente para confirmar gravação, reabertura e integridade do arquivo. Ainda não existe fluxo nativo de restauração/importação do snapshot. O motor e as telas internas da carreira continuam dependentes do WebView; a migração integral para Compose não está concluída. A regressão de estádios e o stress de 1.645 clubes por 200 temporadas também continuam pendentes.
