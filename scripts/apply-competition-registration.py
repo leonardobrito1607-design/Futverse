@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Guarded competition registration limits and match eligibility integration."""
+from pathlib import Path
+import sys
+
+root=Path(sys.argv[1])
+engine_path=root/'living-world-engine.js'
+html_path=root/'pwa/index.html'
+engine=engine_path.read_text(encoding='utf-8')
+html=html_path.read_text(encoding='utf-8')
+
+def replace_once(source, old, new, label):
+    if new in source:
+        return source, False
+    count=source.count(old)
+    if count != 1:
+        raise SystemExit(f'refusing patch: expected exactly one anchor for {label}, found {count}')
+    return source.replace(old,new,1), True
+
+old_engine='''  function getSquadBreakdown(state, club) {
+    return squadBreakdownFor(state?.livingWorld,club);
+  }
+  function teamRating(state, club) {
+    const profile=squadBreakdownFor(state?.livingWorld,club);
+    return profile?.rating ?? null;
+  }
+  function recordPlayerMatch(state, homeClub, awayClub, homeGoals, awayGoals) {
+    const world=state?.livingWorld;
+    if (!world) return;
+    const sequence=(Number(world.matchSequence)||0)+1;
+    world.matchSequence=sequence;
+    const matchRng=rng(`${world.seed}|match|${state.season}|${sequence}|${homeClub}|${awayClub}`);
+    const homeLineup=lineupFor(world,homeClub), awayLineup=lineupFor(world,awayClub);
+    for (const p of [...homeLineup,...awayLineup]) p.apps=(Number(p.apps)||0)+1;
+    const scorerPool=lineup=>lineup.filter(p=>['PE','PD','ATA','MEI','MC'].includes(p.position));
+    const assign=(lineup,goals)=>{
+      const pool=scorerPool(lineup);
+      for(let i=0;i<goals&&pool.length;i++){
+        const scorer=pool[Math.floor(matchRng()*pool.length)];
+        scorer.goals=(Number(scorer.goals)||0)+1;
+      }
+    };
+    assign(homeLineup,homeGoals); assign(awayLineup,awayGoals);
+  }
+'''
+new_engine='''  function getSquadBreakdown(state, club) {
+    return squadBreakdownFor(state?.livingWorld,club);
+  }
+  function registrationLimit(competitions, competitionId) {
+    const comp=(competitions||[]).find(item=>item?.id===competitionId);
+    const raw=comp?.registrationLimit ?? comp?.maxRegisteredPlayers ?? comp?.rules?.registrationLimit;
+    const value=Number(raw);
+    return Number.isInteger(value)&&value>=11&&value<=40?value:25;
+  }
+  function selectRegisteredPlayers(world, club, limit=25) {
+    const roster=activeSquad(world,club);
+    const cap=Math.max(11,Math.min(40,Number.isInteger(Number(limit))?Number(limit):25));
+    if(roster.length<=cap)return roster;
+    const groups=[
+      {positions:['GOL'],minimum:2},
+      {positions:['ZAG','LAT'],minimum:7},
+      {positions:['VOL','MC','MEI'],minimum:8},
+      {positions:['PE','PD','ATA'],minimum:6}
+    ];
+    const selected=[],used=new Set();
+    for(const group of groups){
+      for(const player of roster.filter(p=>group.positions.includes(p.position)).slice(0,group.minimum)){
+        if(selected.length>=cap)break;
+        selected.push(player);used.add(player.id);
+      }
+    }
+    for(const player of roster){
+      if(selected.length>=cap)break;
+      if(!used.has(player.id)){selected.push(player);used.add(player.id);}
+    }
+    return selected.sort(playerSort);
+  }
+  function registeredLineup(roster) {
+    const take=(positions,count)=>roster.filter(p=>positions.includes(p.position)).slice(0,count);
+    const lineup=[...take(['GOL'],1),...take(['ZAG','LAT'],4),...take(['VOL','MC','MEI'],3),...take(['PE','PD','ATA'],3)];
+    return lineup.length>=11?lineup:roster.slice(0,11);
+  }
+  function competitionRegistration(state, club, competitionId, competitions) {
+    const world=state?.livingWorld;
+    if(!world)return {competitionId,club,limit:registrationLimit(competitions,competitionId),players:[],count:0};
+    const limit=registrationLimit(competitions,competitionId);
+    const players=selectRegisteredPlayers(world,club,limit);
+    return {competitionId,club,limit,players,count:players.length};
+  }
+  function competitionTeamRating(state, club, competitionId, competitions) {
+    const registration=competitionRegistration(state,club,competitionId,competitions);
+    const roster=registration.players;
+    if(!roster.length)return null;
+    const starters=registeredLineup(roster),used=new Set(starters.map(p=>p.id));
+    const reserves=roster.filter(p=>!used.has(p.id)).slice(0,7);
+    const avg=items=>items.length?items.reduce((sum,p)=>sum+(Number(p.overall)||40),0)/items.length:null;
+    const starter=avg(starters),reserve=avg(reserves);
+    const rating=reserve==null?starter:starter*.78+reserve*.22;
+    return Number.isFinite(rating)?Math.round(rating*10)/10:null;
+  }
+  function teamRating(state, club, competitionId=null, competitions=[]) {
+    if(competitionId)return competitionTeamRating(state,club,competitionId,competitions);
+    const profile=squadBreakdownFor(state?.livingWorld,club);
+    return profile?.rating ?? null;
+  }
+  function recordPlayerMatch(state, homeClub, awayClub, homeGoals, awayGoals, competitionId=null, competitions=[]) {
+    const world=state?.livingWorld;
+    if (!world) return;
+    const sequence=(Number(world.matchSequence)||0)+1;
+    world.matchSequence=sequence;
+    const matchRng=rng(`${world.seed}|match|${state.season}|${sequence}|${homeClub}|${awayClub}|${competitionId||'unrestricted'}`);
+    const lineup=club=>competitionId?registeredLineup(selectRegisteredPlayers(world,club,registrationLimit(competitions,competitionId))):lineupFor(world,club);
+    const homeLineup=lineup(homeClub),awayLineup=lineup(awayClub);
+    for (const p of [...homeLineup,...awayLineup]) p.apps=(Number(p.apps)||0)+1;
+    const scorerPool=lineup=>lineup.filter(p=>['PE','PD','ATA','MEI','MC'].includes(p.position));
+    const assign=(lineup,goals)=>{
+      const pool=scorerPool(lineup);
+      for(let i=0;i<goals&&pool.length;i++){
+        const scorer=pool[Math.floor(matchRng()*pool.length)];
+        scorer.goals=(Number(scorer.goals)||0)+1;
+      }
+    };
+    assign(homeLineup,homeGoals); assign(awayLineup,awayGoals);
+  }
+'''
+if 'function registrationLimit(competitions, competitionId)' not in engine:
+    engine,changed_engine=replace_once(engine,old_engine,new_engine,'living-world registration API')
+else:
+    changed_engine=False
+old_export='root.FutverseLivingWorld = { version:VERSION, ensure, processSeasonEnd, diagnostics, compact, hydrate, hash, teamRating, getSquadBreakdown, isRealPlayer, recordPlayerMatch, lineupFor, getSquad };'
+new_export='root.FutverseLivingWorld = { version:VERSION, ensure, processSeasonEnd, diagnostics, compact, hydrate, hash, teamRating, getSquadBreakdown, competitionRegistration, selectRegisteredPlayers, isRealPlayer, recordPlayerMatch, lineupFor, getSquad };'
+engine,changed_export=replace_once(engine,old_export,new_export,'living-world public API')
+
+replacements=[
+('function playMatch(homeName,awayName,trackPlayers=true){','function playMatch(homeName,awayName,trackPlayers=true,competitionId=null){','match signature'),
+('const homeSquad=worldEngine?.teamRating?.(state,homeName);\n    const awaySquad=worldEngine?.teamRating?.(state,awayName);','const homeSquad=worldEngine?.teamRating?.(state,homeName,competitionId,competitions);\n    const awaySquad=worldEngine?.teamRating?.(state,awayName,competitionId,competitions);','competition-specific strength'),
+('if(trackPlayers)worldEngine?.recordPlayerMatch?.(state,homeName,awayName,result.home,result.away);','if(trackPlayers)worldEngine?.recordPlayerMatch?.(state,homeName,awayName,result.home,result.away,competitionId,competitions);','competition player stats'),
+('const result=playMatch(homeName,awayName),h=result.home,a=result.away;','const result=playMatch(homeName,awayName,true,comp.id),h=result.home,a=result.away;','league match routing'),
+('const score=playMatch(home,away),winner=score.home===score.away?null:(score.home>score.away?home:away);','const score=playMatch(home,away,true,comp.id),winner=score.home===score.away?null:(score.home>score.away?home:away);','cup match routing'),
+('const extra=playMatch(home,away,false);','const extra=playMatch(home,away,false,comp.id);','extra time routing'),
+('const score=playMatch(homeName,awayName),home=table.find(r=>r.name===homeName),away=table.find(r=>r.name===awayName);','const score=playMatch(homeName,awayName,true,compId),home=table.find(r=>r.name===homeName),away=table.find(r=>r.name===awayName);','Brazil mini league routing'),
+('const score=playMatch(h,a);const home=gxMap.get(h)','const score=playMatch(h,a,true,comp.id);const home=gxMap.get(h)','state mini league routing'),
+('const score=playMatch(home,away);playoffRecord(compId,home,away,score.home,score.away,label);','const score=playMatch(home,away,true,compId);playoffRecord(compId,home,away,score.home,score.away,label);','single playoff routing'),
+('const first=playMatch(lower,higher);playoffRecord(compId,lower,higher,first.home,first.away,`${label} • ida`);','const first=playMatch(lower,higher,true,compId);playoffRecord(compId,lower,higher,first.home,first.away,`${label} • ida`);','first leg routing'),
+('const second=playMatch(higher,lower);playoffRecord(compId,higher,lower,second.home,second.away,`${label} • volta`);','const second=playMatch(higher,lower,true,compId);playoffRecord(compId,higher,lower,second.home,second.away,`${label} • volta`);','second leg routing')]
+for (const [old,new,label] of replacements) html=replace_once(html,old,new,label)[0];
+engine_path.write_text(engine,encoding='utf-8')
+html_path.write_text(html,encoding='utf-8')
+print(f'competition registration patch complete; engineChanged={changed_engine}, exportChecked={changed_export}')
