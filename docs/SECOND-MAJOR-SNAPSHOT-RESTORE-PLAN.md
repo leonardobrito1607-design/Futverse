@@ -7,7 +7,7 @@ Escopo: próxima etapa da Segunda Grande Atualização. Este documento especific
 
 A pesquisa detalhada de jogadores e técnicos fica fora do caminho crítico desta atualização. Pode continuar como pesquisa auxiliar, mas não deve bloquear arquitetura, migração nativa, proteção de carreiras, desempenho ou estabilidade.
 
-A restauração de snapshot também não deve ser habilitada no fluxo normal até concluir os testes em dispositivo Android. O backup completo já exporta o conteúdo textual de todas as chaves; ainda não existe importador/restaurador nativo.
+A restauração de snapshot não deve ser habilitada no fluxo normal até concluir a integração com Android Storage Access Framework e os testes em dispositivo. O núcleo transacional e sua API de shell já foram implementados e passaram pelos testes automatizados isolados; a interface nativa de seleção de arquivo, o backup externo via SAF e a validação física no aparelho ainda estão pendentes.
 
 ## Exceção de preservação autorizada pelo usuário
 
@@ -61,10 +61,14 @@ A tarefa só pode ser marcada como concluída quando os testes automatizados cob
 6. Resolver a auditoria de 254 estádios ausentes com fontes específicas, sem atribuições genéricas.
 7. Repetir perfil de longevidade e stress de 1.645 clubes × 200 temporadas; resultado anterior não passou por timeout e continua pendente.
 
-## Estado ao registrar este plano
+## Estado atualizado em 26/12/2026
 
 - Backup individual e snapshot completo: implementados e validados por contrato/CI.
-- Restauração/importação do snapshot completo: não implementada.
+- Validador puro de snapshot: implementado, incluindo schema/versão, duplicidade, tipos e limites.
+- Núcleo transacional de restauração: implementado e integrado à API `FutverseShell`; exige confirmação explícita e callback de backup externo bem-sucedido, substitui o conjunto de chaves e verifica igualdade após a gravação.
+- Testes isolados do núcleo: aprovados para confirmação ausente, arquivo inválido, backup externo recusado, sucesso, falhas de escrita/leitura/limpeza, rollback e falha crítica do rollback.
+- Teste de integração do shell: aprovado; regressão de exportação existente também foi ajustada para coexistir com o módulo de restauração.
+- Restauração ainda não disponível ao usuário: falta conectar seletor de arquivo Android, gravação externa SAF e o fluxo de confirmação na interface nativa. A falha crítica de rollback ainda precisa acionar um bloqueio persistente de gravações antes de liberar o recurso.
 - Escrita física e reabertura de backup no Android: pendentes.
 - Interface Compose do launcher, seleção de carreira, Configurações e Sobre: integrada e compilada; telas internas do jogo continuam no WebView.
 - Auditoria de estádios: 1.391/1.645 com estádio identificado; 254 pendentes.
