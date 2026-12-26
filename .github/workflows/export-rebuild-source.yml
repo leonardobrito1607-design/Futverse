@@ -80,12 +80,23 @@ jobs:
           packages: 'platform-tools'
       - name: Install Android API 37 platform
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
-      - name: Compile native Compose UI without producing an APK
-        run: "$FUTVERSE_PROJECT/android/gradlew" -p "$FUTVERSE_PROJECT/android" --no-daemon :app:compileDebugKotlin :app:compileDebugJavaWithJavac
           mkdir -p "$PROJECT/pwa" "$PROJECT/android/app/src/main/assets"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/android/app/src/main/assets/v18-ui.css"
           echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
+      - name: Set up Java 17 and Android SDK for native UI compile check
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+      - name: Install Android API 36 platform
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+      - name: Compile native Compose UI without producing an APK
+        run: "$FUTVERSE_PROJECT/android/gradlew" -p "$FUTVERSE_PROJECT/android" --no-daemon :app:compileDebugKotlin :app:compileDebugJavaWithJavac
       - name: Export source archive
         run: |
           cd "$RUNNER_TEMP"
