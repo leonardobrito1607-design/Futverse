@@ -5,6 +5,7 @@ const mapper=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futve
 assert(screen.includes('recoveryWarning: String? = null'),'screen must accept recovery warning');
 assert(screen.includes('if (!recoveryWarning.isNullOrBlank())'),'screen must display recovery warning');
 assert(screen.includes('save.isActive'),'screen must identify active career');
+assert(screen.includes('Saves inválidos e órfãos foram preservados para recuperação.'),'empty state must not promise an unavailable import action');
 assert(mapper.includes('records.filter { it.status == "valid" }'),'only validated saves may become selectable');
 assert(mapper.includes('metadataOnlyIds') && mapper.includes('unclassifiedKeys'),'orphan metadata and unknown keys must be surfaced');
 assert(mapper.includes('activeId.takeIf'),'active slot must be retained when valid');
