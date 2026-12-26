@@ -85,7 +85,12 @@ if "private void chooseSnapshotToRestore()" not in a:
                 if (!preview.optBoolean("ok",false)) throw new IllegalArgumentException(preview.optString("message","Backup inválido."));
                 org.json.JSONObject counts=preview.optJSONObject("summary");
                 if (counts==null) throw new IllegalArgumentException("A prévia do backup está incompleta.");
-                String summary="Arquivo validado.\n\n"+
+                String createdAt=counts.optString("createdAt","Data não informada");
+                long rawBytes=counts.optLong("rawBytes",-1L);
+                String fileSize=rawBytes>=0?String.format(java.util.Locale.getDefault(),"%.2f MB",rawBytes/(1024.0*1024.0)):"Tamanho não informado";
+                String summary="Arquivo validado.\n"+
+                    "Criado em: "+createdAt+"\n"+
+                    "Tamanho: "+fileSize+"\n\n"+
                     "Chaves: "+counts.optInt("entryCount")+"\n"+
                     "Carreiras: "+counts.optInt("saveKeyCount")+"\n"+
                     "Metadados: "+counts.optInt("metadataKeyCount")+"\n"+
@@ -116,7 +121,7 @@ if "private void chooseSnapshotToRestore()" not in a:
     private void executePendingSnapshotRestore() {
         WebView current=webView;
         if (current==null || !pageReady || pendingRestoreContents==null) { pendingRestoreContents=null; pendingRestoreAfterBackup=false; return; }
-        current.evaluateJavascript("(function(){var s=window.FutverseShell;if(!s||typeof s.restoreStorageSnapshot!=='function'){window.FutverseAndroid.onSnapshotRestoreCompleted(false,'Mecanismo de restauração indisponível.');return;}s.restoreStorageSnapshot(window.FutverseAndroid.getPendingRestoreSnapshot(),async()=>true,true).then(r=>window.FutverseAndroid.onSnapshotRestoreCompleted(!!(r&&r.ok),r&&r.message?r.message:(r&&r.ok?'Backup restaurado com sucesso.':'Falha na restauração.'))).catch(e=>window.FutverseAndroid.onSnapshotRestoreCompleted(false,'Falha na restauração: '+String(e)));})()",null);
+        current.evaluateJavascript("(function(){try{var s=window.FutverseShell;if(!s||typeof s.restoreStorageSnapshot!=='function'){window.FutverseAndroid.onSnapshotRestoreCompleted(false,'Mecanismo de restauração indisponível.');return;}Promise.resolve(s.restoreStorageSnapshot(window.FutverseAndroid.getPendingRestoreSnapshot(),async()=>true,true)).then(r=>window.FutverseAndroid.onSnapshotRestoreCompleted(!!(r&&r.ok),r&&r.message?r.message:(r&&r.ok?'Backup restaurado com sucesso.':'Falha na restauração.'))).catch(e=>window.FutverseAndroid.onSnapshotRestoreCompleted(false,'Falha na restauração: '+String(e)));}catch(e){window.FutverseAndroid.onSnapshotRestoreCompleted(false,'Falha ao iniciar a restauração: '+String(e));}})()",null);
     }
 
 '''
