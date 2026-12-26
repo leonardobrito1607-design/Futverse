@@ -38,6 +38,8 @@ const latePlayer={id:'late-signing-aurora',name:'Contratação após prazo',club
 world.players.push(latePlayer);
 const frozen=Engine.competitionRegistration(state,clubs[0],'default_25',competitions);
 assert.ok(!frozen.players.some(p=>p.id===latePlayer.id),'late signing must not enter a locked competition list automatically');
+Engine.recordPlayerMatch(state,clubs[0],clubs[1],1,0,'default_25',competitions);
+assert.equal(latePlayer.apps,0,'late signing must not receive match appearances before explicit registration refresh');
 const refreshed=Engine.refreshCompetitionRegistration(state,clubs[0],'default_25',competitions);
 assert.ok(refreshed.players.some(p=>p.id===latePlayer.id),'explicit registration refresh must admit eligible late signing');
 assert.equal(Engine.competitionRegistration(state,clubs[0],'default_25',competitions).count,25,'refreshed list must remain fixed at the configured limit');
