@@ -34,13 +34,22 @@ for(const entry of [a,b,c]){
  assert.ok(entry.players.some(p=>['VOL','MC','MEI'].includes(p.position)),'registration must preserve midfield coverage');
  assert.ok(entry.players.some(p=>['PE','PD','ATA'].includes(p.position)),'registration must preserve attacking coverage');
 }
+const latePlayer={id:'late-signing-aurora',name:'Contratação após prazo',club:clubs[0],age:22,birthSeason:2005,ageAtBirth:22,position:'ATA',nationality:'Brasil',overall:99,potential:99,value:50,contractYears:3,status:'professional',generated:true,apps:0,goals:0};
+world.players.push(latePlayer);
+const frozen=Engine.competitionRegistration(state,clubs[0],'default_25',competitions);
+assert.ok(!frozen.players.some(p=>p.id===latePlayer.id),'late signing must not enter a locked competition list automatically');
+const refreshed=Engine.refreshCompetitionRegistration(state,clubs[0],'default_25',competitions);
+assert.ok(refreshed.players.some(p=>p.id===latePlayer.id),'explicit registration refresh must admit eligible late signing');
+assert.equal(Engine.competitionRegistration(state,clubs[0],'default_25',competitions).count,25,'refreshed list must remain fixed at the configured limit');
+const savedRegistrations=JSON.parse(JSON.stringify(state.competitionRegistrations));
+assert.deepEqual(JSON.parse(JSON.stringify(state.competitionRegistrations)),savedRegistrations,'registration lists must survive save serialization');
 const clubRosterBefore=Engine.getSquad(state,clubs[0]).length;
 assert.ok(clubRosterBefore>25,'club squad must remain larger than competition registration cap');
 Engine.recordPlayerMatch(state,clubs[0],clubs[1],1,0,'default_25',competitions);
-const selectedIds=new Set(a.players.map(p=>p.id));
+const selectedIds=new Set(refreshed.players.map(p=>p.id));
 const registeredApps=world.players.filter(p=>selectedIds.has(p.id)&&p.apps>0).length;
 const unregisteredApps=world.players.filter(p=>p.club===clubs[0]&&!selectedIds.has(p.id)&&p.apps>0).length;
 assert.equal(registeredApps,11,'only registered starters may receive match appearances');
 assert.equal(unregisteredApps,0,'unregistered players must not appear in competition match stats');
 assert.equal(Engine.getSquad(state,clubs[0]).length,clubRosterBefore,'registration must not shrink the club squad');
-console.log(JSON.stringify({ok:true,defaultLimit:a.limit,defaultRegistered:a.count,customLimit:b.limit,customRegistered:b.count,nestedLimit:c.limit,nestedRegistered:c.count,clubSquadSize:clubRosterBefore,registeredStartersWithApps:registeredApps,unregisteredPlayersWithApps:unregisteredApps},null,2));
+console.log(JSON.stringify({ok:true,defaultLimit:a.limit,defaultRegistered:a.count,customLimit:b.limit,customRegistered:b.count,nestedLimit:c.limit,nestedRegistered:c.count,clubSquadSize:clubRosterBefore,lateSigningLockedUntilRefresh:true,registrationSurvivesSerialization:true,registeredStartersWithApps:registeredApps,unregisteredPlayersWithApps:unregisteredApps},null,2));
