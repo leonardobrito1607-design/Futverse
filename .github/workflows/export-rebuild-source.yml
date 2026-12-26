@@ -78,7 +78,7 @@ jobs:
           packages: 'platform-tools'
       - name: Install Android API 36 platform
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
-      - name: Compile native Compose UI without producing an APK
+      - name: Compile native Compose UI with AGP built-in Kotlin (no APK)
         run: |
           "$FUTVERSE_PROJECT/android/gradlew" -p "$FUTVERSE_PROJECT/android" --no-daemon :app:compileDebugKotlin :app:compileDebugJavaWithJavac
       - name: Export source archive
