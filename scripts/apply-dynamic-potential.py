@@ -11,11 +11,11 @@ if "function createCareerSeed(state)" not in s:
     anchor = "  function rng(seed) { let x = hash(seed) || 0x9e3779b9; return function () { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }\n"
     addition = """  function createCareerSeed(state) {
     const supplied=state?.careerSeed||state?.careerId||state?.saveId||state?.id;
-    if(supplied!=null && String(supplied).trim()) return \`FUTVERSE-CAREER-\${String(supplied)}\`;
+    if(supplied!=null && String(supplied).trim()) return `FUTVERSE-CAREER-\${String(supplied)}`;
     let entropy='';
     try { const bytes=new Uint32Array(4); if(root.crypto?.getRandomValues) { root.crypto.getRandomValues(bytes); entropy=Array.from(bytes,x=>x.toString(36)).join('-'); } } catch(_) {}
-    if(!entropy) entropy=\`\${Date.now().toString(36)}-\${Math.random().toString(36).slice(2)}-\${Math.random().toString(36).slice(2)}\`;
-    state.careerSeed=\`FUTVERSE-CAREER-\${entropy}\`;
+    if(!entropy) entropy=`\${Date.now().toString(36)}-\${Math.random().toString(36).slice(2)}-\${Math.random().toString(36).slice(2)}`;
+    state.careerSeed=`FUTVERSE-CAREER-\${entropy}`;
     return state.careerSeed;
   }
   function applyDynamicPotential(world) {
@@ -26,7 +26,7 @@ if "function createCareerSeed(state)" not in s:
       const base=clamp(Number(player.potential)||overall,overall,99);
       const age=Number(player.age)||Number(player.ageAtBirth)||24;
       const range=age<=21?14:age<=24?10:age<=27?6:3;
-      const random=rng(\`dynamic-potential|\${world.seed}|\${player.id}\`);
+      const random=rng(`dynamic-potential|\${world.seed}|\${player.id}`);
       const ceilingBias=Math.max(0,base-88)*.35;
       const shift=Math.round((random()+random()-1)*range-ceilingBias);
       player.potential=clamp(base+shift,overall,99);
@@ -38,8 +38,8 @@ if "function createCareerSeed(state)" not in s:
 """
     if anchor not in s: raise SystemExit("Could not locate RNG anchor")
     s = s.replace(anchor, anchor + addition, 1)
-s = s.replace("function makeManager(club, season, sequence) {\n    const random = rng(\`manager|\${club}|\${season}|\${sequence}\`);",
-              "function makeManager(club, season, sequence, careerSeed) {\n    const random = rng(\`manager|\${careerSeed||'FUTVERSE-LEGACY'}|\${club}|\${season}|\${sequence}\`);")
+s = s.replace("function makeManager(club, season, sequence) {\n    const random = rng(`manager|\${club}|\${season}|\${sequence}`);",
+              "function makeManager(club, season, sequence, careerSeed) {\n    const random = rng(`manager|\${careerSeed||'FUTVERSE-LEGACY'}|\${club}|\${season}|\${sequence}`);")
 s = s.replace("world = state.livingWorld = { version:VERSION, seed:'FUTVERSE-LIVING-WORLD-V1', initializedSeason:",
               "world = state.livingWorld = { version:VERSION, seed:createCareerSeed(state), potentialVersion:0, initializedSeason:")
 if "if(!world.seed || world.seed==='FUTVERSE-LIVING-WORLD-V1') world.seed=createCareerSeed(state);" not in s:
