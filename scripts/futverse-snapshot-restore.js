@@ -48,10 +48,15 @@
     }};
   }
   function capture(storage){
-    const entries=[];
+    const entries=[];let totalBytes=0;
+    if(storage.length>LIMITS.maxEntries)throw Object.assign(new Error("Muitos registros no armazenamento atual."),{code:"EMERGENCY_BACKUP_TOO_LARGE"});
     for(let i=0;i<storage.length;i++){
       const key=storage.key(i);if(typeof key!=="string")throw new Error("Falha ao enumerar armazenamento.");
+      if(!key.trim()||key.length>LIMITS.maxKeyLength)throw Object.assign(new Error("Chave atual fora do limite seguro."),{code:"EMERGENCY_BACKUP_TOO_LARGE"});
       const value=storage.getItem(key);if(typeof value!=="string")throw new Error("Falha ao ler a chave "+key+".");
+      if(value.length>LIMITS.maxValueLength)throw Object.assign(new Error("Valor atual fora do limite seguro."),{code:"EMERGENCY_BACKUP_TOO_LARGE"});
+      totalBytes+=byteLength(key)+byteLength(value);
+      if(totalBytes>LIMITS.maxBytes)throw Object.assign(new Error("Dados atuais excedem o limite seguro."),{code:"EMERGENCY_BACKUP_TOO_LARGE"});
       entries.push({key,value});
     }
     return entries;
@@ -67,7 +72,7 @@
     if(!storage||typeof storage.clear!=="function"||typeof storage.setItem!=="function"||typeof storage.getItem!=="function"||typeof storage.key!=="function")
       return {ok:false,code:"STORAGE_UNAVAILABLE",message:"Armazenamento indisponível."};
     let previous;
-    try{previous=capture(storage)}catch(e){return {ok:false,code:"BACKUP_READ_FAILED",message:"Não foi possível ler todos os dados atuais. Nada foi alterado."};}
+    try{previous=capture(storage)}catch(e){if(e&&e.code==="EMERGENCY_BACKUP_TOO_LARGE")return {ok:false,code:"EMERGENCY_BACKUP_TOO_LARGE",message:"Os dados atuais excedem os limites do backup de segurança. Nada foi alterado."};return {ok:false,code:"BACKUP_READ_FAILED",message:"Não foi possível ler todos os dados atuais. Nada foi alterado."};}
     const emergencyRaw=JSON.stringify({schema:"futverse-storage-snapshot",version:1,createdAt:new Date().toISOString(),entries:previous});
     if(!validate(emergencyRaw).ok)return {ok:false,code:"EMERGENCY_BACKUP_TOO_LARGE",message:"Os dados atuais excedem o limite de backup seguro. Nada foi alterado."};
     if(typeof createEmergencyBackup!=="function")return {ok:false,code:"BACKUP_REQUIRED",message:"É obrigatório salvar um backup de segurança externo antes de restaurar."};
