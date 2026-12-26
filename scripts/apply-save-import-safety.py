@@ -39,3 +39,27 @@ elif old in source:
     print("Applied save-import safety patch.")
 else:
     raise SystemExit(f"Refusing to modify unrecognized importSaveFile implementation: {path}")
+
+old_persist = """  function persist(){
+    if(preserveExistingSave){storageAvailable=false;return false;}
+    try{global.localStorage.setItem(STORAGE_KEY,JSON.stringify(serializeSave()));storageAvailable=true;global.FutverseShell?.syncCurrentSave?.(state);return true;}
+    catch(error){storageAvailable=false;return false;}
+  }
+"""
+new_persist = """  function persist(){
+    if(preserveExistingSave){storageAvailable=false;return false;}
+    try{global.localStorage.setItem(STORAGE_KEY,JSON.stringify(serializeSave()));storageAvailable=true;}
+    catch(error){storageAvailable=false;return false;}
+    try{global.FutverseShell?.syncCurrentSave?.(state);}
+    catch(error){console.warn('Futverse save metadata sync failed after data commit.',error);}
+    return true;
+  }
+"""
+if new_persist in source:
+    print("Save persistence commit-boundary guard already applied.")
+elif old_persist in source:
+    source = source.replace(old_persist, new_persist)
+    path.write_text(source, encoding="utf-8")
+    print("Applied save persistence commit-boundary guard.")
+else:
+    raise SystemExit(f"Refusing to modify unrecognized persist() implementation: {path}")
