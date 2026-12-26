@@ -103,4 +103,27 @@ assert.match(screen, /fun NativeCareerSectionScreen/);
 assert.match(screen, /LazyColumn/);
 assert.match(screen, /onSearch\(query\)/);
 assert.match(screen, /VISÃO GERAL/);
+const syntheticDirectory = Array.from({ length: 1645 }, (_, index) => ({
+  name: 'Clube ' + String(index + 1).padStart(4, '0'),
+  country: index % 2 ? 'Brasil' : 'Inglaterra',
+  primaryLeague: index % 2 ? 'Brasileirão' : 'Premier League',
+  competitions: [{ id: 'league_' + (index % 80) }],
+  profile: { value: 55 + (index % 45) }
+}));
+context.globalClubDirectory = () => syntheticDirectory;
+const perfStarted = process.hrtime.bigint();
+const fullDirectorySnapshot = vm.runInContext('nativeCareerSectionSnapshot("clubs")', context);
+const fullStrengthSnapshot = vm.runInContext('nativeCareerSectionSnapshot("strength")', context);
+const perfElapsedMs = Number(process.hrtime.bigint() - perfStarted) / 1e6;
+assert.equal(fullDirectorySnapshot.total, 1645);
+assert.equal(fullDirectorySnapshot.items.length, 120, 'large directory payload must stay bounded');
+assert.equal(fullStrengthSnapshot.total, 1645);
+assert.equal(fullStrengthSnapshot.items.length, 120, 'large strength payload must stay bounded');
+assert.equal(fullStrengthSnapshot.items[0].score, 99, 'ranking must retain real score ordering');
+assert.ok(Buffer.byteLength(JSON.stringify(fullDirectorySnapshot), 'utf8') < 250000);
+assert.ok(Buffer.byteLength(JSON.stringify(fullStrengthSnapshot), 'utf8') < 250000);
+assert.ok(perfElapsedMs < 2000, '1,645-club native snapshots should remain responsive in the CI harness');
+const lastClubSearch = vm.runInContext('nativeCareerSectionSnapshot("clubs","clube 1645")', context);
+assert.equal(lastClubSearch.total, 1);
+assert.equal(lastClubSearch.items[0].title, 'Clube 1645');
 console.log('Native career sections data contracts, search, routing and Compose handoff tests passed.');
