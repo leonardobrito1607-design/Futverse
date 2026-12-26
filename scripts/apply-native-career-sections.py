@@ -5,7 +5,7 @@ import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 api = r"""
-  function nativeCareerSectionSnapshot(route, query='', entity=''){
+  function nativeCareerSectionSnapshot(route, query='', entity='', parent=''){
     const q=normalizeName(String(query||''));
     const titleMap={competitions:'Competições',calendar:'Calendário',clubs:'Diretório de clubes',strength:'Força e evolução','competition-detail':'Detalhes da competição','club-detail':'Perfil do clube'};
     const subtitleMap={
@@ -76,7 +76,7 @@ api = r"""
       events.forEach((event,index)=>rows.push({id:'event-'+index,title:event.title||'Acontecimento registrado',subtitle:'Temporada '+event.season+' • '+event.type,tag:'',detail:event.detail||event.competition||''}));
       if(!trophies.length)rows.push({id:'no-trophies',title:'Sala de troféus',subtitle:'Nenhum título registrado nesta carreira ainda.',tag:'',detail:'O Futverse não inventa títulos históricos anteriores à carreira.'});
       if(!events.length)rows.push({id:'no-events',title:'Linha do tempo',subtitle:'Nenhum acontecimento registrado ainda.',tag:'',detail:'Acontecimentos serão adicionados conforme as temporadas avançarem.'});
-      return {route,title:club.name,subtitle:club.country+' • '+club.primaryLeague,season:state.season,total:rows.length,parentRoute:'clubs',items:rows.slice(0,120)};
+      return {route,title:club.name,subtitle:club.country+' • '+club.primaryLeague,season:state.season,total:rows.length,parentRoute:parent==='strength'?'strength':'clubs',items:rows.slice(0,120)};
     }
     if(route==='competitions'){
       const rows=competitions.map(c=>{
@@ -128,10 +128,10 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
     if "action:(action,value,entity)=>{" not in source:
         source = source.replace("action:(action,value)=>{","action:(action,value,entity)=>{")
     old = "    if(['calendar','competitions','clubs','strength','save'].includes(value)){navigate(value);return true;}return false;"
-    new = """    if(action==='navigate'&&value==='home'){navigate('home');return true;}\n    if(action==='open-detail'&&['competitions','clubs'].includes(value)&&entity){
+    new = """    if(action==='navigate'&&value==='home'){navigate('home');return true;}\n    if(action==='open-detail'&&['competitions','clubs','strength'].includes(value)&&entity){
       const route=value==='competitions'?'competition-detail':'club-detail';
       if(global.FutverseAndroid?.onCareerSectionSnapshot){
-        try{global.FutverseAndroid.onCareerSectionSnapshot(route,JSON.stringify(nativeCareerSectionSnapshot(route,'',entity)));}catch(error){console.warn('Native detail sync deferred.',error);}
+        try{global.FutverseAndroid.onCareerSectionSnapshot(route,JSON.stringify(nativeCareerSectionSnapshot(route,'',entity,value)));}catch(error){console.warn('Native detail sync deferred.',error);}
       }
       return true;
     }
@@ -216,7 +216,7 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
             Text("\${data.total} registros disponíveis",color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.weight(1f))
             Text("\${data.items.size} exibidos",color=Color(0xFF9BB1A1),fontSize=10.sp)
         }
-        if(data.route=="clubs"||data.route=="competitions"||data.route=="strength") {
+        if(data.route=="clubs"||data.route=="competitions"||data.route=="strength"||data.route=="strength") {
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.weight(1f),singleLine=true,
@@ -236,7 +236,7 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
             LazyColumn(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp),contentPadding=PaddingValues(bottom=12.dp)) {
                 items(data.items,key={it.id}) { row ->
                     val rowModifier = Modifier.fillMaxWidth().then(
-                        if ((data.route=="clubs" || data.route=="competitions") && data.route!="club-detail" && data.route!="competition-detail")
+                        if ((data.route=="clubs" || data.route=="competitions" || data.route=="strength") && data.route!="club-detail" && data.route!="competition-detail")
                             Modifier.clickable { onOpen(data.route,row.id) } else Modifier
                     ).background(panel,RoundedCornerShape(9.dp)).border(1.dp,Color(0xFF294735),RoundedCornerShape(9.dp)).padding(horizontal=12.dp,vertical=9.dp)
                     Row(rowModifier,verticalAlignment=Alignment.CenterVertically) {
@@ -357,7 +357,7 @@ replacement = '''    private void runNativeCareerDashboardAction(String action, 
             int split=value.indexOf('|');
             if(split<1||split>=value.length()-1)return;
             String parent=value.substring(0,split),entity=value.substring(split+1);
-            if(!("clubs".equals(parent)||"competitions".equals(parent))||entity.length()>160)return;
+            if(!("clubs".equals(parent)||"competitions".equals(parent)||"strength".equals(parent))||entity.length()>160)return;
             current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;return api.action('open-detail'," + org.json.JSONObject.quote(parent) + "," + org.json.JSONObject.quote(entity) + ");})()", null);
         }
     }
