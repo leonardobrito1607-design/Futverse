@@ -136,7 +136,7 @@ new_engine='''  function getSquadBreakdown(state, club) {
     const sequence=(Number(world.matchSequence)||0)+1;
     world.matchSequence=sequence;
     const matchRng=rng(`${world.seed}|match|${state.season}|${sequence}|${homeClub}|${awayClub}|${competitionId||'unrestricted'}`);
-    const lineup=club=>competitionId?registeredLineup(selectRegisteredPlayers(world,club,registrationLimit(competitions,competitionId))):lineupFor(world,club);
+    const lineup=club=>competitionId?registeredLineup(competitionRegistration(state,club,competitionId,competitions).players):lineupFor(world,club);
     const homeLineup=lineup(homeClub),awayLineup=lineup(awayClub);
     for (const p of [...homeLineup,...awayLineup]) p.apps=(Number(p.apps)||0)+1;
     const scorerPool=lineup=>lineup.filter(p=>['PE','PD','ATA','MEI','MC'].includes(p.position));
@@ -192,3 +192,5 @@ print(f'competition registration patch complete; engineChanged={changed_engine},
 # Squad depth weighting mirrors the global strength model within the competition list.
 
 # Registration lists are persisted by season/competition/club and only refreshed explicitly.
+
+# Match appearance recording must consume the persisted competition list, never recalculate it.
