@@ -60,9 +60,9 @@ if "view.setAlpha(0f); nativeShell.showLauncher();" not in source:
     anchor = '                        Log.i(TAG, "FUTVERSE_WEB_READY: launcher/simulator DOM rendered successfully.");'
     ready = anchor + """
                         if (nativeShell != null && appRoot != null) {
-                            view.evaluateJavascript("document.body.classList.contains('launcher-active')", result -> {
+                            view.evaluateJavascript("document.body.classList.contains('launcher-active')", launcherStateResult -> {
                                 if (nativeShell == null || appRoot == null || view != webView) return;
-                                if ("true".equals(result)) { view.setAlpha(0f); nativeShell.showLauncher(); }
+                                if ("true".equals(launcherStateResult)) { view.setAlpha(0f); nativeShell.showLauncher(); }
                                 else { nativeShell.setVisibility(View.GONE); view.setAlpha(1f); }
                             });
                         }"""
