@@ -159,7 +159,7 @@ changed_regression=False
 if test_path.exists():
     regression=test_path.read_text(encoding='utf-8')
     old_marker='legacy match engine must consume squad ratings and record player statistics'
-    new_assertion="assert.ok(/teamRating\\\\?\\\\.\\\\(state,homeName,competitionId,competitions\\\\)/.test(html) && /recordPlayerMatch\\\\?\\\\.\\\\(state,homeName,awayName,result.home,result.away,competitionId,competitions\\\\)/.test(html),'match engine must use competition-registered squad ratings and player statistics');"
+    new_assertion="assert.ok(html.includes('teamRating?.(state,homeName,competitionId,competitions)') && html.includes('recordPlayerMatch?.(state,homeName,awayName,result.home,result.away,competitionId,competitions)'), 'match engine must use competition-registered squad ratings and player statistics');"
     if old_marker in regression:
         old_line=next(line for line in regression.splitlines() if old_marker in line)
         regression=regression.replace(old_line,new_assertion,1)
