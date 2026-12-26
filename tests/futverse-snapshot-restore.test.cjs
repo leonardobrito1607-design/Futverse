@@ -3,11 +3,11 @@ const assert=require('node:assert/strict');
 const {validate,preview,restore}=require('../scripts/futverse-snapshot-restore.js');
 const snapshot=entries=>JSON.stringify({schema:'futverse-storage-snapshot',version:1,createdAt:'2026-12-26T12:00:00Z',entries:entries.map(([key,value])=>({key,value}))});
 class MemoryStorage{
- constructor(entries=[]){this.map=new Map(entries);this.failSetAt=0;this.setCalls=0;this.failClearAt=0;this.clearCalls=0;this.failRead=false;this.failGetAt=0;this.getCalls=0;}
+ constructor(entries=[]){this.map=new Map(entries);this.failSetAt=0;this.setCalls=0;this.failClearAt=0;this.clearCalls=0;this.failRead=false;this.failGetAt=0;this.getCalls=0;this.silentSetAt=0;}
  get length(){return this.map.size;}
  key(i){return [...this.map.keys()][i]??null;}
  getItem(k){this.getCalls++;if(this.failRead||this.failGetAt===this.getCalls)throw Error('read');return this.map.has(k)?this.map.get(k):null;}
- setItem(k,v){this.setCalls++;if(this.failSetAt===this.setCalls)throw Error('write');this.map.set(k,String(v));}
+ setItem(k,v){this.setCalls++;if(this.failSetAt===this.setCalls)throw Error('write');if(this.silentSetAt===this.setCalls)return;this.map.set(k,String(v));}
  clear(){this.clearCalls++;if(this.failClearAt===this.clearCalls)throw Error('clear');this.map.clear();}
  entries(){return [...this.map.entries()];}
 }
@@ -50,10 +50,17 @@ class MemoryStorage{
  assert.equal(s.clearCalls,0,'Oversized current storage must abort before mutation');
  s={length:50001,key:()=>null,getItem:()=>null,clear(){throw Error('must not clear')},setItem(){throw Error('must not write')}};
  assert.equal((await restore(rawTarget,s,async()=>true,true)).code,'EMERGENCY_BACKUP_TOO_LARGE');
+ s=new MemoryStorage(original);s.silentSetAt=2;
+ const silentWrite=await restore(rawTarget,s,async()=>true,true);
+ assert.equal(silentWrite.code,'RESTORE_ROLLED_BACK','A storage write silently ignored must be detected');
+ assert.deepEqual(s.entries(),original,'Silent write mismatch must restore original values');
  s=new MemoryStorage(original);s.failGetAt=original.length+1;
  const verifyReadFailure=await restore(rawTarget,s,async()=>true,true);
  assert.equal(verifyReadFailure.code,'RESTORE_ROLLED_BACK','Read-back verification failure must roll back');
  assert.deepEqual(s.entries(),original,'Read-back failure must restore every original byte');
+ s=new MemoryStorage(original);s.failSetAt=2;s.failGetAt=original.length+1;
+ const rollbackReadFailure=await restore(rawTarget,s,async()=>true,true);
+ assert.equal(rollbackReadFailure.code,'ROLLBACK_FAILED','A rollback whose read-back cannot be verified must be reported as critical');
  s=new MemoryStorage(original);s.failSetAt=2;s.failClearAt=2;
  assert.equal((await restore(rawTarget,s,async()=>true,true)).code,'ROLLBACK_FAILED');
  console.log('PASS snapshot restore transaction: preview, confirmation, validation, external backup gate, replacement, exact verification, rollback and critical rollback reporting.');
