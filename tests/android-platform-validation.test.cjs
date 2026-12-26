@@ -1,0 +1,32 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = process.argv[2];
+assert.ok(root, 'project root argument is required');
+const android = path.join(root, 'android', 'app', 'src', 'main');
+const manifest = fs.readFileSync(path.join(android, 'AndroidManifest.xml'), 'utf8');
+const activity = fs.readFileSync(path.join(android, 'java', 'com', 'futverse', 'app', 'MainActivity.java'), 'utf8');
+const gradle = fs.readFileSync(path.join(root, 'android', 'app', 'build.gradle.kts'), 'utf8');
+const host = fs.readFileSync(path.join(android, 'java', 'com', 'futverse', 'app', 'presentation', 'NativeShellHostView.kt'), 'utf8');
+
+assert.match(manifest, /android:screenOrientation="landscape"/, 'activity must remain landscape-only');
+assert.match(manifest, /android:hardwareAccelerated="true"/, 'Compose and WebView host must have hardware acceleration');
+assert.match(gradle, /minSdk\s*=\s*23/);
+assert.match(gradle, /targetSdk\s*=\s*36/);
+assert.match(gradle, /compose\s*=\s*true/);
+assert.match(activity, /WindowInsetsController/);
+assert.match(activity, /WindowInsets\.Type\.statusBars\(\)\s*\|\s*WindowInsets\.Type\.navigationBars\(\)/);
+assert.match(activity, /BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE/);
+assert.match(activity, /SYSTEM_UI_FLAG_IMMERSIVE_STICKY/);
+assert.match(activity, /SYSTEM_UI_FLAG_FULLSCREEN/);
+assert.match(activity, /SYSTEM_UI_FLAG_HIDE_NAVIGATION/);
+assert.match(activity, /onWindowFocusChanged\(boolean hasFocus\)[\s\S]*?if \(hasFocus\) applyImmersiveMode\(\)/);
+assert.match(host, /NativeCareerDashboardScreen/);
+assert.match(host, /NativeCareerSectionScreen/);
+assert.match(host, /NativeSaveSelectionScreen/);
+assert.match(activity, /onCareerDashboardSnapshot\(String json\)/);
+assert.match(activity, /onCareerSectionSnapshot\(String route, String json\)/);
+assert.match(activity, /json.length\(\) > 250000/);
+assert.match(activity, /route == null \|\| json == null/);
+console.log('Android platform and immersive-mode static validation passed. Device-level launch, touch, lifecycle and SAF validation remain separate gates.');
