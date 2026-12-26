@@ -71,10 +71,16 @@ api = r"""
       return {route,title:club.name,subtitle:club.country+' • '+club.primaryLeague,season:state.season,total:rows.length,parentRoute:'clubs',items:rows.slice(0,120)};
     }
     if(route==='competitions'){
-      const rows=competitions.map(c=>{const p=progressFor(c);return {
-        id:c.id,title:competitionDisplayName(c),subtitle:c.region+' • '+(c.type==='league'?'Liga':'Copa'),
-        tag:c.teams.length+' clubes',detail:p.label
-      };}).filter(x=>!q||normalizeName(x.title+' '+x.subtitle).includes(q));
+      const rows=competitions.map(c=>{
+        const progress=c.type==='league'?progressFor(c).label:(()=>{
+          const result=state.cupResults?.[c.id];
+          if(result?.season!==state.season)return 'Ainda não iniciada';
+          const phaseCount=(result.rounds||[]).length;
+          return phaseCount+' fases'+(result.winner?' • concluída':' • em andamento');
+        })();
+        return {id:c.id,title:competitionDisplayName(c),subtitle:c.region+' • '+(c.type==='league'?'Liga':'Copa'),
+          tag:c.teams.length+' clubes',detail:progress};
+      }).filter(x=>!q||normalizeName(x.title+' '+x.subtitle).includes(q));
       total=rows.length;items=rows.slice(0,160);
     }else if(route==='calendar'){
       const rows=nextFixturesPreview(120).map(m=>({
