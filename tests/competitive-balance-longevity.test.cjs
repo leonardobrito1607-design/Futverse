@@ -66,7 +66,7 @@ function record(table,home,away,homeGoals,awayGoals){
   else if(homeGoals<awayGoals){a.w++;h.l++;a.pts+=3;}
   else{h.d++;a.d++;h.pts++;a.pts++;}
 }
-const champions={};
+const champions={},championsByPyramid=[{},{}];
 let giantRelegations=0,underdogReachedTop=false;
 const started=Date.now();
 for(let season=0;season<200;season++){
@@ -91,7 +91,11 @@ for(let season=0;season<200;season++){
     const upBottom=bottomRows.slice(0,2).map(x=>x.name),downMiddle=middleRows.slice(-2).map(x=>x.name);
     moves.push({up:upMiddle,down:downTop},{up:upBottom,down:downMiddle});
     if(p===0&&downTop.includes(giant))giantRelegations++;
-    if(topRows[0]?.name)champions[topRows[0].name]=(champions[topRows[0].name]||0)+1;
+    if(topRows[0]?.name){
+      champions[topRows[0].name]=(champions[topRows[0].name]||0)+1;
+      const pyramidChampions=championsByPyramid[p];
+      pyramidChampions[topRows[0].name]=(pyramidChampions[topRows[0].name]||0)+1;
+    }
   }
   hooks.updateClubEcosystem(moves);
   for(let p=0;p<2;p++){
@@ -109,13 +113,16 @@ const percentile=q=>strengths[Math.floor((strengths.length-1)*q)];
 const titleEntries=Object.entries(champions).sort((a,b)=>b[1]-a[1]);
 const titleCount=200*2;
 const maxTitleShare=titleEntries[0][1]/titleCount*100;
+const pyramidTitleEntries=championsByPyramid.map(counts=>Object.entries(counts).sort((a,b)=>b[1]-a[1]));
+const maxPyramidTitleShare=Math.max(...pyramidTitleEntries.map(entries=>(entries[0]?.[1]||0)/200*100));
 const giantTier=competitions.findIndex(comp=>comp.teams.includes(giant))%3;
 const underdogTier=competitions.findIndex(comp=>comp.teams.includes(underdog))%3;
 assert.equal(Object.keys(state.profiles).length,120);
 assert.ok(giantRelegations>=1,'a badly managed elite club must be capable of relegation');
 assert.ok(underdogReachedTop&&underdogTier===0,'a well-run lower-tier club must be capable of reaching the top division');
 assert.ok(titleEntries.length>=30,'titles should not be concentrated among only a handful of clubs');
-assert.ok(maxTitleShare<=45,'a single club must not win more than 45% of all top-division titles in this calibration fixture');
+assert.ok(maxPyramidTitleShare<=70,'a single club must not win more than 70% of titles in its own top division over 200 seasons');
+assert.ok(pyramidTitleEntries.every(entries=>entries.length>=15),'each pyramid should produce a broad set of champions over 200 seasons');
 assert.ok(percentile(.5)>=30&&percentile(.9)<=90,'long-term strength distribution must avoid universal collapse or runaway inflation');
 assert.ok(strengths.filter(x=>x>=95).length<=2,'elite ratings must remain scarce in this 120-club fixture');
 assert.ok(strengths.every(x=>Number.isFinite(x)&&x>=22&&x<=99));
@@ -124,6 +131,6 @@ console.log(JSON.stringify({
   giant:{initialStrength:94,relegations:giantRelegations,finalStrength:state.profiles[giant].strength,finalTier:giantTier},
   underdog:{initialStrength:57,reachedTopDivision:underdogReachedTop,finalStrength:state.profiles[underdog].strength,finalTier:underdogTier},
   strengthDistribution:{min:strengths[0],p10:percentile(.1),median:percentile(.5),p90:percentile(.9),max:strengths.at(-1),above95:strengths.filter(x=>x>=95).length},
-  titleConcentration:{uniqueChampions:titleEntries.length,mostTitles:titleEntries[0],maxTitleShare:+maxTitleShare.toFixed(2)},
+  titleConcentration:{uniqueChampions:titleEntries.length,mostTitles:titleEntries[0],combinedMaxTitleShare:+maxTitleShare.toFixed(2),perPyramidMaxTitleShare:+maxPyramidTitleShare.toFixed(2),pyramidUniqueChampions:pyramidTitleEntries.map(entries=>entries.length)},
   note:'Controlled synthetic league pyramid using the real match and club-evolution functions; it is a regression benchmark, not a forecast of real clubs.'
 },null,2));
