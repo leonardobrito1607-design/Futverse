@@ -84,7 +84,7 @@ api = r"""
           const result=state.cupResults?.[c.id];
           if(result?.season!==state.season)return 'Ainda não iniciada';
           const phaseCount=(result.rounds||[]).length;
-          return phaseCount+' fases'+(result.winner?' • concluída':' • em andamento');
+          return phaseCount+(phaseCount===1?' fase':' fases')+(result.winner?' • concluída':' • em andamento');
         })();
         return {id:c.id,title:competitionDisplayName(c),subtitle:c.region+' • '+(c.type==='league'?'Liga':'Copa'),
           tag:c.teams.length+' clubes',detail:progress};
@@ -216,7 +216,7 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
             Text("\${data.total} registros disponíveis",color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.weight(1f))
             Text("\${data.items.size} exibidos",color=Color(0xFF9BB1A1),fontSize=10.sp)
         }
-        if(data.route=="clubs"||data.route=="competitions"||data.route=="strength"||data.route=="strength") {
+        if(data.route=="clubs"||data.route=="competitions"||data.route=="strength") {
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.weight(1f),singleLine=true,
