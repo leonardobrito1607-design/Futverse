@@ -39,9 +39,9 @@ api = r"""
         const half=Math.max(.5,Math.min(5,Math.round((.5+((score-39)/60)*4.5)*2)/2));
         const full=Math.floor(half),hasHalf=half-full>=.5;
         const stars='★'.repeat(full)+(hasHalf?'⯨':'')+'☆'.repeat(5-full-(hasHalf?1:0));
-        return {id:item.name,title:item.name,subtitle:item.country+' • '+item.primaryLeague,tag:stars,detail:strengthBand(score)};
+        return {id:item.name,title:item.name,subtitle:item.country+' • '+item.primaryLeague,tag:stars,detail:strengthBand(score),score};
       }).filter(x=>!q||normalizeName(x.title+' '+x.subtitle).includes(q))
-        .sort((a,b)=>b.tag.length-a.tag.length||a.title.localeCompare(b.title,'pt-BR'));
+        .sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,'pt-BR'));
       total=rows.length;items=rows.slice(0,120);
     }else{
       return {route:'',title:'Seção indisponível',subtitle:'Esta área ainda não foi migrada para a interface nativa.',season:state.season,total:0,items:[]};
