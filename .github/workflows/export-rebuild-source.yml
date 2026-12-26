@@ -182,3 +182,5 @@ jobs:
           retention-days: 7
 
 # Triggered again after locking persisted competition registrations.
+
+# Re-run after live-registry registration refresh fix.
