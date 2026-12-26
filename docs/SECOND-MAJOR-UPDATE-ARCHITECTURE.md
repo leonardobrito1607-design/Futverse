@@ -124,6 +124,18 @@ A integração descrita acima avançou além da fundação isolada. O workflow *
 
 O workflow **51948781776** concluiu com sucesso a reconstrução da fonte, os testes de contrato das telas, a compilação Kotlin/Compose e Java, e a exportação do pacote-fonte. O teste `tests/native-info-screens.test.cjs` valida que as rotas são nativas e que as informações de configuração correspondem ao comportamento da Activity.
 
-Uma correção adicional foi iniciada para tratar o botão Voltar do Android dentro das telas nativas: o shell deve retornar ao launcher quando Configurações, Sobre ou seleção de carreiras estiverem abertos, e só permitir que a Activity feche quando o launcher principal já estiver ativo. A execução que inclui essa correção ainda precisa terminar antes de ser considerada validada.
+O botão Voltar do Android foi integrado ao shell nativo: quando Configurações, Sobre ou seleção de carreiras estiverem abertos, retorna ao launcher; no launcher principal, a Activity mantém o comportamento normal. O workflow **51948870298** e a reconstrução subsequente **51949435057** compilaram Kotlin/Compose e Java com sucesso.
 
 **Limites:** a tela principal de simulação, navegação de competições, calendário, clubes, elencos, finanças e demais domínios ainda permanecem no motor/WebView legado. O inventário de saves é somente leitura; backup nativo integral, repositório transacional e migração continuam pendentes. Não houve validação em aparelho físico nem geração de APK.
+
+
+### Backup nativo e validação consolidada (26/12/2026)
+
+A seleção de carreiras recebeu ação de backup individual para cada save válido. O texto JSON é lido da chave correspondente e entregue sem reserialização à ponte Android, que abre o seletor de documentos. O fluxo não altera o save de origem. A função recusa slots ausentes ou cujo envelope não seja válido.
+
+- Workflow **51949435057**, commit `50ae7bd0fcc479ec73273ce864b5519dc182814a`: reconstrução, testes e compilação Kotlin/Compose + Java concluídos com sucesso; artefato-fonte **17912632172**, SHA-256 `5c0b07ea3c994e66651370c2e8c7e8036ad64300b10e2fc68e00e48629084931`.
+- O artefato foi baixado e inspecionado. Passaram os testes de backup individual, Configurações/Sobre, navegação nativa, inventário e importação segura de saves.
+- Reexecução da suíte de domínio: elenco, inicialização, cobertura 2027, escala mundial (1.645 clubes × 1 temporada) e longevidade (120 clubes × 200 temporadas) aprovados.
+- Regressão geral: **127/128**, com a auditoria de estádios como pendência conhecida.
+
+**Não confundir:** o artefato é código-fonte, não APK. A compilação atual não executa `assembleDebug`. O backup foi validado em teste de contrato/harness, mas a gravação no seletor de documentos e a reabertura do arquivo precisam ser testadas em aparelho Android. As telas internas de simulação continuam no WebView legado; não houve migração completa nem validação visual em dispositivo.
