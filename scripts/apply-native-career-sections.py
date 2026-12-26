@@ -57,8 +57,8 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
         if source.count(anchor) != 1:
             raise SystemExit(f"Unknown render anchor in {rel}")
         source = source.replace(anchor, api + anchor)
-    old = "    if(action==='navigate'&&value==='home'){navigate('home');return true;}\n    if(['calendar','competitions','clubs','strength','save'].includes(value)){navigate(value);return true;}return false;"
-    new = """    if(['calendar','competitions','clubs','strength','save'].includes(value)){
+    old = "    if(['calendar','competitions','clubs','strength','save'].includes(value)){navigate(value);return true;}return false;"
+    new = """    if(action==='navigate'&&value==='home'){navigate('home');return true;}\n    if(['calendar','competitions','clubs','strength','save'].includes(value)){
       navigate(value);
       if(value!=='save'&&global.FutverseAndroid?.onCareerSectionSnapshot){
         try{global.FutverseAndroid.onCareerSectionSnapshot(value,JSON.stringify(nativeCareerSectionSnapshot(value)));}catch(error){console.warn('Native section sync deferred.',error);}
