@@ -51,10 +51,8 @@ if "compose = true" not in app:
     if old_features not in app:
         raise SystemExit("Unrecognized buildFeatures block.")
     app = app.replace(old_features, new_features)
-if "compileSdk = 37" not in app:
-    if "compileSdk = 36" not in app:
-        raise SystemExit("Unexpected compileSdk.")
-    app = app.replace("compileSdk = 36", "compileSdk = 37")
+if "compileSdk = 36" not in app:
+    raise SystemExit("Expected the verified compileSdk 36 baseline.")
 if "kotlinOptions {" not in app:
     old_compile = '''    compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -68,13 +66,13 @@ if "kotlinOptions {" not in app:
     if old_compile not in app:
         raise SystemExit("Unrecognized compileOptions block.")
     app = app.replace(old_compile, new_compile)
-if "androidx.compose:compose-bom:2026.12.00" not in app:
+if "androidx.compose:compose-bom:2026.04.01" not in app:
     old_dependencies = '''dependencies {
     implementation("androidx.webkit:webkit:1.15.0")
 }'''
     new_dependencies = '''dependencies {
     implementation("androidx.webkit:webkit:1.15.0")
-    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
+    val composeBom = platform("androidx.compose:compose-bom:2026.04.01")
     implementation(composeBom)
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.material3:material3")
