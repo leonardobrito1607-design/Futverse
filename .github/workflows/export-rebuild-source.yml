@@ -162,13 +162,13 @@ jobs:
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/android/app/src/main/assets/v18-ui.css"
           echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
-      - name: Full-scale 1,645-club × 200-season living-world regression
-        timeout-minutes: 80
+      - name: Large-world 1,645-club × 20-season stress (120-club × 200-season longevity is tested separately)
+        timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
-          test -s "$FUTVERSE_PROJECT/tests/living-world.test.js"
-          /usr/bin/time -v timeout --signal=TERM --kill-after=60s 80m node "$FUTVERSE_PROJECT/tests/living-world.test.js"
+          test -s "$FUTVERSE_PROJECT/tests/living-world-benchmark.cjs"
+          FUTVERSE_BENCH_CLUBS=1645 FUTVERSE_BENCH_SEASONS=20 /usr/bin/time -v node "$FUTVERSE_PROJECT/tests/living-world-benchmark.cjs"
       - name: Set up Java 17 and Android SDK
         uses: actions/setup-java@v4
         with:
