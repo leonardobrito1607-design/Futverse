@@ -218,3 +218,5 @@ jobs:
 # Re-run after correcting champion concentration counting across both pyramids.
 
 # Re-run after aligning the Compose compiler plugin with the Kotlin 2.4 patch release.
+
+# Re-run after fixing the generated Compose visual-polish anchors.
