@@ -66,8 +66,9 @@ if "@Override public void onExportSave(String id)" not in s:
 if "@Override public void onExportAllData()" not in s:
     s = s.replace("                @Override public void onExportSave(String id) { exportLegacySave(id); }", "                @Override public void onExportSave(String id) { exportLegacySave(id); }\n                @Override public void onExportAllData() { exportAllLegacyData(); }")
 anchor = "    private void runLegacyShellAction(String action, String id) {"
+methods = ""
 if "private void exportLegacySave(String id)" not in s:
-    method = '''    private void exportLegacySave(String id) {
+    methods += '''    private void exportLegacySave(String id) {
         WebView current = webView;
         if (current == null || !pageReady || id == null) return;
         String safeId = id.replaceAll("[^A-Za-z0-9_-]", "_");
@@ -79,10 +80,8 @@ if "private void exportLegacySave(String id)" not in s:
     }
 
 '''
-    if anchor not in s: raise SystemExit("Unrecognized MainActivity per-save backup insertion point")
-    s = s.replace(anchor, method + anchor, 1)
 if "private void exportAllLegacyData()" not in s:
-    method = '''    private void exportAllLegacyData() {
+    methods += '''    private void exportAllLegacyData() {
         WebView current = webView;
         if (current == null || !pageReady) return;
         String js = "(function(){var s=window.FutverseShell;if(!s||typeof s.exportStorageSnapshot!=='function')return false;var raw=s.exportStorageSnapshot();if(typeof raw!=='string')return false;window.FutverseAndroid.saveTextFile('futverse-storage-backup.json','application/json',raw);return true;})()";
@@ -92,7 +91,8 @@ if "private void exportAllLegacyData()" not in s:
     }
 
 '''
-    if anchor not in s: raise SystemExit("Unrecognized MainActivity complete-backup insertion point")
-    s = s.replace(anchor, method + anchor, 1)
+if methods:
+    if anchor not in s: raise SystemExit("Unrecognized MainActivity backup method insertion point")
+    s = s.replace(anchor, methods + anchor, 1)
 activity.write_text(s, encoding="utf-8")
 print("Native per-career and complete local-storage backups installed.")
