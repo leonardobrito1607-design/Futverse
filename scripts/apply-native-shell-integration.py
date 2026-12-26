@@ -22,7 +22,7 @@ import com.futverse.app.presentation.NativeShellActions;
 import com.futverse.app.presentation.NativeSaveInventoryMapperKt;
 """
 if "NativeShellHostView" not in source:
-    anchor = "import android.widget.LinearLayout;\n"
+    anchor = "import android.widget.Toast;\n"
     if source.count(anchor) != 1: raise SystemExit("Unrecognized MainActivity imports")
     source = source.replace(anchor, anchor + imports)
 
