@@ -1,9 +1,10 @@
 'use strict';
 const fs=require('fs'),path=require('path'),root=process.argv[2];
 const html=fs.readFileSync(path.join(root,'pwa/index.html'),'utf8');
-const api=html.match(/const api=\{([\s\S]*?)\};/);
+const api=html.match(/const api=\\{([\\s\\S]*?)\\};/);
 if(!api)throw Error('FutverseShell API missing');
-if(!api[1].includes('restoreStorageSnapshot:(raw,backup,confirmed)=>window.FutverseSnapshotRestore.restore(raw,localStorage,backup,confirmed)'))throw Error('Restore API not wired to real localStorage');
+if(!api[1].includes("restoreStorageSnapshot:async(raw,backup,confirmed)=>{const result=await window.FutverseSnapshotRestore.restore(raw,localStorage,backup,confirmed);if(result&&result.code==='ROLLBACK_FAILED'){window.__FUTVERSE_STORAGE_WRITE_LOCKED__=true;storageUsable=false;}return result;}"))throw Error('Restore API must lock persistence after rollback failure');
 if(!html.includes('function restore(raw,storage,createEmergencyBackup,confirmed)'))throw Error('Restore transaction module not embedded');
 if(!html.includes('ROLLBACK_FAILED')||!html.includes('BACKUP_NOT_SAVED'))throw Error('Fail-safe transaction outcomes missing');
-console.log('PASS snapshot restore shell integration: native/PWA API requires explicit confirmation and external backup callback.');
+if(!html.includes("if(preserveExistingSave||global.__FUTVERSE_STORAGE_WRITE_LOCKED__===true){storageAvailable=false;return false;}"))throw Error('Automatic save persistence is not blocked after critical rollback failure');
+console.log('PASS snapshot restore shell integration: explicit confirmation, external backup, and persistent write lock after critical rollback failure.');
