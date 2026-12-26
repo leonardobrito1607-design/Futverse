@@ -16,6 +16,8 @@ on:
       - 'patches/native-info-screens/NativeInfoScreens.kt'
       - 'scripts/apply-native-save-export.py'
       - 'tests/native-save-export.test.cjs'
+      - 'scripts/snapshot-validator.cjs'
+      - 'tests/snapshot-validator.test.cjs'
   workflow_dispatch:
 
 permissions:
@@ -92,6 +94,9 @@ jobs:
           cp "$GITHUB_WORKSPACE/tests/native-shell-integration.test.cjs" "$PROJECT/tests/native-shell-integration.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/native-info-screens.test.cjs" "$PROJECT/tests/native-info-screens.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/native-save-export.test.cjs" "$PROJECT/tests/native-save-export.test.cjs"
+          cp "$GITHUB_WORKSPACE/scripts/snapshot-validator.cjs" "$PROJECT/scripts/snapshot-validator.cjs"
+          cp "$GITHUB_WORKSPACE/tests/snapshot-validator.test.cjs" "$PROJECT/tests/snapshot-validator.test.cjs"
+          node "$PROJECT/tests/snapshot-validator.test.cjs"
           node "$GITHUB_WORKSPACE/tests/native-info-screens.test.cjs" "$PROJECT"
           node "$GITHUB_WORKSPACE/tests/native-save-export.test.cjs" "$PROJECT"
           node "$PROJECT/tests/native-shell-integration.test.cjs" "$PROJECT"
