@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {validate,restore}=require('../scripts/futverse-snapshot-restore.js');
-const snapshot=entries=>JSON.stringify({schema:'futverse-storage-snapshot',version:1,createdAt:'2026-12-26T12:00:00Z',entries});
+const snapshot=entries=>JSON.stringify({schema:'futverse-storage-snapshot',version:1,createdAt:'2026-12-26T12:00:00Z',entries:entries.map(([key,value])=>({key,value}))});
 class MemoryStorage{
  constructor(entries=[]){this.map=new Map(entries);this.failSetAt=0;this.setCalls=0;this.failClearAt=0;this.clearCalls=0;this.failRead=false;}
  get length(){return this.map.size;}
@@ -24,7 +24,7 @@ class MemoryStorage{
  let backupText='';
  const success=await restore(snapshot(target),s,async raw=>{backupText=raw;return true},true);
  assert.equal(success.ok,true);assert.deepEqual(s.entries(),target);
- const backup=validate(backupText);assert.equal(backup.ok,true);assert.deepEqual(backup.snapshot.entries,original);
+ const backup=validate(backupText);assert.equal(backup.ok,true);assert.deepEqual(backup.snapshot.entries,original.map(([key,value])=>({key,value})));
  s=new MemoryStorage(original);s.failSetAt=2;
  const failed=await restore(snapshot(target),s,async()=>true,true);
  assert.equal(failed.code,'RESTORE_ROLLED_BACK');assert.deepEqual(s.entries(),original);
