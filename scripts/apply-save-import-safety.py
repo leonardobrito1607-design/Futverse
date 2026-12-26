@@ -35,7 +35,8 @@ new = """  function importSaveFile(file){
 if new in source:
     print("Save-import safety patch already applied.")
 elif old in source:
-    path.write_text(source.replace(old, new), encoding="utf-8")
+    source = source.replace(old, new)
+    path.write_text(source, encoding="utf-8")
     print("Applied save-import safety patch.")
 else:
     raise SystemExit(f"Refusing to modify unrecognized importSaveFile implementation: {path}")
