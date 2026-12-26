@@ -41,7 +41,7 @@ new = '''                when (screen) {
                         onAbout = { screen = "about" }
                     )
                 }'''
-if new not in s:
+if '"settings" -> NativeSettingsScreen' not in s:
     if s.count(old) != 1: raise SystemExit("Unrecognized native shell screen switch")
     s = s.replace(old, new)
 host.write_text(s, encoding="utf-8")
