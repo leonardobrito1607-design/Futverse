@@ -15,6 +15,7 @@ for(const [ok,msg] of [
  [screen.includes('onExportSave: (String) -> Unit')&&screen.includes('onExportSave(save.id)'),'Save card must expose backup action'],
  [host.includes('onExportSave = actions::onExportSave'),'Compose host must wire backup callback'],
  [activity.includes('exportLegacySave(id)')&&activity.includes('FutverseAndroid.saveTextFile'),'Android must hand raw JSON to document picker'],
+ [activity.split('@Override public void onExportSave(String id)').length===2,'Backup callback must be added exactly once'],
  [html.includes('inspectStorageReadOnly,exportSaveRaw,openSave'),'Export API must be exposed on FutverseShell']
 ]) if(!ok) throw Error(msg);
 console.log('PASS: per-save backup exports exact validated JSON without mutating local storage.');
