@@ -112,3 +112,18 @@ A fundação é deliberadamente isolada. Não foi ligada à MainActivity nem ao 
 6. Executar testes visuais em emuladores/dispositivos landscape e revisão tela a tela contra as referências selecionadas.
 
 **Estado atual:** fundação Compose compila, mas ainda não é a interface ativa do jogo. A experiência Android completa, a migração de saves, a integração de navegação e os testes visuais continuam pendentes.
+
+
+## Evolução da navegação nativa: launcher, carreiras, Configurações e Sobre (26/12/2026)
+
+A integração descrita acima avançou além da fundação isolada. O workflow **51946208605** confirmou em CI a compilação Kotlin/Compose e Java Android da ponte com o inventário real de saves e da seleção de carreiras. Em seguida, foram adicionadas duas telas Compose:
+
+- `NativeSettingsScreen`: apresenta orientação fixa, modo imersivo, armazenamento local e a política de preservação do formato legado. O conteúdo é informativo; não exibe controles que ainda não tenham comportamento real implementado.
+- `NativeAboutScreen`: apresenta a identidade e o propósito do Futverse.
+- `NativeShellHostView` passou a controlar os estados launcher, saves, settings e about. As ações Configurações e Sobre navegam dentro do Compose, sem abrir as telas HTML correspondentes.
+
+O workflow **51948781776** concluiu com sucesso a reconstrução da fonte, os testes de contrato das telas, a compilação Kotlin/Compose e Java, e a exportação do pacote-fonte. O teste `tests/native-info-screens.test.cjs` valida que as rotas são nativas e que as informações de configuração correspondem ao comportamento da Activity.
+
+Uma correção adicional foi iniciada para tratar o botão Voltar do Android dentro das telas nativas: o shell deve retornar ao launcher quando Configurações, Sobre ou seleção de carreiras estiverem abertos, e só permitir que a Activity feche quando o launcher principal já estiver ativo. A execução que inclui essa correção ainda precisa terminar antes de ser considerada validada.
+
+**Limites:** a tela principal de simulação, navegação de competições, calendário, clubes, elencos, finanças e demais domínios ainda permanecem no motor/WebView legado. O inventário de saves é somente leitura; backup nativo integral, repositório transacional e migração continuam pendentes. Não houve validação em aparelho físico nem geração de APK.
