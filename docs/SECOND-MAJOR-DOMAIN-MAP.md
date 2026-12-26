@@ -57,3 +57,33 @@ Nunca apagar a chave antiga automaticamente durante a primeira inicialização n
 ## 5. Próxima entrega interna
 
 A próxima fase é o protótipo Android nativo mínimo (splash → menu → lista de carreiras → shell da carreira), com tema, navegação, persistência temporária e testes de UI. Não substituirá o app atual até que o caminho de save legado e os contratos de domínio estejam validados.
+
+## Atualização do mapa de migração — 26/12/2026
+
+### Domínios já conectados à UI Compose
+
+- Launcher, inventário/seleção de carreiras, Configurações e Sobre.
+- Painel principal da carreira com métricas e partidas recentes/próximas fornecidas pelo estado atual do simulador.
+- Competições, calendário, diretório de clubes e ranking de força.
+- Detalhes de competições (classificação de ligas, grupos e resultados registrados de copas) e clubes (estádio somente quando cadastrado, força, competições, títulos e eventos registrados).
+- Busca, payloads limitados e navegação de retorno testados por contratos automatizados.
+
+Essas telas são nativas, mas consomem snapshots do motor legado via ponte JavaScript/Android. A lógica de negócio continua no simulador; a migração de apresentação não equivale à extração do motor para Kotlin.
+
+### Próximos domínios de maior risco
+
+1. **Partidas e centro de jogo:** mapear o estado real da partida, eventos, resultado, calendário e efeitos em classificação antes de criar a tela Compose. Não duplicar a lógica de playMatch.
+2. **Elenco e formação:** leitura de jogadores reais/gerados, posições, contratos, disponibilidade e formação; preservar a distinção entre titulares, reservas, emprestados e agentes livres.
+3. **Transferências e contratos:** transações, orçamento, salários, empréstimos e atualização de elencos; operações precisam de validação e teste determinístico.
+4. **Finanças e governança:** caixa, dívida, receitas, reputação, infraestrutura e efeitos sobre a força futura do clube.
+5. **Estatísticas e histórico:** criar read models sobre registros existentes, sem recriar telas removidas de artilheiros/gols por clube como fluxo independente.
+6. **Copas, promoção/rebaixamento e virada de temporada:** validar regras específicas e transições entre divisões antes de qualquer extração/refatoração.
+
+### Portões de validação
+
+- Cada tela nova deve consumir dados reais do estado atual e ter contrato de bridge testado.
+- Ações devem chamar intents existentes do simulador; nenhum botão visual sem comportamento real.
+- Operações pesadas não podem bloquear a Main Thread Android.
+- Testar sincronização PWA/assets Android, retorno de navegação, busca e payload máximo.
+- Testar em emulador/aparelho e conferir ciclo de vida, modo imersivo, SAF e saves antes de remover o fluxo legado.
+- Não marcar migração completa enquanto qualquer fluxo essencial continuar dependendo da WebView.
