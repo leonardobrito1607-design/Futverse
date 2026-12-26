@@ -18,6 +18,10 @@ on:
       - 'tests/native-save-export.test.cjs'
       - 'scripts/snapshot-validator.cjs'
       - 'tests/snapshot-validator.test.cjs'
+      - 'scripts/futverse-snapshot-restore.js'
+      - 'tests/futverse-snapshot-restore.test.cjs'
+      - 'scripts/apply-snapshot-restore.py'
+      - 'tests/snapshot-restore-shell.test.cjs'
   workflow_dispatch:
 
 permissions:
@@ -97,6 +101,13 @@ jobs:
           cp "$GITHUB_WORKSPACE/scripts/snapshot-validator.cjs" "$PROJECT/scripts/snapshot-validator.cjs"
           cp "$GITHUB_WORKSPACE/tests/snapshot-validator.test.cjs" "$PROJECT/tests/snapshot-validator.test.cjs"
           node "$PROJECT/tests/snapshot-validator.test.cjs"
+          cp "$GITHUB_WORKSPACE/scripts/futverse-snapshot-restore.js" "$PROJECT/scripts/futverse-snapshot-restore.js"
+          cp "$GITHUB_WORKSPACE/tests/futverse-snapshot-restore.test.cjs" "$PROJECT/tests/futverse-snapshot-restore.test.cjs"
+          node "$PROJECT/tests/futverse-snapshot-restore.test.cjs"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-snapshot-restore.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-snapshot-restore.py" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/snapshot-restore-shell.test.cjs" "$PROJECT/tests/snapshot-restore-shell.test.cjs"
+          node "$PROJECT/tests/snapshot-restore-shell.test.cjs" "$PROJECT"
           node "$GITHUB_WORKSPACE/tests/native-info-screens.test.cjs" "$PROJECT"
           node "$GITHUB_WORKSPACE/tests/native-save-export.test.cjs" "$PROJECT"
           node "$PROJECT/tests/native-shell-integration.test.cjs" "$PROJECT"
