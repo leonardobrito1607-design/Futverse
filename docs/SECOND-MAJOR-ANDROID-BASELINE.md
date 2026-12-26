@@ -46,3 +46,13 @@ A inspeção foi estática. Nenhuma migração para Compose foi implementada nes
 - CI nº 103 (51958761079) e nº 104 (51961421663) concluíram com sucesso a reconstrução do projeto, testes de integração, compilação Kotlin/Compose, compilação Java e exportação do código-fonte. O CI 104 também verificou a prévia com data/tamanho e o tratamento de exceções no início da restauração.
 - Limite atual: as telas internas da carreira e do simulador continuam no WebView. A presença de launcher e telas informativas Compose não equivale à migração nativa completa.
 - Validação ainda pendente: instalação e navegação em aparelho/emulador, ciclo de vida, ocultação efetiva das barras do sistema, abertura/criação de carreira, SAF com arquivos reais, round-trip de backup/restauração, modo offline e perfil de desempenho.
+
+## Estado atualizado da integração Android — 26/12/2026
+
+A base agora contém uma integração Compose real, além do invólucro WebView original. O host nativo apresenta launcher, inventário/seleção de carreiras, Configurações, Sobre, painel principal da carreira, competições, calendário, diretório de clubes, ranking de força e telas de detalhes de clubes/competições. A ponte JavaScript fornece snapshots do estado do simulador; os composables não duplicam as regras do motor.
+
+O workflow 52001034338 compilou Kotlin/Compose e Java com sucesso após aplicar as alterações guardadas à fonte V16.1.1 e exportou um artefato-fonte. Testes de contrato verificaram integração da ponte, rotas, dados, busca, limites de payload e retorno de navegação. Testes de inventário, backup, importação e restauração de saves passaram em harness automatizado.
+
+O motor de mundo vivo também passou no estresse combinado de 1.645 clubes × 200 temporadas. Isso é uma validação do motor em runner Linux, não do desempenho em aparelho Android.
+
+**Limites inalterados:** a migração de UI ainda é parcial; vários fluxos de gestão permanecem no WebView. Não houve assembleDebug, APK, instalação, emulador, aparelho físico, ciclo de vida real, SAF com arquivos reais ou teste offline integral. A interface não deve ser anunciada como totalmente nativa ou pronta para distribuição até esses portões serem aprovados.
