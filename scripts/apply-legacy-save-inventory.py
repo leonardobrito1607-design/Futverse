@@ -98,3 +98,45 @@ if kotlin.exists():
         raise SystemExit("Refusing to overwrite a different LegacySaveInventory.kt")
 else:
     kotlin.write_text(kotlin_source, encoding="utf-8")
+
+gateway = project / "android/app/src/main/java/com/futverse/app/data/LegacySaveInventoryGateway.kt"
+gateway_source = r'''package com.futverse.app.data
+
+import android.webkit.WebView
+import org.json.JSONTokener
+
+/**
+ * Read-only adapter from the legacy WebView shell to native data models.
+ * Must be called while the WebView is alive; evaluateJavascript delivers its callback on the UI thread.
+ */
+class LegacySaveInventoryGateway(private val webView: WebView) {
+    fun inspect(callback: (Result<LegacySaveInventory>) -> Unit) {
+        webView.post {
+            if (webView.url == null) {
+                callback(Result.failure(IllegalStateException("A tela legada ainda não está pronta.")))
+                return@post
+            }
+            val script = """(function(){
+                const shell = window.FutverseShell;
+                if (!shell || typeof shell.inspectStorageReadOnly !== 'function') return null;
+                return JSON.stringify(shell.inspectStorageReadOnly());
+            })()"""
+            webView.evaluateJavascript(script) { encoded ->
+                try {
+                    val raw = JSONTokener(encoded ?: "null").nextValue() as? String
+                        ?: throw IllegalStateException("O inventário legado não está disponível.")
+                    callback(Result.success(LegacySaveInventory.parse(raw)))
+                } catch (error: Exception) {
+                    callback(Result.failure(error))
+                }
+            }
+        }
+    }
+}
+'''
+if gateway.exists():
+    if gateway.read_text(encoding="utf-8") != gateway_source:
+        raise SystemExit("Refusing to overwrite a different LegacySaveInventoryGateway.kt")
+else:
+    gateway.write_text(gateway_source, encoding="utf-8")
+    print("Created read-only WebView-to-native inventory gateway.")
