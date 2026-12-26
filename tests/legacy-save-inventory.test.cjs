@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const html=fs.readFileSync(process.argv[2],'utf8');
-const match=html.match(/  function inspectStorageReadOnly\\(\\)\\{[\\s\\S]*?\\n  \\}\\n(?=  function syncCurrentSave)/);
+const match=html.match(/  function inspectStorageReadOnly\(\)\{[\s\S]*?\n  \}\n(?=  function syncCurrentSave)/);
 assert(match,'read-only inventory function must exist');
 const storage=new Map([
  ['footballUniverse2027',JSON.stringify({state:{season:2030,matches:123},savedAt:'2030-01-02'})],
