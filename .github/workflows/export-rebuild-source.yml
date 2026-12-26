@@ -8,6 +8,7 @@ on:
       - '.github/workflows/living-world-full-scale-stress.yml'
       - 'scripts/apply-legacy-save-inventory.py'
       - 'tests/legacy-save-inventory.test.cjs'
+      - 'scripts/apply-native-compose-foundation.py'
       - 'scripts/apply-native-save-inventory-ui.py'
       - 'tests/native-save-inventory-ui.test.cjs'
       - 'scripts/apply-native-shell-integration.py'
@@ -209,3 +210,5 @@ jobs:
 # Re-run after independent dynamic-potential v2 regression correction.
 
 # Re-run after correcting champion concentration counting across both pyramids.
+
+# Re-run after aligning the Compose compiler plugin with the Kotlin 2.4 patch release.
