@@ -19,7 +19,7 @@ api = r"""
       recent:recent.map(m=>({home:m.a,away:m.b,homeScore:m.h,awayScore:m.v,competition:m.comp,round:m.round}))};
   }
   global.FutverseNativeCareer={snapshot:nativeCareerDashboardSnapshot,action:(action,value)=>{
-    if(action==='simulate-all'){doAction('simulate-all');return true;}
+    if(action==='simulate-all'){doAction('simulate-all');return true;}\n    if(action==='simulate-season'){doAction('finish-season');return true;}
     if(['calendar','competitions','clubs','strength','save'].includes(value)){navigate(value);return true;}return false;
   }};
 """
@@ -101,7 +101,7 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
         Spacer(Modifier.height(9.dp))
         Row(Modifier.fillMaxWidth().background(panel,RoundedCornerShape(14.dp)).padding(14.dp),verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) { Text("O MUNDO DO FUTEBOL EM UMA SÓ CARREIRA",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=16.sp);Text("Acompanhe competições, calendário e evolução do universo simulado.",color=Color(0xFF9BB1A1),fontSize=11.sp) }
-            Button(onClick={onAction("simulate-all",null)}){Text("▶  SIMULAR PRÓXIMA RODADA")}
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {\n                Button(onClick={onAction("simulate-all",null)}){Text("▶  PRÓXIMA RODADA")}\n                OutlinedButton(onClick={onAction("simulate-season",null)}){Text("⏩  SIMULAR 1 TEMPORADA")}\n            }
         }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
