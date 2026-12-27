@@ -26,7 +26,7 @@ assert.equal(jsContract, androidContract, 'Android assets and PWA must expose th
 
 const bridged = [];
 const context = {
-  state: { season: 2027, standings: { brA: [{ name: 'Santos', p: 9, w: 7, d: 1, l: 1, gf: 18, ga: 4, pts: 22 }] }, cupResults: { liberta: { season: 2027, winner: 'Santos', groups: [{ name: 'Grupo A', standings: [{ name: 'Santos', p: 6, w: 2, d: 0, l: 0, gf: 5, ga: 1, pts: 6 }] }], rounds: [{ name: 'Final', matches: [{ a: 'Santos', b: 'River Plate', h: 2, v: 0, winner: 'Santos' }] }] } }, clubRecords: { Santos: { trophies: [{ season: 2027, competition: 'Libertadores' }], events: [{ season: 2027, type: 'promotion', title: 'Título continental', detail: 'Campeão da Libertadores' }] } }, profiles: { Santos: { strength: 93, momentum: 4, reputation: 90 } } },
+  state: { season: 2027, history: [{ id: 'm1', a: 'Santos', b: 'Palmeiras', h: 2, v: 1, comp: 'Brasileirão', season: 2027 }], livingWorld: { events: [{ title: 'Transferência confirmada', detail: 'Jogador registrado no mercado', season: 2027 }] }, standings: { brA: [{ name: 'Santos', p: 9, w: 7, d: 1, l: 1, gf: 18, ga: 4, pts: 22 }] }, cupResults: { liberta: { season: 2027, winner: 'Santos', groups: [{ name: 'Grupo A', standings: [{ name: 'Santos', p: 6, w: 2, d: 0, l: 0, gf: 5, ga: 1, pts: 6 }] }], rounds: [{ name: 'Final', matches: [{ a: 'Santos', b: 'River Plate', h: 2, v: 0, winner: 'Santos' }] }] } }, clubRecords: { Santos: { trophies: [{ season: 2027, competition: 'Libertadores' }], events: [{ season: 2027, type: 'promotion', title: 'Título continental', detail: 'Campeão da Libertadores' }] } }, profiles: { Santos: { strength: 93, momentum: 4, reputation: 90 } } },
   DB: { clubStadiums: { Santos: 'Vila Belmiro' } },
   standingsFor: comp => context.state.standings[comp.id] || [],
   clubDisplayStrength: (name, profile) => profile?.strength || 55,
@@ -76,10 +76,18 @@ assert.equal(filteredCompetitions.items[0].id, 'liberta');
 assert.equal(competitions.items.find(item => item.id === 'liberta').detail, '1 fase • concluída');
 
 
-for (const route of ['competitions','calendar','clubs','strength']) {
+for (const route of ['competitions','calendar','clubs','strength','news']) {
   const snapshot = vm.runInContext('nativeCareerSectionSnapshot("' + route + '")', context);
   assert.equal(snapshot.parentRoute, 'home', route + ' must return to the career dashboard');
 }
+
+const news = vm.runInContext('nativeCareerSectionSnapshot("news")', context);
+assert.equal(news.total, 2, 'news feed must use only events present in the career data');
+assert.equal(news.items[0].title, 'Santos vence Palmeiras');
+assert.equal(news.items[0].tag, 'RESULTADO');
+assert.match(news.items[0].detail, /2 × 1/);
+assert.equal(news.items[1].title, 'Transferência confirmada');
+assert.match(news.items[1].detail, /registrado no mercado/);
 
 const calendar = vm.runInContext('nativeCareerSectionSnapshot("calendar")', context);
 assert.equal(calendar.total, 2);
@@ -151,6 +159,7 @@ assert.match(screen, /fun NativeCareerSectionScreen/);
 assert.match(screen, /LazyColumn/);
 assert.match(screen, /onSearch\(query\)/);
 assert.match(screen, /VISÃO GERAL/);
+assert.match(screen, /news/);
 
 assert.match(screen, /onOpen:\(String,String\)->Unit/);
 assert.match(screen, /Modifier.clickable/);
