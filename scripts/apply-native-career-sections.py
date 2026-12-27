@@ -216,7 +216,7 @@ data class CareerSectionUi(val route:String,val title:String,val subtitle:String
 }
 
 @Composable
-fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(String)->Unit,onOpen:(String,String)->Unit) {
+fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(String)->Unit,onOpen:(String,String)->Unit,onNavigate:(String)->Unit) {
     val bg=Color(0xFF06110D)
     val panel=Color(0xFF10251B)
     val lime=Color(0xFFC8F36A)
@@ -234,6 +234,15 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
             }
         }
         Spacer(Modifier.height(10.dp))
+        LazyRow(horizontalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(end=8.dp)) {
+            items(listOf("Visão geral" to "home","Notícias" to "news","Competições" to "competitions","Calendário" to "calendar","Clubes" to "clubs","Força" to "strength")) { tab ->
+                val selected = tab.second == data.route
+                Surface(color=if(selected) Color(0xFF176B32) else Color(0xFF10251B),shape=RoundedCornerShape(9.dp),modifier=Modifier.clickable { onNavigate(tab.second) }) {
+                    Text(tab.first,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=14.dp,vertical=10.dp))
+                }
+            }
+        }
+        Spacer(Modifier.height(7.dp))
         Row(Modifier.fillMaxWidth().background(panel,RoundedCornerShape(10.dp)).padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
             Text("\${data.total} registros disponíveis",color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.weight(1f))
             Text("\${data.items.size} exibidos",color=Color(0xFF9BB1A1),fontSize=10.sp)
@@ -325,7 +334,8 @@ if '"career-section" ->' not in h:
                             section,
                             onBack = { actions.onCareerDashboardAction("navigate", section.parentRoute) },
                             onSearch = { query -> actions.onCareerDashboardAction("search-section", query) },
-                            onOpen = { parent, id -> actions.onCareerDashboardAction("open-detail", parent + "|" + id) }
+                            onOpen = { parent, id -> actions.onCareerDashboardAction("open-detail", parent + "|" + id) },
+                            onNavigate = { route -> actions.onCareerDashboardAction("navigate", route) }
                         )
                     }
 '''
