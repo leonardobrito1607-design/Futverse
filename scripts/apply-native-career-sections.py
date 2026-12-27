@@ -222,6 +222,8 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
     val panel=Color(0xFF10251B)
     val lime=Color(0xFFC8F36A)
     var query by remember(data.route) { mutableStateOf("") }
+    var newsCategory by remember(data.route) { mutableStateOf("TODAS") }
+    val visibleItems = if(data.route=="news" && newsCategory!="TODAS") data.items.filter { it.tag==newsCategory } else data.items
     Column(Modifier.fillMaxSize().background(bg).padding(horizontal=24.dp,vertical=14.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
             Column(Modifier.weight(1f)) {
@@ -248,8 +250,18 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
             Text("\${data.total} registros disponíveis",color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.weight(1f))
             Text("\${data.items.size} exibidos",color=Color(0xFF9BB1A1),fontSize=10.sp)
         }
-        if(data.route=="news" && data.items.isNotEmpty()) {
-            val lead=data.items.first()
+        if(data.route=="news") {
+            Row(horizontalArrangement=Arrangement.spacedBy(7.dp),modifier=Modifier.fillMaxWidth()) {
+                listOf("TODAS","RESULTADO","MUNDO VIVO").forEach { category ->
+                    val selected=newsCategory==category
+                    Surface(color=if(selected) Color(0xFF176B32) else panel,shape=RoundedCornerShape(20.dp),modifier=Modifier.clickable { newsCategory=category }) {
+                        Text(if(category=="MUNDO VIVO") "MERCADO" else category,color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=12.dp,vertical=8.dp))
+                    }
+                }
+            }
+        }
+        if(data.route=="news" && visibleItems.isNotEmpty()) {
+            val lead=visibleItems.first()
             Column(
                 Modifier.fillMaxWidth().background(Color(0xFF0B1D2A),RoundedCornerShape(12.dp))
                     .border(1.dp,Color(0xFF29465A),RoundedCornerShape(12.dp)).padding(14.dp)
@@ -274,7 +286,7 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
                 Text(lead.detail,color=Color(0xFFD0DCE2),fontSize=11.sp,lineHeight=15.sp)
                 Spacer(Modifier.height(6.dp))
                 Text(lead.tag,color=lime,fontSize=9.sp,fontWeight=FontWeight.Bold)
-                if(data.items.size>1) {
+                if(visibleItems.size>1) {
                     Spacer(Modifier.height(8.dp))
                     Text("MAIS NOTÍCIAS  →",color=lime,fontSize=10.sp,fontWeight=FontWeight.Black)
                 }
@@ -293,13 +305,13 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
             }
         }
         Spacer(Modifier.height(8.dp))
-        if(data.items.isEmpty()) {
+        if(visibleItems.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) {
-                Text("Nenhum registro encontrado para esta busca.",color=Color(0xFF9BB1A1))
+                Text(if(data.route=="news") "Nenhuma notícia nesta categoria." else "Nenhum registro encontrado para esta busca.",color=Color(0xFF9BB1A1))
             }
         } else {
             LazyColumn(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp),contentPadding=PaddingValues(bottom=12.dp)) {
-                items(data.items,key={it.id}) { row ->
+                items(visibleItems,key={it.id}) { row ->
                     val rowModifier = Modifier.fillMaxWidth().then(
                         if ((data.route=="clubs" || data.route=="competitions" || data.route=="strength") && data.route!="club-detail" && data.route!="competition-detail")
                             Modifier.clickable { onOpen(data.route,row.id) } else Modifier
