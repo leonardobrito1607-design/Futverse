@@ -70,6 +70,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -104,7 +105,7 @@ data class CareerDashboardUi(val season:Int,val clubs:Int,val competitions:Int,v
 @Composable
 fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)->Unit,onMenu:()->Unit) {
     val lime=Color(0xFF25C45A)
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101D28),Color(0xFF071018),Color(0xFF05090E)))).padding(horizontal=20.dp,vertical=12.dp)) {
+    Column(Modifier.fillMaxSize().onGloballyPositioned { coordinates -> android.util.Log.i("FUTVERSE_NAV", "FUTVERSE_DASHBOARD_COMPOSED width=" + coordinates.size.width + " height=" + coordinates.size.height) }.background(Brush.verticalGradient(listOf(Color(0xFF101D28),Color(0xFF071018),Color(0xFF05090E)))).padding(horizontal=20.dp,vertical=12.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
             Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 Text("FUTVERSE  /  CARREIRA",color=lime,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp)
@@ -260,11 +261,21 @@ class NativeShellHostView(context: Context, private val actions: NativeShellActi
 
     fun showCareerDashboard(json: String) {
         try {
-            dashboard = CareerDashboardUi.fromJson(json)
+            val parsed = CareerDashboardUi.fromJson(json)
+            android.util.Log.i("FUTVERSE_NAV", "FUTVERSE_DASHBOARD_JSON_PARSED season=" + parsed.season + " clubs=" + parsed.clubs + " competitions=" + parsed.competitions)
+            dashboard = parsed
             screen = "career-dashboard"
             visibility = VISIBLE
-        } catch (_: Exception) {
-            // Keep the previous screen when a bridge payload is malformed.
+            bringToFront()
+            requestLayout()
+            invalidate()
+            composeView.post {
+                composeView.requestLayout()
+                composeView.invalidate()
+                android.util.Log.i("FUTVERSE_NAV", "FUTVERSE_DASHBOARD_COMPOSE_POSTED width=" + composeView.width + " height=" + composeView.height)
+            }
+        } catch (error: Exception) {
+            android.util.Log.e("FUTVERSE_NAV", "FUTVERSE_DASHBOARD_PARSE_FAILED", error)
         }
     }
 

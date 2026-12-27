@@ -87,10 +87,19 @@ for attempt in $(seq 1 90); do
   fi
   sleep 1
 done
+sleep 3
 adb logcat -d -v time > "$DIAG_DIR/after-create-career-logcat.txt" || true
 adb shell screencap -p /sdcard/futverse-career-dashboard.png
 adb pull /sdcard/futverse-career-dashboard.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-career-dashboard.png"
+if adb logcat -d -s FUTVERSE_NAV:I | grep -q 'FUTVERSE_DASHBOARD_PARSE_FAILED'; then
+  echo "Career dashboard JSON was rejected by the native host."
+  exit 1
+fi
+if ! adb logcat -d -s FUTVERSE_NAV:I | grep -q 'FUTVERSE_DASHBOARD_COMPOSED'; then
+  echo "Career dashboard Compose content did not report a measured layout."
+  exit 1
+fi
 if [ "$DASHBOARD_READY" -ne 1 ]; then
   echo "Creating a disposable career did not display the native career dashboard."
   adb logcat -d -v time > "$DIAG_DIR/full-logcat-after-create-career-failure.txt" || true
