@@ -72,4 +72,13 @@ new_back = """    public void onBackPressed() {
     }"""
 a = a.replace(old_back, new_back)
 activity.write_text(a, encoding="utf-8")
+# Connect the Settings shortcut to the native career bridge; the bridge is added by the following migration step.
+host = project / "android/app/src/main/java/com/futverse/app/presentation/NativeShellHostView.kt"
+h = host.read_text(encoding="utf-8")
+h = h.replace(
+    '"settings" -> NativeSettingsScreen(onBack = ::showLauncher)',
+    '"settings" -> NativeSettingsScreen(onBack = ::showLauncher, onIntegrity = { actions.onCareerDashboardAction("navigate", "integrity") })'
+)
+host.write_text(h, encoding="utf-8")
+
 print("Native Settings and About screens connected to Compose navigation.")
