@@ -107,7 +107,7 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
             Column(Modifier.weight(.85f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                 Panel("MUNDO VIVO",Modifier.weight(1f)){Info("Treinadores",data.managers);Info("Jogadores ativos",data.players);Info("Transferências",data.transfers)}
                 Panel("ACESSO RÁPIDO",Modifier.weight(1f)){
-                    listOf("Competições" to "competitions","Calendário" to "calendar","Clubes" to "clubs","Força e evolução" to "strength","Temporada e saves" to "save").forEach{(label,key)->
+                    listOf("Competições" to "competitions","Calendário" to "calendar","Clubes" to "clubs","Força e evolução" to "strength","Notícias" to "news","Temporada e saves" to "save").forEach{(label,key)->
                         TextButton(onClick={onAction("navigate",key)},modifier=Modifier.fillMaxWidth()){Text(label,color=Color.White,modifier=Modifier.weight(1f));Text("→",color=lime)}
                     }
                 }
