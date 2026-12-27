@@ -50,3 +50,12 @@ Na data deste levantamento (27/12/2026), a CBF informou que a primeira janela de
 ## Estado de cobertura
 
 O inventário técnico já identificado no repositório conta 1.645 clubes canônicos, mas a pesquisa de elencos anteriormente registrada contém somente um levantamento inicial do Santos, sem clube com elenco 2027 declarado totalmente concluído. Esta pesquisa de fontes aumenta a cobertura de fontes/regulamentos, não o número de clubes com elencos já importados. Não declarar cobertura mundial concluída sem relatório por clube.
+
+
+## Verificação adicional por clube: Brasil (27/12/2026)
+
+- **Santos / CBF Série A 2026:** a página oficial do clube na competição publica nome completo, apelido e campo “Clube Atual”. Ela mostra que o clube de inscrição na competição pode diferir do clube atual. Exemplo de leitura: Tiquinho aparece vinculado à lista do Santos, mas com Botafogo em “Clube Atual”; Zé Rafael aparece com FC Alverca; JP Chermont aparece com Sharjah. Portanto, os campos `registeredClub` e `currentClub` não podem ser fundidos. A lista é de registro competitivo de 2026, não elenco 2027.
+- **Palmeiras / elenco profissional:** a página oficial separa os atletas do elenco profissional de uma seção “Outros jogadores” que discrimina empréstimos, clube de destino e data final do vínculo. Esse formato é uma fonte primária útil para identificar empréstimos, mas precisa ser reconsultado após cada janela.
+- **Santos / página CBF Série A 2027:** a página específica do clube já existe, mas na consulta de 27/12/2026 ainda não exibia linhas de atletas. A CBF anunciou a primeira janela de inscrição da Série A de 2027 entre 04/01/2027 e 02/03/2027; portanto, não é correto preencher a Lista A/B 2027 com os inscritos de 2026.
+
+Essas fontes refinam o método e a proveniência, mas não aumentam o número de clubes com elenco 2027 totalmente validado. O contador de elencos concluídos permanece em zero até a conferência individual de todas as fontes e vínculos.

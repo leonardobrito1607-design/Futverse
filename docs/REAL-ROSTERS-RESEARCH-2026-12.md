@@ -35,3 +35,11 @@ Foi usada a página dinâmica de elenco do ge, consultada em 26/12/2026, como fo
 
 ---
 **Controle global:** 1 clube com levantamento inicial registrado nesta série de pesquisa; 0 clubes declarados com elenco 2027 totalmente concluído. Os demais clubes permanecem pendentes de pesquisa individual.
+
+
+### Conferência oficial adicional — 27/12/2026
+A página da CBF para o Santos na Série A 2026 apresenta nome completo, apelido e “Clube Atual”. Essa coluna demonstra que a lista de inscrição de um campeonato não representa necessariamente o elenco atual do clube que inscreveu originalmente o atleta. Para importação, guardar separadamente o clube que registrou o jogador na competição e o clube atual mostrado pela fonte. Alguns exemplos da tabela consultada indicavam jogadores associados à lista do Santos, mas com Botafogo, FC Alverca ou Sharjah como clube atual. Fonte: https://www.cbf.com.br/futebol-brasileiro/times/campeonato-brasileiro/serie-a/2026/20008.
+
+A página oficial do Palmeiras separa o elenco profissional de “Outros jogadores”, com empréstimos, destinos e prazos de retorno. Essa separação deve ser mantida no Futverse: contrato com o clube de origem não significa disponibilidade no elenco esportivo atual. Fonte: https://palmeiras.com.br/elenco/.
+
+A página CBF de Santos para a Série A 2027 ainda não apresentava linhas de atletas na consulta de 27/12/2026. O levantamento anterior do Santos continua como fotografia inicial/para conciliação, não como elenco 2027 fechado. Fonte: https://www.cbf.com.br/futebol-brasileiro/times/campeonato-brasileiro/serie-a/2027/20008.

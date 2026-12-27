@@ -9,7 +9,7 @@ const rules = JSON.parse(fs.readFileSync(path.join(root, 'data/rosters/registrat
 
 assert.equal(sources.schemaVersion, 1);
 assert.equal(sources.researchedAt, '2026-12-27');
-assert.ok(Array.isArray(sources.sources) && sources.sources.length >= 10);
+assert.ok(Array.isArray(sources.sources) && sources.sources.length >= 12);
 const ids = new Set();
 for (const source of sources.sources) {
   assert.ok(source.sourceId && !ids.has(source.sourceId), 'source IDs must be unique');
@@ -23,6 +23,10 @@ for (const source of sources.sources) {
     assert.ok(source.limitations.length > 0, 'competition/stats sources cannot be silently treated as full club rosters');
   }
 }
+const cbfClub = sources.sources.find(x => x.sourceId === 'cbf-santos-2026-team-athlete-records');
+assert.ok(cbfClub.fields.includes('registeredClub') && cbfClub.fields.includes('currentClub'));
+const palmeiras = sources.sources.find(x => x.sourceId === 'palmeiras-official-first-team-and-loans');
+assert.ok(palmeiras.fields.includes('loanDestination') && palmeiras.fields.includes('loanUntil'));
 const cbf = sources.sources.find(x => x.sourceId === 'cbf-brasileirao-a-2027-registration-rules');
 assert.equal(cbf.registration.totalMaximum, 50);
 assert.equal(cbf.registration.lists.find(x => x.id === 'A').maximum, 30);

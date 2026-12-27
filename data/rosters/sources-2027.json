@@ -279,6 +279,50 @@
       "limitations": [
         "Confirms competition participants and countries, not complete player rosters or employment status."
       ]
+    },
+    {
+      "sourceId": "cbf-santos-2026-team-athlete-records",
+      "organization": "Confederação Brasileira de Futebol",
+      "url": "https://www.cbf.com.br/futebol-brasileiro/times/campeonato-brasileiro/serie-a/2026/20008",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026",
+      "dataKind": "club_competition_registration_with_current_club",
+      "completeness": "competition_list_per_club",
+      "confidence": "primary",
+      "fields": [
+        "registeredClub",
+        "fullPlayerName",
+        "nickname",
+        "currentClub"
+      ],
+      "limitations": [
+        "The page is specific to Santos players listed for the 2026 Brasileirão; it is not the complete contractual squad.",
+        "The registered club and the 'current club' field can differ; preserve them as separate fields.",
+        "This 2026 list is not a 2027 player roster."
+      ]
+    },
+    {
+      "sourceId": "palmeiras-official-first-team-and-loans",
+      "organization": "Sociedade Esportiva Palmeiras",
+      "url": "https://palmeiras.com.br/elenco/",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "official_club_roster_and_loans",
+      "completeness": "official_professional_squad_plus_separately_listed_loans",
+      "confidence": "primary",
+      "fields": [
+        "playerName",
+        "shirtNumber",
+        "position",
+        "professionalSquadStatus",
+        "loanDestination",
+        "loanUntil",
+        "coachingStaff"
+      ],
+      "limitations": [
+        "The page is a snapshot and may change during the transfer window.",
+        "Do not add a loaned player to the active Palmeiras squad merely because the player remains under contract; preserve destination and end date separately."
+      ]
     }
   ]
 }
