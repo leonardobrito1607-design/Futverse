@@ -126,7 +126,7 @@ l = launcher.read_text(encoding="utf-8")
 l = l.replace('import androidx.compose.foundation.background\n',
               'import androidx.compose.foundation.Canvas\nimport androidx.compose.foundation.background\n')
 l = l.replace('import androidx.compose.ui.graphics.Color\n',
-              'import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.drawscope.Stroke\n')
+              'import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.geometry.Offset\nimport androidx.compose.ui.graphics.drawscope.Stroke\n')
 l = l.replace('versionLabel: String = "RECONSTRUÇÃO NATIVA"',
               'versionLabel: String = "1.0 ALPHA"')
 l = l.replace('Text("O MUNDO DO FUTEBOL NAS SUAS MÃOS",',
