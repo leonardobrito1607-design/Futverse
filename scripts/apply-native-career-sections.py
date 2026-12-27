@@ -232,7 +232,7 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
                 Text(data.subtitle,color=Color(0xFF9BB1A1),fontSize=10.sp)
             }
             Column(horizontalAlignment=Alignment.End) {
-                Text("TEMPORADA \${data.season}",color=lime,fontWeight=FontWeight.Bold,fontSize=11.sp)
+                Text("TEMPORADA ${data.season}",color=lime,fontWeight=FontWeight.Bold,fontSize=11.sp)
                 TextButton(onClick=onBack){Text("← VISÃO GERAL",color=Color.White)}
             }
         }
@@ -247,15 +247,15 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
         }
         Spacer(Modifier.height(7.dp))
         Row(Modifier.fillMaxWidth().background(panel,RoundedCornerShape(10.dp)).padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
-            Text("\${data.total} registros disponíveis",color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.weight(1f))
-            Text("\${data.items.size} exibidos",color=Color(0xFF9BB1A1),fontSize=10.sp)
+            Text("${data.total} registros disponíveis",color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.weight(1f))
+            Text("${data.items.size} exibidos",color=Color(0xFF9BB1A1),fontSize=10.sp)
         }
         if(data.route=="news") {
             Row(horizontalArrangement=Arrangement.spacedBy(7.dp),modifier=Modifier.fillMaxWidth()) {
                 listOf("TODAS","RESULTADO","MUNDO VIVO").forEach { category ->
                     val selected=newsCategory==category
                     Surface(color=if(selected) Color(0xFF176B32) else panel,shape=RoundedCornerShape(20.dp),modifier=Modifier.clickable { newsCategory=category }) {
-                        Text(if(category=="MUNDO VIVO") "MERCADO" else category,color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=12.dp,vertical=8.dp))
+                        Text(category,color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=12.dp,vertical=8.dp))
                     }
                 }
             }
