@@ -34,6 +34,7 @@ on:
       - 'scripts/apply-native-competition-table.py'
       - 'tests/native-competition-table.test.cjs'
       - 'scripts/apply-native-game-ui-polish.py'
+      - 'scripts/apply-alpha-version.py'
       - 'tests/native-game-ui-polish.test.cjs'
       - 'tests/android-platform-validation.test.cjs'
       - 'scripts/apply-competition-registration.py'
@@ -110,6 +111,10 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/apply-native-info-screens.py" "$PROJECT"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-save-export.py"
           python3 "$GITHUB_WORKSPACE/scripts/apply-native-save-export.py" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-alpha-version.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-alpha-version.py" "$PROJECT/android/app/build.gradle.kts"
+          grep -F 'versionCode = 10' "$PROJECT/android/app/build.gradle.kts"
+          grep -F 'versionName = "1.0 Alpha"' "$PROJECT/android/app/build.gradle.kts"
           cp "$PROJECT/pwa/index.html" "$PROJECT/android/app/src/main/assets/index.html"
           cp "$PROJECT/living-world-engine.js" "$PROJECT/pwa/living-world-engine.js"
           cp "$PROJECT/living-world-engine.js" "$PROJECT/android/app/src/main/assets/living-world-engine.js"
@@ -220,7 +225,8 @@ jobs:
           APK="$FUTVERSE_PROJECT/android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           AAPT="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/36.0.0/aapt"
-          "$AAPT" dump badging "$APK" | grep -F "package: name='com.futverse.app'"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          echo "$BADGING" | grep -F "package: name='com.futverse.app' versionCode='10' versionName='1.0 Alpha'"
           mkdir -p "$RUNNER_TEMP/futverse-android-diagnostics"
           cp "$APK" "$RUNNER_TEMP/futverse-android-diagnostics/Futverse-2-Experimental.apk"
           sha256sum "$RUNNER_TEMP/futverse-android-diagnostics/Futverse-2-Experimental.apk" > "$RUNNER_TEMP/futverse-android-diagnostics/SHA256.txt"
