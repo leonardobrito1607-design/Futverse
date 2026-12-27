@@ -152,9 +152,14 @@ host.write_text(h, encoding="utf-8")
 gradle = root / "android/app/build.gradle.kts"
 g = gradle.read_text(encoding="utf-8")
 animation_dependency = '    implementation("androidx.compose.animation:animation")'
+lifecycle_dependency = '    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")'
 if animation_dependency not in g:
     anchor = '    implementation("androidx.compose.material3:material3")'
     if g.count(anchor) != 1: raise SystemExit("Unknown Compose dependency insertion point")
     g = g.replace(anchor, anchor + "\\n" + animation_dependency)
+if lifecycle_dependency not in g:
+    lifecycle_anchor = animation_dependency
+    if g.count(lifecycle_anchor) != 1: raise SystemExit("Unknown lifecycle dependency insertion point")
+    g = g.replace(lifecycle_anchor, lifecycle_anchor + "\\n" + lifecycle_dependency)
 gradle.write_text(g, encoding="utf-8")
 print("Native career dashboard and section screens received shared Futverse styling and animated route transitions.")
