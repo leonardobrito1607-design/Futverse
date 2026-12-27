@@ -1,4 +1,4 @@
-name: Futverse roster research registry tests
+name: Futverse roster, potential and crest audit tests
 
 on:
   push:
@@ -6,15 +6,22 @@ on:
       - research/official-roster-sources-2027
     paths:
       - "data/rosters/**"
+      - "docs/ROSTER-DATA-COVERAGE-RESEARCH-2027.md"
+      - "scripts/audit-crest-assets.cjs"
+      - "scripts/apply-dynamic-potential-v3.py"
       - "tests/roster-source-registry.test.cjs"
+      - "tests/crest-asset-audit.test.cjs"
+      - "tests/dynamic-potential.test.cjs"
+      - "tests/living-world-longevity.test.cjs"
       - ".github/workflows/test-roster-research.yml"
+      - "Futverse-V16.1.1-Projeto-Android-PWA(2).zip"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  validate-registry:
+  validate-research-and-migrations:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -23,5 +30,43 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Validate source provenance and competition rules
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate official source registry
         run: node tests/roster-source-registry.test.cjs
+      - name: Unpack public base project
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/futverse-public"
+          unzip -q "Futverse-V16.1.1-Projeto-Android-PWA(2).zip" -d "$RUNNER_TEMP/futverse-public"
+          PWA_INDEX="$(find "$RUNNER_TEMP/futverse-public" -path '*/pwa/index.html' -type f -print -quit)"
+          if [[ -z "$PWA_INDEX" ]]; then
+            echo "PWA index not found in public base archive."
+            find "$RUNNER_TEMP/futverse-public" -maxdepth 4 -type f | head -80
+            exit 1
+          fi
+          PROJECT_ROOT="$(dirname "$(dirname "$PWA_INDEX")")"
+          echo "FUTVERSE_PROJECT_ROOT=$PROJECT_ROOT" >> "$GITHUB_ENV"
+      - name: Apply safe dynamic-potential V3 migration
+        run: |
+          python scripts/apply-dynamic-potential-v3.py "$FUTVERSE_PROJECT_ROOT"
+          mkdir -p "$FUTVERSE_PROJECT_ROOT/tests"
+          cp tests/dynamic-potential.test.cjs "$FUTVERSE_PROJECT_ROOT/tests/"
+          cp tests/living-world-longevity.test.cjs "$FUTVERSE_PROJECT_ROOT/tests/"
+      - name: Verify potential preservation, save round-trip and 200-season longevity
+        run: |
+          node "$FUTVERSE_PROJECT_ROOT/tests/dynamic-potential.test.cjs"
+          node "$FUTVERSE_PROJECT_ROOT/tests/living-world-longevity.test.cjs"
+      - name: Audit crest and emblem mappings without network access
+        run: |
+          node scripts/audit-crest-assets.cjs --project-root "$FUTVERSE_PROJECT_ROOT" --out "$RUNNER_TEMP/crest-assets-audit.json"
+          node tests/crest-asset-audit.test.cjs "$RUNNER_TEMP/crest-assets-audit.json"
+      - name: Upload public crest audit manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-Crest-Asset-Audit
+          path: $RUNNER_TEMP/crest-assets-audit.json
+          retention-days: 14
