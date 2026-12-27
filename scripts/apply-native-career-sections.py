@@ -146,6 +146,7 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
     if "action:(action,value,entity)=>{" not in source:
         source = source.replace("action:(action,value)=>{","action:(action,value,entity)=>{")
     old = "    if(['calendar','competitions','clubs','strength','news','save'].includes(value)){navigate(value);return true;}return false;"
+    legacy_old = "    if(['calendar','competitions','clubs','strength','save'].includes(value)){navigate(value);return true;}return false;"
     new = """    if(action==='navigate'&&['home','integrity'].includes(value)){navigate(value);return true;}\n    if(action==='open-detail'&&['competitions','clubs','strength'].includes(value)&&entity){
       const route=value==='competitions'?'competition-detail':'club-detail';
       if(global.FutverseAndroid?.onCareerSectionSnapshot){
@@ -153,7 +154,7 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
       }
       return true;
     }
-    if(['calendar','competitions','clubs','strength','save'].includes(value)){
+    if(['calendar','competitions','clubs','strength','news','save'].includes(value)){
       navigate(value);
       if(value!=='save'&&global.FutverseAndroid?.onCareerSectionSnapshot){
         try{global.FutverseAndroid.onCareerSectionSnapshot(value,JSON.stringify(nativeCareerSectionSnapshot(value)));}catch(error){console.warn('Native section sync deferred.',error);}
@@ -168,9 +169,12 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
     }
     return false;"""
     if new not in source:
-        if source.count(old) != 1:
+        if source.count(old) == 1:
+            source = source.replace(old, new)
+        elif source.count(legacy_old) == 1:
+            source = source.replace(legacy_old, new)
+        else:
             raise SystemExit(f"Unknown native career action mapping in {rel}")
-        source = source.replace(old, new)
     path.write_text(source, encoding="utf-8")
 
 base = root / "android/app/src/main/java/com/futverse/app"
