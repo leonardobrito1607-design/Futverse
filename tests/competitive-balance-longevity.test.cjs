@@ -57,8 +57,8 @@ Object.assign(state.profiles[giant],{
   leadership:{quality:22,term:5,changes:0,lastChangeSeason:2027},crisisLevel:85,crisisYears:3
 });
 Object.assign(state.profiles[underdog],{
-  strength:57,finance:88,management:90,infrastructure:84,debt:8,
-  academy:88,recruitment:86,leadership:{quality:90,term:1,changes:0,lastChangeSeason:2027}
+  strength:57,finance:74,management:76,infrastructure:66,debt:18,
+  academy:72,recruitment:70,leadership:{quality:76,term:1,changes:0,lastChangeSeason:2027}
 });
 hooks.setStateAndCompetitions(state,competitions);
 Engine.ensure(state,competitions);
