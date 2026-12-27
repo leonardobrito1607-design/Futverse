@@ -75,9 +75,14 @@ if "function applyDynamicPotential(world)" not in s:
     once(rng_anchor, rng_anchor + seed_code, "career seed and V3 assignment functions")
 
     once(
-        "  function makeManager(club, season, sequence) {\n    const random = rng(`manager|${club}|${season}|${sequence}`);",
-        "  function makeManager(club, season, sequence, careerSeed) {\\n    const random = rng('manager|' + (careerSeed || 'FUTVERSE-MANAGER') + '|' + club + '|' + season + '|' + sequence);",
-        "career-specific manager generation"
+        "  function makeManager(club, season, sequence) {",
+        "  function makeManager(club, season, sequence, careerSeed) {",
+        "manager function signature"
+    )
+    once(
+        "    const random = rng(`manager|${club}|${season}|${sequence}`);",
+        "    const random = rng('manager|' + (careerSeed || 'FUTVERSE-MANAGER') + '|' + club + '|' + season + '|' + sequence);",
+        "manager deterministic career seed"
     )
     once(
         "world.managers[club] = makeManager(club, season, 0);",
