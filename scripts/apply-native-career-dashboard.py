@@ -104,7 +104,7 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
                 CareerTile("GESTÃO DE TEMPORADA","Calendário, agenda e decisões da temporada",Color(0xFF25C45A),Modifier.weight(1f)){onAction("navigate","calendar")}
                 CareerTile("ESTATÍSTICAS","Números, desempenho e históricos",Color(0xFFB34CE0),Modifier.weight(1f)){onAction("navigate","statistics")}
             }
-            Column(Modifier.weight(1.28f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.weight(.72f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 CareerTile("COMPETIÇÕES","Classificação da última competição selecionada",Color(0xFFFFC400),Modifier.weight(1f)){onAction("navigate","competitions")}
                 CareerTile("NOTÍCIAS","Acompanhe os acontecimentos do mundo do futebol",Color(0xFFFF4038),Modifier.weight(1f)){onAction("navigate","news")}
             }
