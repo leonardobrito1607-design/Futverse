@@ -233,3 +233,9 @@ if "SUAS CARREIRAS" in s and "CircleShape" in s and "Brush.verticalGradient" in 
     saves.write_text(s, encoding="utf-8")
 else:
     raise SystemExit("Premium save picker transformation did not fully apply")
+
+# Imports required by the stadium-pitch hero artwork.
+l = launcher.read_text(encoding="utf-8")
+l = l.replace("import androidx.compose.foundation.background\n", "import androidx.compose.foundation.Canvas\nimport androidx.compose.foundation.background\n")
+l = l.replace("import androidx.compose.ui.graphics.Color\n", "import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.drawscope.Stroke\n")
+launcher.write_text(l, encoding="utf-8")
