@@ -18,4 +18,6 @@ assert.match(sections,/animateContentSize\(\)/);
 assert.match(sections,/Modifier\.clickable/);
 assert.match(sections,/LazyColumn/);
 assert.match(host,/Crossfade\(targetState = screen/);
+const gradle = fs.readFileSync(path.join(root,'android/app/build.gradle.kts'),'utf8');
+assert.match(gradle,/androidx\\.compose\\.animation:animation/);
 console.log('Native sports-game visual polish and route-transition contracts passed.');
