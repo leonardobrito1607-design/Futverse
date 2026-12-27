@@ -116,7 +116,7 @@ assert.equal(api.action('navigate', 'integrity'), true);
 assert.equal(api.action('navigate', 'statistics'), true);
 assert.equal(bridged.at(-1).route, 'statistics');
 assert.equal(bridged.at(-1).data.title, 'Estatísticas');
-assert.equal(context.currentView, 'integrity');
+assert.equal(context.currentView, 'statistics');
 assert.equal(api.action('navigate', 'unknown'), false);
 
 const leagueDetail = vm.runInContext('nativeCareerSectionSnapshot("competition-detail","","brA")', context);
