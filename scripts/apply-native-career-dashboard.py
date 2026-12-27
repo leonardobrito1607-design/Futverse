@@ -18,12 +18,21 @@ api = r"""
       if(group)competitionPreview=(group.standings||[]).slice(0,6).map((row,index)=>({title:(index+1)+'. '+row.name,detail:String(row.pts||0)+' pts • '+String(row.p||0)+' J'}));
       else competitionPreview=(result?.rounds||[]).slice(-1).flatMap(round=>(round.matches||[]).slice(0,6).map(match=>({title:String(match.a||'')+'  '+String(match.h??'—')+' × '+String(match.v??'—')+'  '+String(match.b||''),detail:String(round.name||'Última fase')})));
     }
+    const latestEvent=(world.events||[]).slice(-1)[0]||null;
+    const latestMatch=(state.history||[]).slice(-1)[0]||null;
+    let newsPreview='Acompanhe os acontecimentos da sua carreira';
+    if(latestEvent)newsPreview=String(latestEvent.title||latestEvent.type||'Movimentação no mundo do futebol');
+    else if(latestMatch){
+      const home=String(latestMatch.a||''),away=String(latestMatch.b||''),hs=Number(latestMatch.h),as=Number(latestMatch.v);
+      const winner=hs>as?home:(as>hs?away:'');
+      newsPreview=winner?winner+' vence '+(winner===home?away:home):home+' e '+away+' empatam';
+    }
     return {season:s.season,clubs:globalClubDirectory().length,competitions:s.competitions,matches:s.matches,
       leaguesCompleted:competitions.filter(c=>c.type==='league'&&isLeagueComplete(c)).length,leaguesTotal:competitions.filter(c=>c.type==='league').length,cupsTotal:cups.length,
       cupsActive:cups.filter(c=>state.cupResults[c.id]?.season===state.season&&!state.cupResults[c.id]?.winner&&state.cupResults[c.id]?.rounds?.length).length,
       cupsCompleted:cups.filter(c=>state.cupResults[c.id]?.season===state.season&&state.cupResults[c.id]?.winner).length,
       managers:Object.keys(world.managers||{}).length,players:(world.players||[]).length,transfers:Number(world.totals?.transfers)||0,
-      lastCompetitionId:lastCompetition?String(lastCompetition.id):'',lastCompetitionName:lastCompetition?competitionDisplayName(lastCompetition):'Nenhuma competição selecionada',competitionPreview,
+      lastCompetitionId:lastCompetition?String(lastCompetition.id):'',lastCompetitionName:lastCompetition?competitionDisplayName(lastCompetition):'Nenhuma competição selecionada',competitionPreview,newsPreview,
       upcoming:upcoming.map(m=>({home:m.a,away:m.b,competition:m.comp.name,round:m.round,group:m.group||''})),
       recent:recent.map(m=>({home:m.a,away:m.b,homeScore:m.h,awayScore:m.v,competition:m.comp,round:m.round}))};
   }
@@ -71,7 +80,7 @@ import org.json.JSONObject
 data class CareerFixtureUi(val title: String, val detail: String)
 data class CareerDashboardUi(val season:Int,val clubs:Int,val competitions:Int,val matches:Int,
     val leaguesCompleted:Int,val leaguesTotal:Int,val cupsActive:Int,val managers:Int,val players:Int,val transfers:Int,
-    val lastCompetitionId:String,val lastCompetitionName:String,val competitionPreview:List<CareerFixtureUi>,
+    val lastCompetitionId:String,val lastCompetitionName:String,val competitionPreview:List<CareerFixtureUi>,val newsPreview:String,
     val upcoming:List<CareerFixtureUi>,val recent:List<CareerFixtureUi>) {
     companion object {
         fun fromJson(raw:String):CareerDashboardUi {
@@ -87,7 +96,7 @@ data class CareerDashboardUi(val season:Int,val clubs:Int,val competitions:Int,v
             val preview=(0 until table.length()).map{i->table.getJSONObject(i).let{x->CareerFixtureUi(x.optString("title"),x.optString("detail"))}}
             return CareerDashboardUi(o.optInt("season",2027),o.optInt("clubs"),o.optInt("competitions"),o.optInt("matches"),
                 o.optInt("leaguesCompleted"),o.optInt("leaguesTotal"),o.optInt("cupsActive"),o.optInt("managers"),o.optInt("players"),o.optInt("transfers"),
-                o.optString("lastCompetitionId"),o.optString("lastCompetitionName","Nenhuma competição selecionada"),preview,list("upcoming",false),list("recent",true))
+                o.optString("lastCompetitionId"),o.optString("lastCompetitionName","Nenhuma competição selecionada"),preview,o.optString("newsPreview","Acompanhe os acontecimentos da sua carreira"),list("upcoming",false),list("recent",true))
         }
     }
 }
@@ -115,7 +124,7 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
             }
             Row(Modifier.fillMaxWidth().weight(2.2f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.weight(.95f).fillMaxHeight()){CareerCompetitionPanel(data,lime,{onAction("open-detail","competitions|"+data.lastCompetitionId)},{onAction("navigate","competitions")})}
-                CareerTile("NOTÍCIAS",data.recent.firstOrNull()?.title ?: "Resultados e acontecimentos da carreira","GIRO DO FUTEBOL","▤",lime,Modifier.weight(1.05f)){onAction("navigate","news")}
+                CareerTile("NOTÍCIAS",data.newsPreview,"GIRO DO FUTEBOL","▤",lime,Modifier.weight(1.05f)){onAction("navigate","news")}
             }
             Row(Modifier.fillMaxWidth().weight(.9f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 CareerTile("ESTATÍSTICAS",data.matches.toString()+" partidas • "+data.players+" jogadores","DADOS DA CARREIRA","▥",lime,Modifier.weight(.95f)){onAction("navigate","statistics")}

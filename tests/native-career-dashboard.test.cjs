@@ -35,7 +35,8 @@ const context = {
     livingWorld: {
       managers: { santos: {}, palmeiras: {} },
       players: [{ name: 'Promessa A' }, { name: 'Promessa B' }, { name: 'Promessa C' }],
-      totals: { transfers: 17 }
+      totals: { transfers: 17 },
+      events: [{ title: 'Santos anuncia reforço', detail: 'Movimentação no mercado.' }]
     }
   },
   competitions: [
@@ -75,6 +76,7 @@ assert.deepEqual(snapshot, {
     { title: '1. Santos', detail: '20 pts • 8 J' },
     { title: '2. Palmeiras', detail: '17 pts • 8 J' }
   ],
+  newsPreview: 'Santos anuncia reforço',
   upcoming: [{ home: 'Santos', away: 'Flamengo', competition: 'Brasileirão', round: 9, group: '' }],
   recent: [
     { home: 'Santos', away: 'Corinthians', homeScore: 1, awayScore: 1, competition: 'Paulistão', round: 4 },
@@ -95,6 +97,7 @@ assert.match(screen, /fun NativeCareerDashboardScreen/);
 assert.match(screen, /CONTINUAR \/ AVANÇAR/);
 for (const panel of ['GESTÃO DE TEMPORADA','CALENDÁRIO','COMPETIÇÕES','NOTÍCIAS','ESTATÍSTICAS','FORÇA \/ CLASSIFICAÇÃO']) assert.ok(screen.includes(panel), 'missing '+panel);
 assert.match(screen,/CareerCompetitionPanel/);
+assert.match(screen,/data\.newsPreview/);
 assert.match(screen,/open-detail/);
 assert.match(screen,/competitions\|\"\+data\.lastCompetitionId/);
 assert.match(screen,/DropdownMenuItem/);
