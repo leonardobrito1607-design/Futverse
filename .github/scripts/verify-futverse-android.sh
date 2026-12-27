@@ -22,6 +22,7 @@ fi
 
 adb install -r "$FUTVERSE_APK"
 adb shell am force-stop com.futverse.app || true
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell monkey -p com.futverse.app 1
 
@@ -50,21 +51,21 @@ adb shell screencap -p /sdcard/futverse-startup.png
 adb pull /sdcard/futverse-startup.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-startup.png"
 
-# The Pixel 6 API 35 emulator can show transient Android system overlays.
-# Dismiss the immersive confirmation and, if present, the Pixel Launcher ANR prompt.
-# These taps target only the system-overlay areas, away from Futverse's JOGAR button.
-adb shell input tap 1700 400 || true
-sleep 2
-adb shell input tap 1260 667 || true
-sleep 3
+# Capture a clean launcher frame, then exercise the native launcher -> save selection flow.
+adb shell screencap -p /sdcard/futverse-launcher-clear.png
+adb pull /sdcard/futverse-launcher-clear.png "$DIAG_DIR/"
+test -s "$DIAG_DIR/futverse-launcher-clear.png"
 
-# Exercise the native launcher -> save selection -> launcher flow.
-# Emulator profile is 2400x1080; coordinates are centered on the visible Compose actions.
+# Emulator profile is 2400x1080; this point is centered on the JOGAR button.
 adb shell input tap 570 430
 sleep 5
 adb shell screencap -p /sdcard/futverse-save-selection.png
 adb pull /sdcard/futverse-save-selection.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-save-selection.png"
+if cmp -s "$DIAG_DIR/futverse-launcher-clear.png" "$DIAG_DIR/futverse-save-selection.png"; then
+  echo "JOGAR did not change the native screen."
+  exit 1
+fi
 
 adb shell input tap 190 126
 sleep 3
