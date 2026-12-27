@@ -163,6 +163,10 @@ assert.match(screen, /"Notícias" to "news"/);
 assert.match(screen, /onSearch\(query\)/);
 assert.match(screen, /VISÃO GERAL/);
 assert.match(screen, /news/);
+assert.match(screen, /newsCategory/);
+assert.match(screen, /MUNDO VIVO/);
+assert.match(screen, /visibleItems/);
+assert.match(screen, /Nenhuma notícia nesta categoria/);
 
 assert.match(screen, /onOpen:\(String,String\)->Unit/);
 assert.match(screen, /Modifier.clickable/);
