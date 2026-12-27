@@ -76,7 +76,7 @@ assert.equal(filteredCompetitions.items[0].id, 'liberta');
 assert.equal(competitions.items.find(item => item.id === 'liberta').detail, '1 fase • concluída');
 
 
-for (const route of ['competitions','calendar','clubs','strength','news']) {
+for (const route of ['competitions','calendar','clubs','strength','news','statistics']) {
   const snapshot = vm.runInContext('nativeCareerSectionSnapshot("' + route + '")', context);
   assert.equal(snapshot.parentRoute, 'home', route + ' must return to the career dashboard');
 }
@@ -112,6 +112,9 @@ assert.equal(bridged.at(-1).data.items[0].title, 'Sport');
 assert.equal(api.action('navigate', 'home'), true);
 assert.equal(context.currentView, 'home');
 assert.equal(api.action('navigate', 'integrity'), true);
+assert.equal(api.action('navigate', 'statistics'), true);
+assert.equal(bridged.at(-1).route, 'statistics');
+assert.equal(bridged.at(-1).data.title, 'Estatísticas');
 assert.equal(context.currentView, 'integrity');
 assert.equal(api.action('navigate', 'unknown'), false);
 
@@ -161,6 +164,7 @@ assert.match(screen, /LazyColumn/);
 assert.match(screen, /LazyRow/);
 assert.match(screen, /onNavigate\(tab.second\)/);
 assert.match(screen, /"Notícias" to "news"/);
+assert.match(screen, /Estatísticas/);
 assert.match(screen, /onSearch\(query\)/);
 assert.match(screen, /VISÃO GERAL/);
 assert.match(screen, /news/);
