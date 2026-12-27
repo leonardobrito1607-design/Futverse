@@ -53,7 +53,13 @@ const context = {
   doAction: (...args) => actions.push(['legacy', ...args]),
   navigate: (...args) => actions.push(['navigate', ...args]),
   console,
-  global: {}
+  global: {},
+  localStorage: { getItem: key => key === 'futverse:last-selected-competition' ? 'league' : null, setItem: () => {} },
+  competitionDisplayName: comp => comp.name,
+  standingsFor: comp => comp.id === 'league' ? [
+    { name: 'Santos', p: 8, w: 6, d: 2, l: 0, gf: 16, ga: 4, pts: 20 },
+    { name: 'Palmeiras', p: 8, w: 5, d: 2, l: 1, gf: 12, ga: 5, pts: 17 }
+  ] : []
 };
 context.global = context;
 vm.createContext(context);
@@ -63,6 +69,12 @@ assert.deepEqual(snapshot, {
   season: 2027, clubs: 3, competitions: 4, matches: 126,
   leaguesCompleted: 1, leaguesTotal: 1, cupsTotal: 2, cupsActive: 1, cupsCompleted: 1,
   managers: 2, players: 3, transfers: 17,
+  lastCompetitionId: 'league',
+  lastCompetitionName: 'Brasileirão',
+  competitionPreview: [
+    { title: '1. Santos', detail: '20 pts • 8 J' },
+    { title: '2. Palmeiras', detail: '17 pts • 8 J' }
+  ],
   upcoming: [{ home: 'Santos', away: 'Flamengo', competition: 'Brasileirão', round: 9, group: '' }],
   recent: [
     { home: 'Santos', away: 'Corinthians', homeScore: 1, awayScore: 1, competition: 'Paulistão', round: 4 },
@@ -75,29 +87,25 @@ assert.equal(context.FutverseNativeCareer.action('simulate-season', null), true)
 assert.deepEqual(actions.pop(), ['legacy', 'finish-season']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'clubs'), true);
 assert.deepEqual(actions.pop(), ['navigate', 'clubs']);
+assert.equal(context.FutverseNativeCareer.action('navigate', 'management'), true);
+assert.deepEqual(actions.pop(), ['navigate', 'management']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'unknown'), false);
 
 assert.match(screen, /fun NativeCareerDashboardScreen/);
 assert.match(screen, /CONTINUAR \/ AVANÇAR/);
-assert.match(screen, /GESTÃO DE TEMPORADA/);
-assert.match(screen, /COMPETIÇÕES/);
-assert.match(screen, /NOTÍCIAS/);
-assert.match(screen, /ESTATÍSTICAS/);
-assert.match(screen, /FORÇA \/ CLASSIFICAÇÃO/);
-assert.match(screen, /CLUBES/);
-assert.match(screen, /Color\(0xFF25C45A\)/);
-assert.match(screen, /Color\(0xFF087EFF\)/);
-assert.match(screen, /Color\(0xFFFFC400\)/);
-assert.match(screen, /Color\(0xFFFF4038\)/);
-assert.match(screen, /Color\(0xFFB34CE0\)/);
-assert.match(screen, /Color\(0xFFF4F5F7\)/);
-assert.match(screen, /onAction\("simulate-all",null\)/);
-assert.match(screen, /Brush\.linearGradient/);
-assert.match(screen, /RoundedCornerShape\(17\.dp\)/);
-assert.match(screen, /CONTINUAR \/ AVANÇAR/);
-assert.match(screen, /Modifier.weight\(\.72f\)/);
-assert.match(screen, /Modifier.weight\(1f\)/);
-assert.match(screen, /Button\(onClick=\{onAction\("simulate-all",null\)\}/);
+for (const panel of ['GESTÃO DE TEMPORADA','CALENDÁRIO','COMPETIÇÕES','NOTÍCIAS','ESTATÍSTICAS','FORÇA \/ CLASSIFICAÇÃO']) assert.ok(screen.includes(panel), 'missing '+panel);
+assert.match(screen,/CareerCompetitionPanel/);
+assert.match(screen,/DropdownMenuItem/);
+assert.match(screen,/Abrir última classificação/);
+assert.match(screen,/Todas as competições/);
+assert.match(screen,/data\.lastCompetitionName/);
+assert.match(screen,/data\.competitionPreview/);
+assert.match(screen,/Color\(0xFF25C45A\)/);
+assert.match(screen,/Brush\.linearGradient/);
+assert.match(screen,/RoundedCornerShape\(17\.dp\)/);
+assert.ok(screen.includes('weight(.9f)'),'top and bottom panels must be shorter');
+assert.ok(screen.includes('weight(2.2f)'),'middle panels must be taller');
+assert.match(screen,/Button\(onClick=\{onAction\("simulate-all",null\)\}/);
 assert.match(html, /if\(action==='finish-season'\)/);
 assert.match(html, /const result=finishSeason\(\)/);
 assert.ok(screen.includes('CareerDashboardUi(o.optInt'));

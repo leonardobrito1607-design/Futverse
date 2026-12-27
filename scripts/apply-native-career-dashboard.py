@@ -9,20 +9,29 @@ api = r"""
   function nativeCareerDashboardSnapshot(){
     const s=stats(),world=state.livingWorld||{},upcoming=nextFixturesPreview(6),recent=(state.history||[]).slice(-6).reverse();
     const cups=competitions.filter(c=>c.type==='cup'&&c.kind==='domestic');
+    let lastCompetitionId='';try{lastCompetitionId=localStorage.getItem('futverse:last-selected-competition')||'';}catch(error){}
+    const lastCompetition=competitions.find(c=>String(c.id)===String(lastCompetitionId))||null;
+    let competitionPreview=[];
+    if(lastCompetition&&lastCompetition.type==='league')competitionPreview=standingsFor(lastCompetition).slice(0,6).map((row,index)=>({title:(index+1)+'. '+row.name,detail:String(row.pts||0)+' pts • '+String(row.p||0)+' J'}));
+    else if(lastCompetition){
+      const result=state.cupResults?.[lastCompetition.id],group=(result?.groups||[]).find(item=>(item.standings||[]).length);
+      if(group)competitionPreview=(group.standings||[]).slice(0,6).map((row,index)=>({title:(index+1)+'. '+row.name,detail:String(row.pts||0)+' pts • '+String(row.p||0)+' J'}));
+      else competitionPreview=(result?.rounds||[]).slice(-1).flatMap(round=>(round.matches||[]).slice(0,6).map(match=>({title:String(match.a||'')+'  '+String(match.h??'—')+' × '+String(match.v??'—')+'  '+String(match.b||''),detail:String(round.name||'Última fase')})));
+    }
     return {season:s.season,clubs:globalClubDirectory().length,competitions:s.competitions,matches:s.matches,
-      leaguesCompleted:competitions.filter(c=>c.type==='league'&&isLeagueComplete(c)).length,
-      leaguesTotal:competitions.filter(c=>c.type==='league').length,cupsTotal:cups.length,
+      leaguesCompleted:competitions.filter(c=>c.type==='league'&&isLeagueComplete(c)).length,leaguesTotal:competitions.filter(c=>c.type==='league').length,cupsTotal:cups.length,
       cupsActive:cups.filter(c=>state.cupResults[c.id]?.season===state.season&&!state.cupResults[c.id]?.winner&&state.cupResults[c.id]?.rounds?.length).length,
       cupsCompleted:cups.filter(c=>state.cupResults[c.id]?.season===state.season&&state.cupResults[c.id]?.winner).length,
       managers:Object.keys(world.managers||{}).length,players:(world.players||[]).length,transfers:Number(world.totals?.transfers)||0,
+      lastCompetitionId:lastCompetition?String(lastCompetition.id):'',lastCompetitionName:lastCompetition?competitionDisplayName(lastCompetition):'Nenhuma competição selecionada',competitionPreview,
       upcoming:upcoming.map(m=>({home:m.a,away:m.b,competition:m.comp.name,round:m.round,group:m.group||''})),
       recent:recent.map(m=>({home:m.a,away:m.b,homeScore:m.h,awayScore:m.v,competition:m.comp,round:m.round}))};
   }
   global.FutverseNativeCareer={snapshot:nativeCareerDashboardSnapshot,action:(action,value)=>{
     if(action==='simulate-all'){doAction('simulate-all');return true;}
     if(action==='simulate-season'){doAction('finish-season');return true;}
-    if(['calendar','competitions','clubs','strength','save'].includes(value)){navigate(value);return true;}return false;
-  }};
+    if(['management','calendar','competitions','clubs','strength','news','statistics','save'].includes(value)){navigate(value);return true;}return false;
+  }};;
 """
 for path in html_files:
     text = path.read_text(encoding="utf-8")
@@ -63,56 +72,78 @@ import org.json.JSONObject
 data class CareerFixtureUi(val title: String, val detail: String)
 data class CareerDashboardUi(val season:Int,val clubs:Int,val competitions:Int,val matches:Int,
     val leaguesCompleted:Int,val leaguesTotal:Int,val cupsActive:Int,val managers:Int,val players:Int,val transfers:Int,
+    val lastCompetitionId:String,val lastCompetitionName:String,val competitionPreview:List<CareerFixtureUi>,
     val upcoming:List<CareerFixtureUi>,val recent:List<CareerFixtureUi>) {
     companion object {
         fun fromJson(raw:String):CareerDashboardUi {
             val o=JSONObject(raw)
-            fun list(key:String, recent:Boolean):List<CareerFixtureUi> {
+            fun list(key:String,recent:Boolean):List<CareerFixtureUi> {
                 val a=o.optJSONArray(key)?:JSONArray()
-                return (0 until a.length()).map { i -> a.getJSONObject(i).let { x ->
+                return (0 until a.length()).map{i->a.getJSONObject(i).let{x->
                     if(recent) CareerFixtureUi("${x.optString("home")}  ${x.optString("homeScore","—")} × ${x.optString("awayScore","—")}  ${x.optString("away")}",x.optString("competition"))
                     else CareerFixtureUi("${x.optString("home")}  ×  ${x.optString("away")}","${x.optString("competition")} • Rodada ${x.optInt("round")}" + if(x.optString("group").isBlank()) "" else " • ${x.optString("group")}")
-                } }
+                }}
             }
+            val table=o.optJSONArray("competitionPreview")?:JSONArray()
+            val preview=(0 until table.length()).map{i->table.getJSONObject(i).let{x->CareerFixtureUi(x.optString("title"),x.optString("detail"))}}
             return CareerDashboardUi(o.optInt("season",2027),o.optInt("clubs"),o.optInt("competitions"),o.optInt("matches"),
                 o.optInt("leaguesCompleted"),o.optInt("leaguesTotal"),o.optInt("cupsActive"),o.optInt("managers"),o.optInt("players"),o.optInt("transfers"),
-                list("upcoming",false),list("recent",true))
+                o.optString("lastCompetitionId"),o.optString("lastCompetitionName","Nenhuma competição selecionada"),preview,list("upcoming",false),list("recent",true))
         }
     }
 }
 
 @Composable
 fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)->Unit,onMenu:()->Unit) {
-    val bg=Color(0xFF070B12)
-    val lime=Color(0xFF69E66E)
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101B25),bg,Color(0xFF05080D)))).padding(horizontal=24.dp, vertical=14.dp)) {
+    val lime=Color(0xFF25C45A)
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101D28),Color(0xFF071018),Color(0xFF05090E)))).padding(horizontal=20.dp,vertical=12.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
             Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 Text("FUTVERSE  /  CARREIRA",color=lime,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp)
-                Text("Central da carreira",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Black)
-                Text("TEMPORADA ${data.season}   •   ${data.clubs} CLUBES   •   ${data.competitions} COMPETIÇÕES",color=Color(0xFF9EADBA),fontSize=9.sp,fontWeight=FontWeight.SemiBold,letterSpacing=.7.sp)
+                Text("Central da carreira",color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Black)
+                Text("TEMPORADA " + data.season + " • " + data.clubs + " CLUBES • " + data.competitions + " COMPETIÇÕES",color=Color(0xFF9EADBA),fontSize=9.sp,fontWeight=FontWeight.SemiBold)
             }
-            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick=onMenu,colors=ButtonDefaults.outlinedButtonColors(contentColor=Color(0xFFDCE7EC)),border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFF334452)),shape=RoundedCornerShape(11.dp),contentPadding=PaddingValues(horizontal=16.dp,vertical=10.dp)) { Text("‹  MENU",fontSize=10.sp,fontWeight=FontWeight.Bold) }
-                Button(onClick={onAction("simulate-all",null)},colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF55D95F),contentColor=Color(0xFF06110A)),shape=RoundedCornerShape(12.dp),contentPadding=PaddingValues(horizontal=24.dp,vertical=13.dp)) {
-                    Text("▶   CONTINUAR / AVANÇAR",fontSize=12.sp,fontWeight=FontWeight.Black,letterSpacing=.4.sp)
-                }
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                OutlinedButton(onClick=onMenu,colors=ButtonDefaults.outlinedButtonColors(contentColor=Color(0xFFDCE7EC)),border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFF334452)),shape=RoundedCornerShape(11.dp),contentPadding=PaddingValues(horizontal=15.dp,vertical=9.dp)){Text("‹  MENU",fontSize=10.sp,fontWeight=FontWeight.Bold)}
+                Button(onClick={onAction("simulate-all",null)},colors=ButtonDefaults.buttonColors(containerColor=lime,contentColor=Color(0xFF06110A)),shape=RoundedCornerShape(12.dp),contentPadding=PaddingValues(horizontal=22.dp,vertical=12.dp)){Text("▶  CONTINUAR / AVANÇAR",fontSize=12.sp,fontWeight=FontWeight.Black)}
             }
         }
-        Spacer(Modifier.height(14.dp))
-        Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.weight(1f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                CareerTile("GESTÃO DE TEMPORADA","Calendário, agenda e decisões da temporada","CALENDÁRIO", "▦",Color(0xFF32D66B),Modifier.weight(1f)){onAction("navigate","calendar")}
-                CareerTile("ESTATÍSTICAS","Números, desempenho e históricos","DADOS DA CARREIRA","▥",Color(0xFFB45AE8),Modifier.weight(1f)){onAction("navigate","statistics")}
+        Spacer(Modifier.height(12.dp))
+        Column(Modifier.fillMaxWidth().weight(1f),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth().weight(.9f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                CareerTile("GESTÃO DE TEMPORADA","Decisões e visão geral da temporada","PAINEL DA TEMPORADA","⚙",lime,Modifier.weight(1f)){onAction("navigate","management")}
+                CareerTile("CALENDÁRIO",data.upcoming.firstOrNull()?.title ?: "Agenda e próximos compromissos","PRÓXIMOS JOGOS","▦",lime,Modifier.weight(1f)){onAction("navigate","calendar")}
             }
-            Column(Modifier.weight(.72f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                CareerTile("COMPETIÇÕES","Classificação da última competição selecionada","ÚLTIMA TABELA","♜",Color(0xFFFFC83D),Modifier.weight(1f)){onAction("navigate","competitions")}
-                CareerTile("NOTÍCIAS","Acontecimentos do mundo do futebol","GIRO DO FUTEBOL","▤",Color(0xFFFF554E),Modifier.weight(1f)){onAction("navigate","news")}
+            Row(Modifier.fillMaxWidth().weight(2.2f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.weight(1f).fillMaxHeight()){CareerCompetitionPanel(data,lime,{onAction("open-last-competition",data.lastCompetitionId)},{onAction("navigate","competitions")})}
+                CareerTile("NOTÍCIAS",data.recent.firstOrNull()?.title ?: "Resultados e acontecimentos da carreira","GIRO DO FUTEBOL","▤",lime,Modifier.weight(1f)){onAction("navigate","news")}
             }
-            Column(Modifier.weight(1f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                CareerTile("CLUBES","Diretório e informações dos clubes","UNIVERSO DE CLUBES","⚽",Color(0xFF258AFF),Modifier.weight(1f)){onAction("navigate","clubs")}
-                CareerTile("FORÇA / CLASSIFICAÇÃO","Ranking de clubes e, futuramente, seleções","RANKING GLOBAL","★",Color(0xFFE9F0F4),Modifier.weight(1f)){onAction("navigate","strength")}
+            Row(Modifier.fillMaxWidth().weight(.9f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                CareerTile("ESTATÍSTICAS",data.matches.toString()+" partidas • "+data.players+" jogadores","DADOS DA CARREIRA","▥",lime,Modifier.weight(1f)){onAction("navigate","statistics")}
+                CareerTile("FORÇA / CLASSIFICAÇÃO","Ranking esportivo dos "+data.clubs+" clubes cadastrados","RANKING GLOBAL","★",lime,Modifier.weight(1f)){onAction("navigate","strength")}
             }
+        }
+    }
+}
+
+@Composable
+private fun CareerCompetitionPanel(data:CareerDashboardUi,lime:Color,onOpenLast:()->Unit,onAll:()->Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val shape=RoundedCornerShape(17.dp)
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,lime.copy(alpha=.55f),shape).clickable{expanded=true}.padding(15.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
+                Column {Text("COMPETIÇÕES",color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Black);Text("ÚLTIMA CLASSIFICAÇÃO",color=lime,fontSize=8.sp,fontWeight=FontWeight.Bold)}
+                Text("⋮",Modifier.clickable{expanded=true}.padding(horizontal=8.dp),color=Color.White,fontSize=22.sp)
+            }
+            Text(data.lastCompetitionName,color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold,maxLines=1)
+            if(data.competitionPreview.isEmpty()) Box(Modifier.fillMaxWidth().weight(1f),contentAlignment=Alignment.Center){Text("Selecione uma competição para fixar sua classificação aqui.",color=Color(0xFF9EADBA),fontSize=10.sp)}
+            else data.competitionPreview.take(6).forEach{row->Row(Modifier.fillMaxWidth().background(Color(0xFF0B151E),RoundedCornerShape(7.dp)).padding(horizontal=9.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically){Text(row.title,color=Color(0xFFF1F5F8),fontSize=10.sp,fontWeight=FontWeight.SemiBold,maxLines=1,modifier=Modifier.weight(1f));Text(row.detail,color=lime,fontSize=8.sp,fontWeight=FontWeight.Bold,maxLines=1)}}
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text("TOQUE PARA VER OPÇÕES",color=Color(0xFF8294A3),fontSize=8.sp,fontWeight=FontWeight.Bold);Text("ABRIR →",color=lime,fontSize=9.sp,fontWeight=FontWeight.Black)}
+        }
+        DropdownMenu(expanded=expanded,onDismissRequest={expanded=false},modifier=Modifier.align(Alignment.TopStart)){
+            DropdownMenuItem(text={Text("Abrir última classificação")},enabled=data.lastCompetitionId.isNotBlank(),onClick={expanded=false;onOpenLast()})
+            DropdownMenuItem(text={Text("Todas as competições")},onClick={expanded=false;onAll()})
         }
     }
 }
@@ -302,6 +333,10 @@ if "onCareerDashboardAction(String action" not in s:
             current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;api.action('simulate-season',null);return true;})()",result->{
                 if("false".equals(result))Toast.makeText(this,"Não foi possível simular a temporada.",Toast.LENGTH_LONG).show();
             });
+            return;
+        }
+        if("open-last-competition".equals(action)&&value!=null&&!value.isEmpty()){
+            current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;return api.action('open-detail','competitions',"+org.json.JSONObject.quote(value)+");})()",null);
             return;
         }
         if("navigate".equals(action)&&value!=null){
