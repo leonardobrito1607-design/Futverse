@@ -30,8 +30,12 @@ old = """  function applyDynamicPotential(world) {
 """
 new = """  function applyDynamicPotential(world) {
     const version=Number(world.potentialVersion)||0;
-    if(version>0 && version<3) {
-      for(const player of world.players||[]) player.dynamicPotentialAssigned=true;
+    if(version<3) {
+      // A pre-V3 world is an existing save unless it was created by the V3 initializer.
+      // Preserve every stored potential; only future arrivals receive the new assignment.
+      for(const player of world.players||[]) {
+        if(player && Number.isFinite(Number(player.potential))) player.dynamicPotentialAssigned=true;
+      }
       world.potentialVersion=3;
       return 0;
     }
@@ -65,6 +69,8 @@ def once(old_text, new_text, label):
     if s.count(old_text) != 1: raise SystemExit(f"V3: anchor mismatch: {label}")
     s=s.replace(old_text,new_text,1)
 
+once("world = state.livingWorld = { version:VERSION, seed:createCareerSeed(state), potentialVersion:0,",
+     "world = state.livingWorld = { version:VERSION, seed:createCareerSeed(state), potentialVersion:3,","new career potential version");
 once("    ensureSquads(world,state,competitions,season,regions);\n    return world;",
      "    ensureSquads(world,state,competitions,season,regions);\n    applyDynamicPotential(world);\n    return world;","ensure")
 once("    const generated=generateYouth(world,state,competitions,season,random);\n    const managerChanges=",

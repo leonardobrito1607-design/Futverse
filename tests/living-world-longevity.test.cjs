@@ -33,7 +33,7 @@ assert.equal(new Set(world.players.map(p=>p.id)).size,world.players.length);
 for(const p of world.players) {
   assert.ok(p.age>=16 && p.age<=35);
   assert.ok(p.overall>=20 && p.overall<=99);
-  assert.ok(p.potential>=p.overall && p.potential<=96);
+  assert.ok(p.potential>=p.overall && p.potential<=99);
   assert.ok(clubs.includes(p.club));
 }
 state.season--;

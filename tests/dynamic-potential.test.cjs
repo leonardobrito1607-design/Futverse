@@ -4,7 +4,7 @@ const Engine=require('../living-world-engine.js');
 const fs=require('node:fs');
 const path=require('node:path');
 function career(seed){
- const state={season:2027,careerSeed:seed,profiles:{Clube:{strength:70,academy:60}},standings:{liga:[{name:'Clube',p:0,pts:0,gf:0,ga:0}]},livingWorld:{version:1,seed:'career-'+seed,potentialVersion:0,initializedSeason:2027,lastProcessedSeason:null,clubs:['Clube'],managers:{},players:[{id:'p123',name:'Estêvão',club:'Clube',birthSeason:2027,ageAtBirth:18,age:18,position:'PE',nationality:'Brasil',overall:78,potential:97,value:2,contractYears:3,status:'professional',createdSeason:2027,apps:0,goals:0,assists:0,generated:false}],transfers:[],managerHistory:[],news:[],seasons:[],retiredPlayers:0,totals:{generated:0,transfers:0,managerChanges:0,retirements:0}}};
+ const state={season:2027,careerSeed:seed,profiles:{Clube:{strength:70,academy:60}},standings:{liga:[{name:'Clube',p:0,pts:0,gf:0,ga:0}]},livingWorld:{version:1,seed:'career-'+seed,potentialVersion:3,initializedSeason:2027,lastProcessedSeason:null,clubs:['Clube'],managers:{},players:[{id:'p123',name:'Estêvão',club:'Clube',birthSeason:2027,ageAtBirth:18,age:18,position:'PE',nationality:'Brasil',overall:78,potential:97,value:2,contractYears:3,status:'professional',createdSeason:2027,apps:0,goals:0,assists:0,generated:false}],transfers:[],managerHistory:[],news:[],seasons:[],retiredPlayers:0,totals:{generated:0,transfers:0,managerChanges:0,retirements:0}}};
  Engine.ensure(state,[{id:'liga',type:'league',region:'Brasil',teams:['Clube']}]);
  return {state,player:state.livingWorld.players.find(p=>p.id==='p123'),manager:state.livingWorld.managers.Clube};
 }
@@ -15,6 +15,9 @@ function legacyCareer(){
  return state;
 }
 const legacyA=legacyCareer(),legacyB=legacyCareer();
+assert.equal(legacyA.livingWorld.players.find(p=>p.id==='p123').potential,97,'legacy save without potentialVersion must preserve the stored potential');
+assert.equal(legacyA.livingWorld.players.find(p=>p.id==='p123').dynamicPotentialAssigned,true,'legacy players must be marked preserved');
+assert.equal(legacyB.livingWorld.players.find(p=>p.id==='p123').potential,97,'each legacy career must preserve its own stored potential');
 assert.notEqual(legacyA.livingWorld.seed,'FUTVERSE-LIVING-WORLD-V1','legacy saves must migrate away from the shared seed');
 assert.notEqual(legacyA.livingWorld.seed,legacyB.livingWorld.seed,'different legacy careers must receive distinct seeds');
 assert.equal(legacyA.livingWorld.players.find(p=>p.id==='p123').overall,78,'legacy player OVR must remain unchanged');
@@ -59,11 +62,11 @@ assert.equal(v1State.livingWorld.potentialVersion,2,'existing v1 save must be ma
 
 const weakPotentials=[];
 for(let i=0;i<500;i++){
- const s={season:2027,profiles:{Clube:{strength:65}},livingWorld:{version:1,seed:'weak-'+i,potentialVersion:0,initializedSeason:2027,lastProcessedSeason:null,clubs:['Clube'],managers:{},players:[{id:'segovinha',name:'Segovinha',club:'Clube',age:22,overall:65,potential:95,position:'PE',nationality:'Brasil',status:'professional',apps:0,goals:0,assists:0}],transfers:[],managerHistory:[],news:[],seasons:[],retiredPlayers:0,totals:{generated:0,transfers:0,managerChanges:0,retirements:0}}};
+ const s={season:2027,profiles:{Clube:{strength:65}},livingWorld:{version:1,seed:'weak-'+i,potentialVersion:3,initializedSeason:2027,lastProcessedSeason:null,clubs:['Clube'],managers:{},players:[{id:'segovinha',name:'Segovinha',club:'Clube',age:22,overall:65,potential:95,position:'PE',nationality:'Brasil',status:'professional',apps:0,goals:0,assists:0}],transfers:[],managerHistory:[],news:[],seasons:[],retiredPlayers:0,totals:{generated:0,transfers:0,managerChanges:0,retirements:0}}};
  Engine.ensure(s,[{id:'liga',type:'league',region:'Brasil',teams:['Clube']}]);
  weakPotentials.push(s.livingWorld.players.find(p=>p.id==='segovinha').potential);
 }
-assert.ok(weakPotentials.some(p=>p===68||p===73||p<74),'a low-OVR player must sometimes receive a modest 68–73 ceiling');
+assert.ok(weakPotentials.some(p=>p>=65&&p<=73),'a low-OVR player must sometimes receive a modest 65–73 ceiling');
 assert.ok(weakPotentials.some(p=>p>=90),'a low-OVR player must sometimes receive an elite ceiling');
 
 const serviceWorker=fs.readFileSync(path.join(__dirname,'..','pwa','service-worker.js'),'utf8');
