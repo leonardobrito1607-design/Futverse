@@ -152,7 +152,7 @@ host.write_text(h, encoding="utf-8")
 gradle = root / "android/app/build.gradle.kts"
 g = gradle.read_text(encoding="utf-8")
 animation_dependency = '    implementation("androidx.compose.animation:animation")'
-lifecycle_dependency = '    implementation("androidx.lifecycle:lifecycle-runtime-android:2.8.7")'
+lifecycle_dependency = '    implementation("androidx.lifecycle:lifecycle-runtime:2.8.7")'
 if animation_dependency not in g:
     anchor = '    implementation("androidx.compose.material3:material3")'
     if g.count(anchor) != 1: raise SystemExit("Unknown Compose dependency insertion point")
