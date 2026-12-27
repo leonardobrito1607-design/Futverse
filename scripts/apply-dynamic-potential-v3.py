@@ -75,6 +75,27 @@ if "function applyDynamicPotential(world)" not in s:
     once(rng_anchor, rng_anchor + seed_code, "career seed and V3 assignment functions")
 
     once(
+        "  function makeManager(club, season, sequence) {\\n    const random = rng(`manager|${club}|${season}|${sequence}`);",
+        "  function makeManager(club, season, sequence, careerSeed) {\\n    const random = rng('manager|' + (careerSeed || 'FUTVERSE-MANAGER') + '|' + club + '|' + season + '|' + sequence);",
+        "career-specific manager generation"
+    )
+    once(
+        "world.managers[club] = makeManager(club, season, 0);",
+        "world.managers[club] = makeManager(club, season, 0, world.seed);",
+        "initial manager career seed"
+    )
+    once(
+        "if (!manager) manager = world.managers[club] = makeManager(club,season,0);",
+        "if (!manager) manager = world.managers[club] = makeManager(club,season,0,world.seed);",
+        "missing manager career seed"
+    )
+    once(
+        "const replacement = makeManager(club,season,previous.changes+1);",
+        "const replacement = makeManager(club,season,previous.changes+1,world.seed);",
+        "replacement manager career seed"
+    )
+
+    once(
         "world = state.livingWorld = { version:VERSION, seed:'FUTVERSE-LIVING-WORLD-V1', initializedSeason:",
         "world = state.livingWorld = { version:VERSION, seed:createCareerSeed(state), potentialVersion:3, initializedSeason:",
         "new world seed and potential version"
