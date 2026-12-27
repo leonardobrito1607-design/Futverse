@@ -7,16 +7,26 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 api = r"""
   function nativeCareerSectionSnapshot(route, query='', entity='', parent=''){
     const q=normalizeName(String(query||''));
-    const titleMap={competitions:'Competições',calendar:'Calendário',clubs:'Diretório de clubes',strength:'Força e evolução',news:'Central de notícias','competition-detail':'Detalhes da competição','club-detail':'Perfil do clube'};
+    const titleMap={competitions:'Competições',calendar:'Calendário',clubs:'Diretório de clubes',strength:'Força e evolução',news:'Central de notícias',statistics:'Estatísticas','competition-detail':'Detalhes da competição','club-detail':'Perfil do clube'};
     const subtitleMap={
       competitions:'Ligas, copas e torneios do banco de dados da carreira.',
       calendar:'Próximos compromissos dos calendários das ligas.',
       clubs:'Clubes oficiais e suas competições cadastradas.',
       strength:'Ranking esportivo calculado pelo motor atual de força dos elencos.',
-      news:'Acontecimentos confirmados da carreira, organizados em uma central editorial.'
+      news:'Acontecimentos confirmados da carreira, organizados em uma central editorial.',
+      statistics:'Resumo estatístico calculado a partir dos dados atuais da carreira.'
     };
     let items=[],total=0;
-    if(route==='competition-detail'){
+    if(route==='statistics'){
+      const summary=stats(),directory=globalClubDirectory(),recent=(state.history||[]).slice(-12).reverse();
+      items=[
+        {id:'clubs',title:'Clubes cadastrados',subtitle:'Clubes presentes no universo desta carreira',tag:String(directory.length),detail:'Diretório atual'},
+        {id:'competitions',title:'Competições',subtitle:'Competições registradas no simulador',tag:String(summary.competitions||0),detail:'Temporada '+state.season},
+        {id:'matches',title:'Partidas simuladas',subtitle:'Jogos contabilizados pelo motor',tag:String(summary.matches||0),detail:'Histórico global'},
+        ...recent.map((match,index)=>({id:'match-'+index,title:match.a+'  '+match.h+' × '+match.v+'  '+match.b,subtitle:String(match.comp||'Competição'),tag:'Resultado',detail:'Temporada '+(match.season||state.season)}))
+      ];
+      total=items.length;
+    }else if(route==='competition-detail'){
       const comp=competitions.find(c=>c.id===entity);
       if(!comp)return {route,title:'Competição não encontrada',subtitle:'Registro indisponível nesta carreira.',season:state.season,total:0,parentRoute:'competitions',items:[]};
       const progress=progressFor(comp),rows=[];
@@ -145,7 +155,7 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
         source = source.replace(anchor, api + anchor)
     if "action:(action,value,entity)=>{" not in source:
         source = source.replace("action:(action,value)=>{","action:(action,value,entity)=>{")
-    old = "    if(['calendar','competitions','clubs','strength','news','save'].includes(value)){navigate(value);return true;}return false;"
+    old = "    if(['calendar','competitions','clubs','strength','news','statistics','save'].includes(value)){navigate(value);return true;}return false;"
     legacy_old = "    if(['calendar','competitions','clubs','strength','save'].includes(value)){navigate(value);return true;}return false;"
     new = """    if(action==='navigate'&&['home','integrity'].includes(value)){navigate(value);return true;}\n    if(action==='open-detail'&&['competitions','clubs','strength'].includes(value)&&entity){
       const route=value==='competitions'?'competition-detail':'club-detail';
