@@ -78,7 +78,10 @@ assert.deepEqual(actions.pop(), ['navigate', 'clubs']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'unknown'), false);
 
 assert.match(screen, /fun NativeCareerDashboardScreen/);
-assert.match(screen, /PRÓXIMA RODADA/);\nassert.match(screen, /SIMULAR 1 TEMPORADA/);\nassert.match(html, /if\(action==='finish-season'\)/);\nassert.match(html, /const result=finishSeason\(\)/);
+assert.match(screen, /PRÓXIMA RODADA/);
+assert.match(screen, /SIMULAR 1 TEMPORADA/);
+assert.match(html, /if\(action==='finish-season'\)/);
+assert.match(html, /const result=finishSeason\(\)/);
 assert.match(screen, /PRÓXIMOS COMPROMISSOS/);
 assert.match(screen, /ÚLTIMAS PARTIDAS/);
 assert.match(screen, /LazyRow/);
