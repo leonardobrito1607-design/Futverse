@@ -64,7 +64,8 @@ if "function applyDynamicPotential(world)" not in s:
       else if (tier < .91) ceiling = 83 + Math.floor(random()*8);
       else if (tier < .98) ceiling = 91 + Math.floor(random()*6);
       else ceiling = 97 + Math.floor(random()*3);
-      player.potential = clamp(Math.max(overall,ceiling),overall,99);
+      const deterministicGrowth = 1 + (hash('dynamic-potential-v3|' + world.seed + '|' + player.id + '|growth') % 7);
+      player.potential = clamp(Math.max(overall + deterministicGrowth,ceiling),overall,99);
       player.dynamicPotentialAssigned = true;
       changed++;
     }

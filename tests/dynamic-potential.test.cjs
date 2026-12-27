@@ -26,8 +26,8 @@ assert.equal(a.player.overall,78,'initial OVR must remain unchanged');
 assert.equal(b.player.overall,78,'initial OVR must remain unchanged in every career');
 assert.notEqual(a.player.potential,b.player.potential,'career seeds should create different potentials');
 assert.notEqual(a.manager.name,b.manager.name,'career seeds should diversify generated managers');
-assert.ok(a.player.potential>=78&&a.player.potential<=99);
-assert.ok(b.player.potential>=78&&b.player.potential<=99);
+assert.ok(a.player.potential>=79&&a.player.potential<=99);
+assert.ok(b.player.potential>=79&&b.player.potential<=99);
 const freshA={season:2027,profiles:{Clube:{strength:65,academy:55}},livingWorld:null};
 const freshB={season:2027,profiles:{Clube:{strength:65,academy:55}},livingWorld:null};
 Engine.ensure(freshA,[{id:'fresh',type:'league',region:'Brasil',teams:['Clube']}]);
@@ -40,6 +40,8 @@ const restoredState={season:2027,profiles:a.state.profiles,standings:a.state.sta
 Engine.ensure(restoredState,[{id:'liga',type:'league',region:'Brasil',teams:['Clube']}]);
 assert.equal(restored.players.find(p=>p.id==='p123').potential,original,'loading a save must not reroll potential');
 assert.equal(restored.players.find(p=>p.id==='p123').overall,78);
+assert.equal(restored.players.find(p=>p.id==='p123').dynamicPotentialAssigned,true,'V3 assignment marker must survive compact save/restore');
+assert.equal(restored.potentialVersion,3,'V3 world version must survive compact save/restore');
 assert.equal(restored.potentialVersion,3,'potential version must persist');
 const distribution=[];
 for(let i=0;i<100;i++){
