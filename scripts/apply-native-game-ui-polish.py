@@ -134,22 +134,20 @@ if "Crossfade(targetState = screen" not in h:
     if h.count(old) != 1:
         raise SystemExit("Unknown native host screen switch; refusing unsafe transition patch")
     h = h.replace(old, new)
+    switch_start = h.index('Crossfade(targetState = screen')
     tail = """                }
             }
         }
-    }
-
-    fun showLauncher()"""
+    }"""
     replacement = """                    }
                 }
             }
         }
-    }
-
-    fun showLauncher()"""
-    if h.count(tail) != 1:
+    }"""
+    tail_start = h.find(tail, switch_start)
+    if tail_start < 0 or h.find(tail, tail_start + len(tail)) >= 0:
         raise SystemExit("Unknown native host transition closing point")
-    h = h.replace(tail, replacement)
+    h = h[:tail_start] + replacement + h[tail_start + len(tail):]
 host.write_text(h, encoding="utf-8")
 gradle = root / "android/app/build.gradle.kts"
 g = gradle.read_text(encoding="utf-8")
