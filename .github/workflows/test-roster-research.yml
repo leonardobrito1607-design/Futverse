@@ -119,5 +119,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Futverse-Crest-Asset-Audit
-          path: $RUNNER_TEMP/crest-assets-audit.json
+          path: ${{ runner.temp }}/crest-assets-audit.json
           retention-days: 14
