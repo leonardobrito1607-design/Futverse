@@ -46,12 +46,48 @@ if [ "$READY" -ne 1 ]; then
   exit 1
 fi
 
+dump_ui() {
+  local name="$1"
+  adb shell uiautomator dump "/sdcard/$name" >/dev/null
+  adb pull "/sdcard/$name" "$DIAG_DIR/$name" >/dev/null
+}
+
 adb shell dumpsys activity activities > "$DIAG_DIR/activities.txt"
 adb shell screencap -p /sdcard/futverse-startup.png
 adb pull /sdcard/futverse-startup.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-startup.png"
 
-# Capture a clean launcher frame, then exercise the native launcher -> save selection flow.
+# Resolve a system-level Pixel Launcher ANR dialog before measuring app navigation.
+# The old smoke test compared the first frame (which contained this dialog) with
+# the post-tap frame, so dismissing the dialog falsely looked like JOGAR worked.
+dump_ui "ui-before-navigation.xml"
+if grep -Eqi "isn't responding|not responding" "$DIAG_DIR/ui-before-navigation.xml"; then
+  # The emulator is physically portrait while the app content is landscape.
+  # This point selects the dialog's Wait action in the current emulator profile.
+  adb shell input tap 650 570
+  for attempt in $(seq 1 30); do
+    sleep 2
+    dump_ui "ui-system-dialog-check.xml"
+    if ! grep -Eqi "isn't responding|not responding" "$DIAG_DIR/ui-system-dialog-check.xml"; then
+      break
+    fi
+  done
+  if grep -Eqi "isn't responding|not responding" "$DIAG_DIR/ui-system-dialog-check.xml"; then
+    adb shell screencap -p /sdcard/futverse-system-dialog.png || true
+    adb pull /sdcard/futverse-system-dialog.png "$DIAG_DIR/" || true
+    echo "Android system ANR dialog did not clear before navigation testing."
+    exit 1
+  fi
+fi
+
+# Record the actual clean launcher state only after system dialogs have cleared.
+dump_ui "ui-launcher.xml"
+if ! grep -q "O MUNDO DO FUTEBOL NAS SUAS MÃOS" "$DIAG_DIR/ui-launcher.xml"; then
+  adb shell screencap -p /sdcard/futverse-launcher-clear.png
+  adb pull /sdcard/futverse-launcher-clear.png "$DIAG_DIR/"
+  echo "Native launcher accessibility content was not found before pressing JOGAR."
+  exit 1
+fi
 adb shell screencap -p /sdcard/futverse-launcher-clear.png
 adb pull /sdcard/futverse-launcher-clear.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-launcher-clear.png"
@@ -60,19 +96,30 @@ test -s "$DIAG_DIR/futverse-launcher-clear.png"
 # Convert the JOGAR center (570,430) in landscape to the input panel's portrait axes.
 adb shell input tap 650 570
 sleep 5
+dump_ui "ui-save-selection.xml"
 adb shell screencap -p /sdcard/futverse-save-selection.png
 adb pull /sdcard/futverse-save-selection.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-save-selection.png"
+if ! grep -q "SELECIONAR CARREIRA" "$DIAG_DIR/ui-save-selection.xml"; then
+  echo "JOGAR did not open the native save selection screen."
+  exit 1
+fi
 if cmp -s "$DIAG_DIR/futverse-launcher-clear.png" "$DIAG_DIR/futverse-save-selection.png"; then
-  echo "JOGAR did not change the native screen."
+  echo "Save selection screenshot unexpectedly matches the launcher screenshot."
   exit 1
 fi
 
+# Verify the save screen's back control returns to the native launcher.
 adb shell input tap 190 126
 sleep 3
+dump_ui "ui-launcher-after-navigation.xml"
 adb shell screencap -p /sdcard/futverse-launcher-after-navigation.png
 adb pull /sdcard/futverse-launcher-after-navigation.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-launcher-after-navigation.png"
+if ! grep -q "O MUNDO DO FUTEBOL NAS SUAS MÃOS" "$DIAG_DIR/ui-launcher-after-navigation.xml"; then
+  echo "Back navigation did not return to the native launcher."
+  exit 1
+fi
 
 adb shell dumpsys activity activities > "$DIAG_DIR/activities-after-navigation.txt"
 if ! grep -q 'topResumedActivity=.*com.futverse.app/.MainActivity' "$DIAG_DIR/activities-after-navigation.txt"; then
@@ -86,4 +133,4 @@ if grep -Eq "FATAL EXCEPTION|Fatal signal|ANR in com\\.futverse\\.app" "$DIAG_DI
   echo "Fatal Android error detected during launcher/save navigation."
   exit 1
 fi
-echo "FUTVERSE_ANDROID_STARTUP_AND_NAVIGATION_VERIFIED"
+echo "FUTVERSE_ANDROID_STARTUP_AND_SAVE_NAVIGATION_VERIFIED"
