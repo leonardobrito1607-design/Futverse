@@ -102,9 +102,9 @@ assert.equal(api.action('search-section', 'sport'), true);
 assert.equal(bridged.at(-1).data.total, 1);
 assert.equal(bridged.at(-1).data.items[0].title, 'Sport');
 assert.equal(api.action('navigate', 'home'), true);
+assert.equal(context.currentView, 'home');
 assert.equal(api.action('navigate', 'integrity'), true);
 assert.equal(context.currentView, 'integrity');
-assert.equal(context.currentView, 'home');
 assert.equal(api.action('navigate', 'unknown'), false);
 
 const leagueDetail = vm.runInContext('nativeCareerSectionSnapshot("competition-detail","","brA")', context);
