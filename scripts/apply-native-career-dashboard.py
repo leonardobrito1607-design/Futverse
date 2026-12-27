@@ -44,12 +44,9 @@ presentation.mkdir(parents=True, exist_ok=True)
 (presentation / "NativeCareerDashboardScreen.kt").write_text(r'''package com.futverse.app.presentation
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -85,62 +82,57 @@ data class CareerDashboardUi(val season:Int,val clubs:Int,val competitions:Int,v
 
 @Composable
 fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)->Unit,onMenu:()->Unit) {
-    val bg=Color(0xFF06110D);val panel=Color(0xFF10251B);val lime=Color(0xFFC8F36A)
-    Column(Modifier.fillMaxSize().background(bg).padding(horizontal=26.dp,vertical=16.dp)) {
+    val bg=Color(0xFF080B10)
+    val lime=Color(0xFFC8F36A)
+    Column(Modifier.fillMaxSize().background(bg).padding(horizontal=24.dp, vertical=14.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-            Column { Text("FUTVERSE  /  CENTRAL DA TEMPORADA",color=lime,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp);Text("Visão geral",color=Color.White,fontSize=26.sp,fontWeight=FontWeight.Black) }
-            Row(verticalAlignment=Alignment.CenterVertically) { Text("TEMPORADA ${data.season}",color=lime,fontWeight=FontWeight.Bold,modifier=Modifier.padding(end=12.dp));OutlinedButton(onClick=onMenu){Text("MENU")} }
-        }
-        Spacer(Modifier.height(9.dp))
-        LazyRow(horizontalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(end=8.dp)) {
-            items(listOf("Notícias" to "news","Competições" to "competitions","Calendário" to "calendar","Clubes" to "clubs","Força" to "strength","Saves" to "save")) { tab ->
-                Surface(color=Color(0xFF10251B),shape=RoundedCornerShape(9.dp),modifier=Modifier.clickable { onAction("navigate",tab.second) }) {
-                    Text(tab.first,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=15.dp,vertical=11.dp))
+            Column {
+                Text("FUTVERSE  /  CARREIRA",color=lime,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.6.sp)
+                Text("Central da carreira",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Black)
+                Text("Temporada ${data.season}  •  ${data.clubs} clubes  •  ${data.competitions} competições",color=Color(0xFF9CA8B8),fontSize=10.sp)
+            }
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick=onMenu,contentPadding=PaddingValues(horizontal=16.dp,vertical=10.dp)) { Text("MENU",fontSize=10.sp,fontWeight=FontWeight.Bold) }
+                Button(onClick={onAction("simulate-all",null)},colors=ButtonDefaults.buttonColors(containerColor=lime,contentColor=Color(0xFF10150A)),shape=RoundedCornerShape(12.dp),contentPadding=PaddingValues(horizontal=24.dp,vertical=13.dp)) {
+                    Text("▶  CONTINUAR / AVANÇAR",fontSize=12.sp,fontWeight=FontWeight.Black)
                 }
             }
         }
-        Spacer(Modifier.height(9.dp))
-        Row(Modifier.fillMaxWidth().background(panel,RoundedCornerShape(14.dp)).padding(14.dp),verticalAlignment=Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) { Text("O MUNDO DO FUTEBOL EM UMA SÓ CARREIRA",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=16.sp);Text("Acompanhe competições, calendário e evolução do universo simulado.",color=Color(0xFF9BB1A1),fontSize=11.sp) }
-            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Button(onClick={onAction("simulate-all",null)}){Text("▶  PRÓXIMA RODADA")}
-                OutlinedButton(onClick={onAction("simulate-season",null)}){Text("⏩  SIMULAR 1 TEMPORADA")}
+        Spacer(Modifier.height(14.dp))
+        Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.weight(1f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                CareerTile("GESTÃO DE TEMPORADA","Calendário, agenda e decisões da temporada",Color(0xFF25C45A),Modifier.weight(1f)){onAction("navigate","calendar")}
+                CareerTile("ESTATÍSTICAS","Números, desempenho e históricos",Color(0xFFB34CE0),Modifier.weight(1f)){onAction("navigate","statistics")}
             }
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            Metric("CLUBES",data.clubs,Modifier.weight(1f));Metric("COMPETIÇÕES",data.competitions,Modifier.weight(1f));Metric("PARTIDAS",data.matches,Modifier.weight(1f));Metric("LIGAS", "${data.leaguesCompleted}/${data.leaguesTotal}",Modifier.weight(1f));Metric("COPAS ATIVAS",data.cupsActive,Modifier.weight(1f))
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            Column(Modifier.weight(1.4f).fillMaxHeight()) {
-                Panel("PRÓXIMOS COMPROMISSOS",Modifier.weight(1f)){FixtureList(data.upcoming,"Não há jogos pendentes.")}
-                Spacer(Modifier.height(9.dp))
-                Panel("ÚLTIMAS PARTIDAS",Modifier.weight(1f)){FixtureList(data.recent,"Ainda não há resultados. Simule a próxima rodada para iniciar a temporada.")}
+            Column(Modifier.weight(1.28f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                CareerTile("COMPETIÇÕES","Classificação da última competição selecionada",Color(0xFFFFC400),Modifier.weight(1f)){onAction("navigate","competitions")}
+                CareerTile("NOTÍCIAS","Acompanhe os acontecimentos do mundo do futebol",Color(0xFFFF4038),Modifier.weight(1f)){onAction("navigate","news")}
             }
-            Column(Modifier.weight(.85f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                Panel("MUNDO VIVO",Modifier.weight(1f)){Info("Treinadores",data.managers);Info("Jogadores ativos",data.players);Info("Transferências",data.transfers)}
-                Panel("ACESSO RÁPIDO",Modifier.weight(1f)){
-                    listOf("Competições" to "competitions","Calendário" to "calendar","Clubes" to "clubs","Força e evolução" to "strength","Notícias" to "news","Temporada e saves" to "save").forEach{(label,key)->
-                        TextButton(onClick={onAction("navigate",key)},modifier=Modifier.fillMaxWidth()){Text(label,color=Color.White,modifier=Modifier.weight(1f));Text("→",color=lime)}
-                    }
-                }
+            Column(Modifier.weight(1f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                CareerTile("CLUBES","Diretório e informações dos clubes",Color(0xFF087EFF),Modifier.weight(1f)){onAction("navigate","clubs")}
+                CareerTile("FORÇA / CLASSIFICAÇÃO","Ranking de clubes e, futuramente, seleções",Color(0xFFF4F5F7),Modifier.weight(1f)){onAction("navigate","strength")}
             }
         }
     }
 }
-@Composable private fun Metric(label:String,value:Int,modifier:Modifier=Modifier)=Metric(label,value.toString(),modifier)
-@Composable private fun Metric(label:String,value:String,modifier:Modifier=Modifier){
-    Column(modifier.background(Color(0xFF10251B),RoundedCornerShape(10.dp)).padding(10.dp)){Text(label,color=Color(0xFF9BB1A1),fontSize=8.sp,fontWeight=FontWeight.Bold);Text(value,color=Color(0xFFC8F36A),fontSize=21.sp,fontWeight=FontWeight.Black)}
+
+@Composable
+private fun CareerTile(title:String,subtitle:String,accent:Color,modifier:Modifier=Modifier,onClick:()->Unit) {
+    val light=accent==Color(0xFFF4F5F7)||accent==Color(0xFFFFC400)
+    Box(modifier.fillMaxWidth().background(Color(0xFF111722),RoundedCornerShape(18.dp)).border(2.dp,accent.copy(alpha=.92f),RoundedCornerShape(18.dp)).clickable(onClick=onClick).padding(18.dp)) {
+        Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.SpaceBetween) {
+            Box(Modifier.width(34.dp).height(4.dp).background(accent,RoundedCornerShape(3.dp)))
+            Column {
+                Text(title,color=if(light)Color(0xFFF4F5F7) else accent,fontSize=15.sp,fontWeight=FontWeight.Black,letterSpacing=.6.sp)
+                Spacer(Modifier.height(5.dp))
+                Text(subtitle,color=Color(0xFFB7C0CC),fontSize=10.sp,lineHeight=14.sp)
+            }
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically) {
+                Text("ABRIR  ↗",color=accent,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp)
+            }
+        }
+    }
 }
-@Composable private fun Panel(title:String,modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit){
-    Column(modifier.fillMaxWidth().background(Color(0xFF10251B),RoundedCornerShape(12.dp)).border(1.dp,Color(0xFF294735),RoundedCornerShape(12.dp)).padding(11.dp)){Text(title,color=Color(0xFFC8F36A),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.sp);Spacer(Modifier.height(7.dp));content()}
-}
-@Composable private fun FixtureList(rows:List<CareerFixtureUi>,empty:String){
-    if(rows.isEmpty()) Text(empty,color=Color(0xFF9BB1A1),fontSize=11.sp)
-    else LazyColumn(verticalArrangement=Arrangement.spacedBy(5.dp)){items(rows){row->Column(Modifier.fillMaxWidth().background(Color(0xFF0A1A12),RoundedCornerShape(7.dp)).padding(7.dp)){Text(row.title,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold);Text(row.detail,color=Color(0xFF9BB1A1),fontSize=8.sp)}}}
-}
-@Composable private fun Info(label:String,value:Int){Row(Modifier.fillMaxWidth().padding(vertical=4.dp),horizontalArrangement=Arrangement.SpaceBetween){Text(label,color=Color(0xFF9BB1A1),fontSize=11.sp);Text(value.toString(),color=Color.White,fontWeight=FontWeight.Bold)}}
 ''', encoding="utf-8")
 
 host = presentation / "NativeShellHostView.kt"
