@@ -36,7 +36,9 @@
         "displayName",
         "position",
         "shirtNumber"
-      ]
+      ],
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "teamKey": "bahia",
@@ -55,7 +57,9 @@
         "displayName",
         "position",
         "shirtNumber"
-      ]
+      ],
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "teamKey": "sao-paulo",
@@ -73,7 +77,9 @@
       "fieldsPublished": [
         "displayName",
         "shirtNumber"
-      ]
+      ],
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     }
   ],
   "records": [
@@ -101,7 +107,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-002",
@@ -127,7 +135,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-003",
@@ -153,7 +163,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-004",
@@ -179,7 +191,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-005",
@@ -205,7 +219,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-006",
@@ -231,7 +247,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-007",
@@ -257,7 +275,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-008",
@@ -283,7 +303,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-009",
@@ -309,7 +331,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-010",
@@ -335,7 +359,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-011",
@@ -361,7 +387,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-012",
@@ -387,7 +415,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-013",
@@ -413,7 +443,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-014",
@@ -439,7 +471,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-015",
@@ -465,7 +499,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-016",
@@ -491,7 +527,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-017",
@@ -517,7 +555,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-018",
@@ -543,7 +583,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-019",
@@ -569,7 +611,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-020",
@@ -595,7 +639,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-021",
@@ -621,7 +667,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-022",
@@ -647,7 +695,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-023",
@@ -673,7 +723,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-024",
@@ -699,7 +751,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-025",
@@ -725,7 +779,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-026",
@@ -751,7 +807,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-027",
@@ -777,7 +835,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-028",
@@ -803,7 +863,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-029",
@@ -829,7 +891,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-030",
@@ -855,7 +919,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-031",
@@ -881,7 +947,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "atletico-mg-2026-27-032",
@@ -907,7 +975,9 @@
       "sourceId": "atletico-mg-official-mens-squad-2026-27",
       "sourceUrl": "https://atletico.com.br/futebol/masculino/elenco/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Atlético-MG",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-001",
@@ -933,7 +1003,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-002",
@@ -959,7 +1031,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-003",
@@ -985,7 +1059,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-004",
@@ -1011,7 +1087,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-005",
@@ -1037,7 +1115,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-006",
@@ -1063,7 +1143,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-007",
@@ -1089,7 +1171,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-008",
@@ -1115,7 +1199,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-009",
@@ -1141,7 +1227,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-010",
@@ -1167,7 +1255,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-011",
@@ -1193,7 +1283,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-012",
@@ -1219,7 +1311,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-013",
@@ -1245,7 +1339,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-014",
@@ -1271,7 +1367,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-015",
@@ -1297,7 +1395,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-016",
@@ -1323,7 +1423,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-017",
@@ -1349,7 +1451,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-018",
@@ -1375,7 +1479,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-019",
@@ -1401,7 +1507,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-020",
@@ -1427,7 +1535,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-021",
@@ -1453,7 +1563,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-022",
@@ -1479,7 +1591,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-023",
@@ -1505,7 +1619,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-024",
@@ -1531,7 +1647,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-025",
@@ -1557,7 +1675,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-026",
@@ -1583,7 +1703,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-027",
@@ -1609,7 +1731,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-028",
@@ -1635,7 +1759,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "bahia-2026-27-029",
@@ -1661,7 +1787,9 @@
       "sourceId": "bahia-official-mens-squad-2026-27",
       "sourceUrl": "https://esporteclubebahia.com.br/elenco/masculino/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified."
+      "notes": "Official first-team squad page exposes display name and position/number as listed; full identity, contract, loan and competition-registration status remain unverified.",
+      "engineClubKey": "Bahia",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-001",
@@ -1687,7 +1815,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-002",
@@ -1713,7 +1843,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-003",
@@ -1739,7 +1871,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-004",
@@ -1765,7 +1899,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-005",
@@ -1791,7 +1927,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-006",
@@ -1817,7 +1955,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-007",
@@ -1843,7 +1983,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-008",
@@ -1869,7 +2011,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-009",
@@ -1895,7 +2039,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-010",
@@ -1921,7 +2067,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-011",
@@ -1947,7 +2095,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-012",
@@ -1973,7 +2123,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-013",
@@ -1999,7 +2151,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-014",
@@ -2025,7 +2179,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-015",
@@ -2051,7 +2207,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-016",
@@ -2077,7 +2235,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-017",
@@ -2103,7 +2263,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-018",
@@ -2129,7 +2291,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-019",
@@ -2155,7 +2319,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-020",
@@ -2181,7 +2347,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-021",
@@ -2207,7 +2375,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-022",
@@ -2233,7 +2403,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-023",
@@ -2259,7 +2431,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-024",
@@ -2285,7 +2459,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-025",
@@ -2311,7 +2487,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-026",
@@ -2337,7 +2515,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-027",
@@ -2363,7 +2543,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-028",
@@ -2389,7 +2571,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-029",
@@ -2415,7 +2599,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-030",
@@ -2441,7 +2627,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-031",
@@ -2467,7 +2655,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-032",
@@ -2493,7 +2683,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-033",
@@ -2519,7 +2711,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-034",
@@ -2545,7 +2739,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-035",
@@ -2571,7 +2767,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-036",
@@ -2597,7 +2795,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-037",
@@ -2623,7 +2823,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     },
     {
       "sourceRecordId": "sao-paulo-2026-27-038",
@@ -2649,7 +2851,9 @@
       "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
       "sourceUrl": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
       "confidence": "primary_page_observation",
-      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed."
+      "notes": "Official first-team page exposes player display name and shirt number; position/full name left null until separately confirmed.",
+      "engineClubKey": "São Paulo",
+      "clubMappingStatus": "exact_display_name_country_match"
     }
   ]
 }
