@@ -282,6 +282,12 @@ if "onCareerDashboardAction(String action" not in s:
             });
             return;
         }
+        if("simulate-season".equals(action)){
+            current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;api.action('simulate-season',null);return true;})()",result->{
+                if("false".equals(result))Toast.makeText(this,"Não foi possível simular a temporada.",Toast.LENGTH_LONG).show();
+            });
+            return;
+        }
         if("navigate".equals(action)&&value!=null){
             if(nativeShell!=null)nativeShell.setVisibility(View.GONE);
             current.setAlpha(1f);
