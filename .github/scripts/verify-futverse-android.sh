@@ -56,8 +56,9 @@ adb shell screencap -p /sdcard/futverse-launcher-clear.png
 adb pull /sdcard/futverse-launcher-clear.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-launcher-clear.png"
 
-# Emulator profile is 2400x1080; this point is centered on the JOGAR button.
-adb shell input tap 570 430
+# The emulator panel is physically portrait but the app is rotated to landscape.
+# Convert the JOGAR center (570,430) in landscape to the input panel's portrait axes.
+adb shell input tap 650 570
 sleep 5
 adb shell screencap -p /sdcard/futverse-save-selection.png
 adb pull /sdcard/futverse-save-selection.png "$DIAG_DIR/"
