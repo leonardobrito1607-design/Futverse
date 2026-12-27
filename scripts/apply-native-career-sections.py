@@ -238,6 +238,39 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
             Text("\${data.total} registros disponíveis",color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.weight(1f))
             Text("\${data.items.size} exibidos",color=Color(0xFF9BB1A1),fontSize=10.sp)
         }
+        if(data.route=="news" && data.items.isNotEmpty()) {
+            val lead=data.items.first()
+            Column(
+                Modifier.fillMaxWidth().background(Color(0xFF0B1D2A),RoundedCornerShape(12.dp))
+                    .border(1.dp,Color(0xFF29465A),RoundedCornerShape(12.dp)).padding(14.dp)
+            ) {
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Text("▤  NOTÍCIAS",color=Color.White,fontWeight=FontWeight.Black,fontSize=15.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("TEMPORADA ${data.season}",color=lime,fontWeight=FontWeight.Bold,fontSize=9.sp)
+                }
+                Spacer(Modifier.height(10.dp))
+                Box(
+                    Modifier.fillMaxWidth().height(104.dp).background(Color(0xFF173A4C),RoundedCornerShape(9.dp)),
+                    contentAlignment=Alignment.Center
+                ) {
+                    Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                        Text("FUTVERSE  •  CENTRAL ESPORTIVA",color=Color(0xFFB8D5E2),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                        Text("ÚLTIMOS ACONTECIMENTOS",color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Black)
+                    }
+                }
+                Spacer(Modifier.height(9.dp))
+                Text(lead.title,color=Color.White,fontSize=18.sp,fontWeight=FontWeight.Black,lineHeight=21.sp)
+                Text(lead.detail,color=Color(0xFFD0DCE2),fontSize=11.sp,lineHeight=15.sp)
+                Spacer(Modifier.height(6.dp))
+                Text(lead.tag,color=lime,fontSize=9.sp,fontWeight=FontWeight.Bold)
+                if(data.items.size>1) {
+                    Spacer(Modifier.height(8.dp))
+                    Text("MAIS NOTÍCIAS  →",color=lime,fontSize=10.sp,fontWeight=FontWeight.Black)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
         if(data.route=="clubs"||data.route=="competitions"||data.route=="strength") {
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
