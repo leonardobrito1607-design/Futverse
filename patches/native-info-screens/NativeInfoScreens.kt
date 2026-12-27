@@ -25,7 +25,7 @@ private val InfoMuted = Color(0xFF9BB1A1)
 private val InfoLime = Color(0xFFC8F36A)
 
 @Composable
-fun NativeSettingsScreen(onBack: () -> Unit) {
+fun NativeSettingsScreen(onBack: () -> Unit, onIntegrity: () -> Unit) {
     Column(Modifier.fillMaxSize().background(InfoBg).padding(horizontal = 42.dp, vertical = 28.dp), verticalArrangement = Arrangement.SpaceBetween) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -40,6 +40,15 @@ fun NativeSettingsScreen(onBack: () -> Unit) {
             SettingInfoCard("Tela imersiva", "Ativada", "As barras do sistema Android são ocultadas durante o jogo.")
             SettingInfoCard("Armazenamento", "Local neste dispositivo", "As carreiras existentes são identificadas sem alterar seus arquivos durante a leitura.")
             SettingInfoCard("Compatibilidade", "Formato legado preservado", "A migração completa dos saves só será habilitada depois dos testes de backup e validação.")
+            Button(
+                onClick = onIntegrity,
+                modifier = Modifier.fillMaxWidth().height(58.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = InfoLime, contentColor = InfoBg)
+            ) {
+                Text("✓  ABRIR CENTRAL DE INTEGRIDADE", fontWeight = FontWeight.ExtraBold, letterSpacing = 0.7.sp)
+            }
+            Text("Diagnósticos do catálogo, calendários e motor de simulação.", color = InfoMuted, fontSize = 11.sp)
         }
         Text("FUTVERSE • CONFIGURAÇÕES", color = InfoMuted, fontSize = 10.sp, letterSpacing = 1.5.sp)
     }
