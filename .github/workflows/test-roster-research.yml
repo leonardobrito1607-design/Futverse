@@ -50,6 +50,15 @@ jobs:
           fi
           PROJECT_ROOT="$(dirname "$(dirname "$PWA_INDEX")")"
           echo "FUTVERSE_PROJECT_ROOT=$PROJECT_ROOT" >> "$GITHUB_ENV"
+      - name: Inspect base engine potential migration anchor
+        run: |
+          set -euo pipefail
+          ENGINE="$FUTVERSE_PROJECT_ROOT/living-world-engine.js"
+          test -f "$ENGINE"
+          echo "BASE_ENGINE_BYTES=$(wc -c < "$ENGINE")"
+          grep -n -A65 -B5 "function applyDynamicPotential" "$ENGINE" | head -100
+          grep -n "potentialVersion" "$ENGINE" | head -15
+          cp "$ENGINE" "$RUNNER_TEMP/living-world-engine-before-patch.js"
       - name: Apply safe dynamic-potential V3 migration
         run: |
           python scripts/apply-dynamic-potential-v3.py "$FUTVERSE_PROJECT_ROOT"
@@ -64,6 +73,14 @@ jobs:
         run: |
           node scripts/audit-crest-assets.cjs --project-root "$FUTVERSE_PROJECT_ROOT" --out "$RUNNER_TEMP/crest-assets-audit.json"
           node tests/crest-asset-audit.test.cjs "$RUNNER_TEMP/crest-assets-audit.json"
+      - name: Upload public base engine for migration debugging
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-Base-Engine-Public-Debug
+          path: ${{ runner.temp }}/living-world-engine-before-patch.js
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Upload public crest audit manifest
         uses: actions/upload-artifact@v4
         with:
