@@ -7,12 +7,13 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 api = r"""
   function nativeCareerSectionSnapshot(route, query='', entity='', parent=''){
     const q=normalizeName(String(query||''));
-    const titleMap={competitions:'Competições',calendar:'Calendário',clubs:'Diretório de clubes',strength:'Força e evolução','competition-detail':'Detalhes da competição','club-detail':'Perfil do clube'};
+    const titleMap={competitions:'Competições',calendar:'Calendário',clubs:'Diretório de clubes',strength:'Força e evolução',news:'Central de notícias','competition-detail':'Detalhes da competição','club-detail':'Perfil do clube'};
     const subtitleMap={
       competitions:'Ligas, copas e torneios do banco de dados da carreira.',
       calendar:'Próximos compromissos dos calendários das ligas.',
       clubs:'Clubes oficiais e suas competições cadastradas.',
-      strength:'Ranking esportivo calculado pelo motor atual de força dos elencos.'
+      strength:'Ranking esportivo calculado pelo motor atual de força dos elencos.',
+      news:'Acontecimentos confirmados da carreira, organizados em uma central editorial.'
     };
     let items=[],total=0;
     if(route==='competition-detail'){
@@ -78,7 +79,24 @@ api = r"""
       if(!events.length)rows.push({id:'no-events',title:'Linha do tempo',subtitle:'Nenhum acontecimento registrado ainda.',tag:'',detail:'Acontecimentos serão adicionados conforme as temporadas avançarem.'});
       return {route,title:club.name,subtitle:club.country+' • '+club.primaryLeague,season:state.season,total:rows.length,parentRoute:parent==='strength'?'strength':'clubs',items:rows.slice(0,120)};
     }
-    if(route==='competitions'){
+    if(route==='news'){
+      const history=(state.history||[]).slice(-80).reverse();
+      const rows=history.map((match,index)=>{
+        const home=String(match.a||'');const away=String(match.b||'');
+        const hs=Number(match.h),as=Number(match.v);
+        const winner=hs>as?home:(as>hs?away:'');
+        const headline=winner?winner+' vence '+(winner===home?away:home):home+' e '+away+' empatam';
+        return {id:'match-news-'+String(match.id||match.season||index)+'-'+index,title:headline,
+          subtitle:String(match.comp||'Futverse')+' • Temporada '+String(match.season||state.season),
+          tag:'RESULTADO',detail:'Placar registrado na carreira: '+hs+' × '+as+'. Notícia baseada no histórico da simulação.'};
+      });
+      const transferEvents=(state.livingWorld?.events||[]).slice(-30).reverse().map((event,index)=>({
+        id:'world-event-'+index,title:String(event.title||event.type||'Movimentação no mundo do futebol'),
+        subtitle:'Mercado e mundo do futebol • Temporada '+String(event.season||state.season),
+        tag:'MUNDO VIVO',detail:String(event.detail||event.description||'Acontecimento registrado pelo universo da carreira.')
+      }));
+      items=[...rows,...transferEvents].slice(0,100);total=items.length;
+    }else if(route==='competitions'){
       const rows=competitions.map(c=>{
         const progress=c.type==='league'?progressFor(c).label:(()=>{
           const result=state.cupResults?.[c.id];
@@ -127,7 +145,7 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
         source = source.replace(anchor, api + anchor)
     if "action:(action,value,entity)=>{" not in source:
         source = source.replace("action:(action,value)=>{","action:(action,value,entity)=>{")
-    old = "    if(['calendar','competitions','clubs','strength','save'].includes(value)){navigate(value);return true;}return false;"
+    old = "    if(['calendar','competitions','clubs','strength','news','save'].includes(value)){navigate(value);return true;}return false;"
     new = """    if(action==='navigate'&&['home','integrity'].includes(value)){navigate(value);return true;}\n    if(action==='open-detail'&&['competitions','clubs','strength'].includes(value)&&entity){
       const route=value==='competitions'?'competition-detail':'club-detail';
       if(global.FutverseAndroid?.onCareerSectionSnapshot){
@@ -279,7 +297,7 @@ if '"career-section" ->' not in h:
 if "fun showCareerSection(route: String, json: String)" not in h:
     anchor = "    fun showCareerDashboard(json: String) {\n"
     method = '''    fun showCareerSection(route: String, json: String) {
-        if (route !in setOf("competitions", "calendar", "clubs", "strength", "competition-detail", "club-detail")) return
+        if (route !in setOf("competitions", "calendar", "clubs", "strength", "news", "competition-detail", "club-detail")) return
         try {
             careerSection = CareerSectionUi.fromJson(route, json)
             screen = "career-section"
@@ -316,7 +334,7 @@ if "onCareerSectionSnapshot(String route" not in a:
     bridge = '''        @JavascriptInterface
         public void onCareerSectionSnapshot(String route, String json) {
             if (route == null || json == null || json.length() > 250000) return;
-            if (!("competitions".equals(route) || "calendar".equals(route) || "clubs".equals(route) || "strength".equals(route)
+            if (!("competitions".equals(route) || "calendar".equals(route) || "clubs".equals(route) || "strength".equals(route) || "news".equals(route)
                     || "competition-detail".equals(route) || "club-detail".equals(route))) return;
             runOnUiThread(() -> {
                 if (nativeShell == null || webView == null || !pageReady) return;
