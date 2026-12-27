@@ -254,6 +254,24 @@ host.write_text(h, encoding="utf-8")
 
 activity=root/"android/app/src/main/java/com/futverse/app/MainActivity.java"
 s=activity.read_text(encoding="utf-8")
+if "onJsConfirm(WebView view" not in s:
+    if "import android.webkit.JsResult;" not in s:
+        s=s.replace("import android.webkit.ConsoleMessage;\n", "import android.webkit.ConsoleMessage;\nimport android.webkit.JsResult;\n")
+    confirm='''                @Override
+                public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+                    new AlertDialog.Builder(MainActivity.this)
+                        .setMessage(message == null ? "Confirmar ação?" : message)
+                        .setPositiveButton("Confirmar", (dialog, which) -> result.confirm())
+                        .setNegativeButton("Cancelar", (dialog, which) -> result.cancel())
+                        .setOnCancelListener(dialog -> result.cancel())
+                        .show();
+                    return true;
+                }
+
+'''
+    confirm_anchor="                @Override\n                public boolean onConsoleMessage(ConsoleMessage message) {"
+    if s.count(confirm_anchor)!=1: raise SystemExit("Unknown WebChromeClient confirmation insertion point")
+    s=s.replace(confirm_anchor,confirm+confirm_anchor)
 if "onCareerDashboardAction(String action" not in s:
     s=s.replace('                @Override public void onCreateCareer() { runLegacyShellAction("createCareer", null); }\n            });','                @Override public void onCreateCareer() { runLegacyShellAction("createCareer", null); }\n                @Override public void onCareerDashboardAction(String action, String value) { runNativeCareerDashboardAction(action, value); }\n                @Override public void onCareerDashboardMenu() { showNativeCareerMenu(); }\n            });')
     anchor='''        @JavascriptInterface
