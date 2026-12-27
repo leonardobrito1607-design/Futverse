@@ -367,11 +367,13 @@ if "onCareerDashboardAction(String action" not in s:
     }
 
     private void showNativeCareerMenu() {
+        if(nativeShell==null)return;
         WebView current=webView;
-        if(current==null||!pageReady)return;
-        if(nativeShell!=null)nativeShell.showLauncher();
-        current.setAlpha(1f);
-        current.evaluateJavascript("(function(){var b=document.querySelector('[data-fv=\\\"menu\\\"]');if(b)b.click();})()",null);
+        if(current!=null)current.setAlpha(0f);
+        nativeShell.setVisibility(View.VISIBLE);
+        nativeShell.showLauncher();
+        nativeShell.bringToFront();
+        android.util.Log.i("FUTVERSE_NAV","FUTVERSE_CAREER_MENU_RETURNED_TO_LAUNCHER");
     }
 
 '''
