@@ -321,6 +321,7 @@ if "onCareerDashboardAction(String action" not in s:
                 if (nativeShell == null || webView == null || !pageReady) return;
                 webView.setAlpha(0f);
                 nativeShell.showCareerDashboard(json);
+                android.util.Log.i("FUTVERSE_NAV", "FUTVERSE_CAREER_DASHBOARD_READY bytes=" + json.length());
             });
         }
 

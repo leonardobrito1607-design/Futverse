@@ -75,27 +75,54 @@ if cmp -s "$DIAG_DIR/futverse-launcher-clear.png" "$DIAG_DIR/futverse-save-selec
   exit 1
 fi
 
-# Back navigation is tested by returning to the launcher and comparing captures.
+# The emulator is clean and contains no user saves. Create one disposable test career
+# to verify the actual migrated six-panel Compose dashboard.
+# The real 2400x1080 save-selection capture places NOVA CARREIRA near x=2080,y=960.
+adb shell input tap 2080 960
+DASHBOARD_READY=0
+for attempt in $(seq 1 90); do
+  if adb logcat -d -s FUTVERSE_NAV:I | grep -q 'FUTVERSE_CAREER_DASHBOARD_READY'; then
+    DASHBOARD_READY=1
+    break
+  fi
+  sleep 1
+done
+adb logcat -d -v time > "$DIAG_DIR/after-create-career-logcat.txt" || true
+adb shell screencap -p /sdcard/futverse-career-dashboard.png
+adb pull /sdcard/futverse-career-dashboard.png "$DIAG_DIR/"
+test -s "$DIAG_DIR/futverse-career-dashboard.png"
+if [ "$DASHBOARD_READY" -ne 1 ]; then
+  echo "Creating a disposable career did not display the native career dashboard."
+  adb logcat -d -v time > "$DIAG_DIR/full-logcat-after-create-career-failure.txt" || true
+  adb shell dumpsys activity activities > "$DIAG_DIR/activities-after-create-career-failure.txt" 2>&1 || true
+  exit 1
+fi
+if cmp -s "$DIAG_DIR/futverse-save-selection.png" "$DIAG_DIR/futverse-career-dashboard.png"; then
+  echo "Career dashboard capture is identical to the save selection screen."
+  exit 1
+fi
+
+# System Back from the career dashboard must return to the native launcher.
 adb shell input keyevent 4
 sleep 3
 adb shell screencap -p /sdcard/futverse-launcher-after-navigation.png
 adb pull /sdcard/futverse-launcher-after-navigation.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-launcher-after-navigation.png"
-if cmp -s "$DIAG_DIR/futverse-save-selection.png" "$DIAG_DIR/futverse-launcher-after-navigation.png"; then
-  echo "Back navigation did not visibly leave the save selection screen."
+if cmp -s "$DIAG_DIR/futverse-career-dashboard.png" "$DIAG_DIR/futverse-launcher-after-navigation.png"; then
+  echo "Back navigation did not visibly leave the career dashboard."
   exit 1
 fi
 
 adb shell dumpsys activity activities > "$DIAG_DIR/activities-after-navigation.txt"
 if ! grep -q 'topResumedActivity=.*com.futverse.app/.MainActivity' "$DIAG_DIR/activities-after-navigation.txt"; then
   adb logcat -d -v time > "$DIAG_DIR/navigation-logcat.txt" || true
-  echo "Futverse MainActivity did not remain resumed after navigation taps."
+  echo "Futverse MainActivity did not remain resumed after career navigation."
   exit 1
 fi
 adb logcat -d -b crash -v time > "$DIAG_DIR/crash-buffer-after-navigation.txt" || true
 adb logcat -d -v time -s FUTVERSE_BOOT:E AndroidRuntime:E chromium:E WebViewFactory:E > "$DIAG_DIR/navigation-errors.txt" || true
 if grep -Eq "FATAL EXCEPTION|Fatal signal|ANR in com\\.futverse\\.app" "$DIAG_DIR/crash-buffer-after-navigation.txt" "$DIAG_DIR/navigation-errors.txt"; then
-  echo "Fatal Android error detected during launcher/save navigation."
+  echo "Fatal Android error detected during career dashboard navigation."
   exit 1
 fi
-echo "FUTVERSE_ANDROID_STARTUP_AND_SAVE_NAVIGATION_VERIFIED"
+echo "FUTVERSE_ANDROID_STARTUP_SAVE_AND_CAREER_DASHBOARD_VERIFIED"
