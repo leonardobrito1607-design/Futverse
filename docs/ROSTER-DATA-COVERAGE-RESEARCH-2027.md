@@ -138,3 +138,13 @@ Foi criada uma coleção de observações em `data/rosters/snapshots/2026-27/cbf
 - São Paulo: 38 registros de nomes e número de camisa, sem posição exposta na lista principal.
 
 Total: 99 observações em três páginas oficiais. O conjunto mantém `clubCanonicalId` e `playerCanonicalId` nulos, data de nascimento e nacionalidade nulas, status de empréstimo desconhecido e `importStatus=not_imported_pending_canonical_identity`. Portanto, esses são registros de pesquisa guardados no repositório, ainda não importados à simulação. A diferença entre 32/29/38 foi conferida nos próprios registros; qualquer correção de contagem será feita antes de usar o dataset no jogo.
+
+
+## Técnico e comissão técnica — primeira confirmação oficial 2027
+
+O Flamengo publicou em 27/12/2026 que Joaquín Papa é o novo técnico da equipe profissional e que quatro profissionais da comissão técnica chegaram ao Rio para iniciar os trabalhos presenciais: Ignacio Risso, Adrián Magallanes, Ignacio Barboza e Juan Giuffra. A publicação identifica Eduardo Barroca como coordenador técnico, não como treinador principal. O artigo não informa a função específica de cada um dos quatro membros; por isso, a captura fica com `role:null` para esses profissionais, sem inventar cargo. Fonte: https://www.flamengo.com.br/noticias/futebol/joaquin-papa-e-comissao-tecnica-chegam-ao-rio-para-seguir-com-trabalhos-no-flamengo (publicada 27/12/2026).
+
+A notícia oficial de 12/12/2026 afirma que o Flamengo iniciará o Carioca 2027 com o elenco profissional nos três primeiros jogos. Ela confirma o tipo de elenco previsto, mas não lista os jogadores. Fonte: https://www.flamengo.com.br/noticias/institucional/flamengo-fara-os-tres-primeiros-jogos-do-carioca-2027-em-belem-manaus-e-cariacica-com-elenco-profissional.
+
+### Quarentena de fonte: fichário histórico do São Paulo
+A página oficial do Fichário Masculino descreve a história de todos os atletas que já atuaram pelo time principal; pode auxiliar em identidade histórica quando a data for validada. Entretanto, na consulta de 27/12/2026, o rodapé indicava atualização até 31/12/2026, que ainda era uma data futura. Ela foi cadastrada com `confidence=primary_but_date_anomaly` e está em quarentena para qualquer resolução de elenco atual. Os campos históricos “Contratado” e “Posterior” são passagens de carreira, não confirmação do clube atual.

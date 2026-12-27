@@ -693,6 +693,76 @@
         "The PDF page opened for this source shows selected player portrait/name lists; do not infer that every squad player is represented.",
         "Any further PDF visual review must inspect the relevant page image before importing text or assets."
       ]
+    },
+    {
+      "sourceId": "flamengo-2027-head-coach-and-staff-arrival",
+      "organization": "Clube de Regatas do Flamengo",
+      "url": "https://www.flamengo.com.br/noticias/futebol/joaquin-papa-e-comissao-tecnica-chegam-ao-rio-para-seguir-com-trabalhos-no-flamengo",
+      "accessedAt": "2026-12-27",
+      "publishedAt": "2026-12-27",
+      "effectiveSeason": "2027",
+      "dataKind": "official_coaching_staff_arrival_announcement",
+      "completeness": "head_coach_and_named_staff_members",
+      "confidence": "primary",
+      "fields": [
+        "headCoachName",
+        "staffMemberNames",
+        "technicalCoordinatorName",
+        "preseasonStartDate"
+      ],
+      "limitations": [
+        "Confirms Joaquín Papa as head coach and names four members of the arriving technical staff; it does not specify the precise job title of each of those four members.",
+        "Eduardo Barroca is identified as technical coordinator, not head coach.",
+        "This announcement records the team's pre-season context; it is not a player roster."
+      ]
+    },
+    {
+      "sourceId": "flamengo-2027-carioca-professional-squad-plan",
+      "organization": "Clube de Regatas do Flamengo",
+      "url": "https://www.flamengo.com.br/noticias/institucional/flamengo-fara-os-tres-primeiros-jogos-do-carioca-2027-em-belem-manaus-e-cariacica-com-elenco-profissional",
+      "accessedAt": "2026-12-27",
+      "publishedAt": "2026-12-12",
+      "effectiveSeason": "2027",
+      "dataKind": "official_professional_squad_competition_plan",
+      "completeness": "professional_squad_use_confirmation_for_first_three_carioca_rounds",
+      "confidence": "primary",
+      "fields": [
+        "competition",
+        "season",
+        "professionalSquadUse",
+        "firstThreeMatchPlan",
+        "venues"
+      ],
+      "limitations": [
+        "Confirms the professional squad is planned for the first three 2027 Carioca matches but does not name the players in that squad.",
+        "Proposed match dates in this notice are not all marked confirmed; do not treat them as a final fixture list.",
+        "This is not a full roster list or registration list."
+      ]
+    },
+    {
+      "sourceId": "sao-paulo-official-player-historical-dossier-date-anomaly",
+      "organization": "São Paulo Futebol Clube / Arquivo Histórico João Farah",
+      "url": "https://www.saopaulofc.net/fichario-masculino/",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "historical_archive",
+      "dataKind": "official_historical_player_dossier",
+      "completeness": "club_history_of_all_players_who_appeared_for_first_team",
+      "confidence": "primary_but_date_anomaly",
+      "fields": [
+        "fullName",
+        "birthDate",
+        "nationalityOrBirthplace",
+        "positionAtPlayerEntry",
+        "clubPassageHistory",
+        "debut",
+        "lastMatch"
+      ],
+      "limitations": [
+        "The page describes a historical record of every player who appeared for São Paulo's first team; it is not a current roster.",
+        "At access time 27/12/2026, the page footer stated that its data were updated through 31/12/2026, a future date. Quarantine this source for current-player reconciliation until the date anomaly is resolved.",
+        "Historical 'Contratado' and 'Posterior' fields describe prior career passages and must never be treated as current club/contract status.",
+        "Many records may share display names; only unique player entry codes and additional identity fields should be used for entity reconciliation."
+      ]
     }
   ]
 }

@@ -9,7 +9,7 @@ const rules = JSON.parse(fs.readFileSync(path.join(root, 'data/rosters/registrat
 
 assert.equal(sources.schemaVersion, 1);
 assert.equal(sources.researchedAt, '2026-12-27');
-assert.ok(Array.isArray(sources.sources) && sources.sources.length >= 30);
+assert.ok(Array.isArray(sources.sources) && sources.sources.length >= 33);
 const ids = new Set();
 for (const source of sources.sources) {
   assert.ok(source.sourceId && !ids.has(source.sourceId), 'source IDs must be unique');
@@ -33,6 +33,9 @@ assert.ok(sources.sources.some(x => x.sourceId === 'mirassol-official-squad-2026
 assert.ok(sources.sources.some(x => x.sourceId === 'fluminense-official-mens-professional-squad-2026-27'));
 assert.ok(sources.sources.some(x => x.sourceId === 'juventude-official-professional-squad-page-2026-27'));
 assert.ok(sources.sources.some(x => x.sourceId === 'vitoria-official-presskit-squad-2026'));
+assert.ok(sources.sources.some(s => s.sourceId === 'flamengo-2027-head-coach-and-staff-arrival'));
+assert.ok(sources.sources.some(s => s.sourceId === 'flamengo-2027-carioca-professional-squad-plan'));
+assert.ok(sources.sources.some(s => s.sourceId === 'sao-paulo-official-player-historical-dossier-date-anomaly'));
 const cbfClub = sources.sources.find(x => x.sourceId === 'cbf-santos-2026-team-athlete-records');
 assert.ok(cbfClub.fields.includes('registeredClub') && cbfClub.fields.includes('currentClub'));
 const palmeiras = sources.sources.find(x => x.sourceId === 'palmeiras-official-first-team-and-loans');
