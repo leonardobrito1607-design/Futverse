@@ -21,7 +21,7 @@ assert.equal(legacyB.livingWorld.players.find(p=>p.id==='p123').potential,97,'ea
 assert.notEqual(legacyA.livingWorld.seed,'FUTVERSE-LIVING-WORLD-V1','legacy saves must migrate away from the shared seed');
 assert.notEqual(legacyA.livingWorld.seed,legacyB.livingWorld.seed,'different legacy careers must receive distinct seeds');
 assert.equal(legacyA.livingWorld.players.find(p=>p.id==='p123').overall,78,'legacy player OVR must remain unchanged');
-assert.equal(legacyA.livingWorld.potentialVersion,2,'legacy player potential must migrate to independent v2 once');
+assert.equal(legacyA.livingWorld.potentialVersion,3,'legacy player potential must migrate to independent v3 once');
 assert.equal(a.player.overall,78,'initial OVR must remain unchanged');
 assert.equal(b.player.overall,78,'initial OVR must remain unchanged in every career');
 assert.notEqual(a.player.potential,b.player.potential,'career seeds should create different potentials');
@@ -40,7 +40,7 @@ const restoredState={season:2027,profiles:a.state.profiles,standings:a.state.sta
 Engine.ensure(restoredState,[{id:'liga',type:'league',region:'Brasil',teams:['Clube']}]);
 assert.equal(restored.players.find(p=>p.id==='p123').potential,original,'loading a save must not reroll potential');
 assert.equal(restored.players.find(p=>p.id==='p123').overall,78);
-assert.equal(restored.potentialVersion,2,'potential version must persist');
+assert.equal(restored.potentialVersion,3,'potential version must persist');
 const distribution=[];
 for(let i=0;i<100;i++){
  const potential=career('distribution-'+i).player.potential;
@@ -57,8 +57,8 @@ assert.ok(new Set(highOverallPotentials).size>=10,'high-OVR player potential mus
 
 const v1State={season:2027,profiles:{Clube:{strength:70}},livingWorld:{version:1,seed:'v1-career',potentialVersion:1,initializedSeason:2027,lastProcessedSeason:null,clubs:['Clube'],managers:{},players:[{id:'v1-player',name:'Jogador salvo',club:'Clube',age:22,overall:70,potential:83,position:'MC',nationality:'Brasil',status:'professional',apps:0,goals:0,assists:0}],transfers:[],managerHistory:[],news:[],seasons:[],retiredPlayers:0,totals:{generated:0,transfers:0,managerChanges:0,retirements:0}}};
 Engine.ensure(v1State,[{id:'liga',type:'league',region:'Brasil',teams:['Clube']}]);
-assert.equal(v1State.livingWorld.players.find(p=>p.id==='v1-player').potential,83,'existing v1 save potential must not be rerolled during v2 migration');
-assert.equal(v1State.livingWorld.potentialVersion,2,'existing v1 save must be marked migrated without changing its career values');
+assert.equal(v1State.livingWorld.players.find(p=>p.id==='v1-player').potential,83,'existing v1 save potential must not be rerolled during v3 migration');
+assert.equal(v1State.livingWorld.potentialVersion,3,'existing v1 save must be marked V3 without changing its career values');
 
 const weakPotentials=[];
 for(let i=0;i<500;i++){
@@ -70,5 +70,5 @@ assert.ok(weakPotentials.some(p=>p>=65&&p<=73),'a low-OVR player must sometimes 
 assert.ok(weakPotentials.some(p=>p>=90),'a low-OVR player must sometimes receive an elite ceiling');
 
 const serviceWorker=fs.readFileSync(path.join(__dirname,'..','pwa','service-worker.js'),'utf8');
-assert.match(serviceWorker,/futverse-pwa-v11/,'PWA cache must be invalidated for the changed engine');
+assert.match(serviceWorker,/futverse-pwa-v12/,'PWA cache must be invalidated for the changed engine');
 console.log(JSON.stringify({ok:true,ovrPreserved:78,careerA:a.player.potential,careerB:b.player.potential,managerA:a.manager.name,managerB:b.manager.name,freshCareerSeedsUnique:true,legacyCareerMigration:'PASS',potentialValuesAcross100Careers:new Set(distribution).size,weakPlayerPotentialRange:{min:Math.min(...weakPotentials),max:Math.max(...weakPotentials),values:new Set(weakPotentials).size},pwaCacheInvalidation:'PASS',saveRoundTrip:'PASS',rerollOnLoad:false},null,2));
