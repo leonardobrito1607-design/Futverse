@@ -2,6 +2,8 @@ const fs=require('fs'),path=require('path'),root=process.argv[2];
 const host=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/presentation/NativeShellHostView.kt'),'utf8');
 const screens=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/presentation/NativeInfoScreens.kt'),'utf8');
 const activity=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/MainActivity.java'),'utf8');
+const settingsLine=host.split('\\n').find(line=>line.includes('NativeSettingsScreen'))||'NO_NATIVE_SETTINGS_CALL';
+if(!host.includes('onIntegrity: () => Unit')&&!host.includes('onIntegrity')) console.log('DEBUG_SETTINGS_LINE='+settingsLine);
 for(const [ok,msg] of [
  [host.includes('"settings" -> NativeSettingsScreen(onBack = ::showLauncher, onIntegrity = { actions.onCareerDashboardAction("navigate", "integrity") })'),'Settings must render natively'],
  [host.includes('"about" -> NativeAboutScreen(onBack = ::showLauncher)'),'About must render natively'],
