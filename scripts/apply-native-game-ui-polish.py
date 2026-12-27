@@ -119,40 +119,25 @@ print("Native career dashboard and section screens received shared Futverse styl
 
 
 # Premium pass for the native launcher and career picker.
+import re
+
 launcher = presentation / "NativeLauncherScreen.kt"
 l = launcher.read_text(encoding="utf-8")
-l = l.replace(
-    'versionLabel: String = "RECONSTRUÇÃO NATIVA"',
-    'versionLabel: String = "1.0 ALPHA"'
-)
-l = l.replace(
-    'Brush.linearGradient(listOf(Color(0xFF102D20), FutverseBlack, Color(0xFF071A12)))',
-    'Brush.linearGradient(listOf(Color(0xFF153B27), Color(0xFF0A1A11), FutverseBlack, Color(0xFF102B1D)))'
-)
-l = l.replace(
-    'Text("O MUNDO DO FUTEBOL NAS SUAS MÃOS", color = FutverseLime, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)',
-    'Text("O UNIVERSO DO FUTEBOL", color = FutverseLime, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.5.sp)'
-)
-l = l.replace(
-    'Text("Sua carreira. Suas decisões. Sua história.", color = FutverseText, fontSize = 25.sp, fontWeight = FontWeight.Bold, lineHeight = 31.sp)',
-    '''Row(
-                        Modifier.background(Color(0x332A6A3B), RoundedCornerShape(30.dp)).border(1.dp, Color(0x6659A66A), RoundedCornerShape(30.dp)).padding(horizontal = 11.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(Modifier.size(6.dp).background(FutverseLime, CircleShape))
-                        Spacer(Modifier.width(7.dp))
-                        Text("SUA PRÓXIMA HISTÓRIA COMEÇA AQUI", color = FutverseLime, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = .8.sp)
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Text("Sua carreira.\\\\nSuas decisões.\\\\nSua história.", color = FutverseText, fontSize = 29.sp, fontWeight = FontWeight.Black, lineHeight = 33.sp)'''
-)
-l = l.replace(
-    'Spacer(Modifier.height(10.dp))\\n                    LauncherAction("CONFIGURAÇÕES", false, onSettings)\\n                    Spacer(Modifier.height(10.dp))\\n                    LauncherAction("SOBRE", false, onAbout)',
-    'Spacer(Modifier.height(10.dp))\\n                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {\\n                        Box(Modifier.weight(1f)) { LauncherAction("CONFIGURAÇÕES", false, onSettings) }\\n                        Box(Modifier.weight(.72f)) { LauncherAction("SOBRE", false, onAbout) }\\n                    }'
-)
-l = l.replace(
-    'Box(Modifier.weight(0.95f).fillMaxHeight(), contentAlignment = Alignment.Center) {\\n                Box(\\n                    Modifier.size(260.dp).background(\\n                        Brush.radialGradient(listOf(Color(0x5539D875), Color.Transparent)),\\n                        CircleShape\\n                    ),\\n                    contentAlignment = Alignment.Center\\n                ) {\\n                    Text("⚽", fontSize = 154.sp, textAlign = TextAlign.Center)\\n                }\\n                Text(\\n                    "A PRÓXIMA TEMPORADA COMEÇA AQUI",',
-    '''Box(Modifier.weight(0.95f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+l = l.replace('import androidx.compose.foundation.background\n',
+              'import androidx.compose.foundation.Canvas\nimport androidx.compose.foundation.background\n')
+l = l.replace('import androidx.compose.ui.graphics.Color\n',
+              'import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.drawscope.Stroke\n')
+l = l.replace('versionLabel: String = "RECONSTRUÇÃO NATIVA"',
+              'versionLabel: String = "1.0 ALPHA"')
+l = l.replace('Text("O MUNDO DO FUTEBOL NAS SUAS MÃOS",',
+              'Text("O UNIVERSO DO FUTEBOL",')
+l = l.replace('Text("Sua carreira. Suas decisões. Sua história.", color = FutverseText, fontSize = 25.sp, fontWeight = FontWeight.Bold, lineHeight = 31.sp)',
+              'Text("Sua carreira.\\nSuas decisões.\\nSua história.", color = FutverseText, fontSize = 29.sp, fontWeight = FontWeight.Black, lineHeight = 33.sp)')
+l = l.replace('Brush.linearGradient(listOf(Color(0xFF102D20), FutverseBlack, Color(0xFF071A12)))',
+              'Brush.linearGradient(listOf(Color(0xFF153B27), Color(0xFF0A1A11), FutverseBlack, Color(0xFF102B1D)))')
+# Replace the former floating football artwork with a drawn pitch panel.
+pattern = re.compile(r'            Box\(Modifier\.weight\(0\.95f\)\.fillMaxHeight\(\), contentAlignment = Alignment\.Center\) \{.*?            \}\n        \}\n    \}\n\}', re.S)
+art = '''            Box(Modifier.weight(0.95f).fillMaxHeight(), contentAlignment = Alignment.Center) {
                 Box(
                     Modifier.fillMaxWidth().fillMaxHeight(.84f)
                         .background(Brush.linearGradient(listOf(Color(0xFF19442D), Color(0xFF0B1C12), Color(0xFF07120C))), RoundedCornerShape(26.dp))
@@ -179,63 +164,38 @@ l = l.replace(
                         Text("Qual será a sua?", color = FutverseText, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     }
                 }
-                Text(
-                    "A PRÓXIMA TEMPORADA COMEÇA AQUI",'''
-)
-if "Canvas(Modifier.fillMaxSize()" in l and "FOOTBALL" in l and 'versionLabel: String = "1.0 ALPHA"' in l:
-    launcher.write_text(l, encoding="utf-8")
-else:
-    raise SystemExit("Premium launcher transformation did not fully apply")
+                Text("A PRÓXIMA TEMPORADA COMEÇA AQUI",
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp),
+                    color = FutverseMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            }
+        }
+    }
+}'''
+l, n = pattern.subn(art, l, count=1)
+if n != 1:
+    raise SystemExit("Launcher artwork anchor not found; refusing unsafe rewrite")
+if "Canvas(Modifier.fillMaxSize()" not in l or 'versionLabel: String = "1.0 ALPHA"' not in l:
+    raise SystemExit("Premium launcher verification failed")
+launcher.write_text(l, encoding="utf-8")
 
 saves = presentation / "NativeSaveSelectionScreen.kt"
 s = saves.read_text(encoding="utf-8")
-s = s.replace(
-    'import androidx.compose.ui.graphics.Color\\n',
-    'import androidx.compose.ui.graphics.Color\\nimport androidx.compose.ui.graphics.Brush\\nimport androidx.compose.foundation.shape.CircleShape\\n'
-)
-s = s.replace(
-    'Column(\\n        Modifier.fillMaxSize().background(Color(0xFF06110D)).padding(horizontal = 34.dp, vertical = 24.dp)\\n    ) {',
-    'Column(\\n        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0D2619), Color(0xFF07120C), Color(0xFF050D0A)))).padding(horizontal = 34.dp, vertical = 22.dp)\\n    ) {'
-)
-s = s.replace(
-    'Button(onClick = onBack) { Text("VOLTAR") }',
-    'OutlinedButton(onClick = onBack, shape = RoundedCornerShape(50), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF47634C))) { Text("←  VOLTAR", fontWeight = FontWeight.Bold) }'
-)
-s = s.replace(
-    'Text("SELECIONAR CARREIRA", color = Color(0xFFF1F8F1), fontSize = 22.sp, fontWeight = FontWeight.Black)',
-    'Text("SUAS CARREIRAS", color = Color(0xFFF1F8F1), fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)'
-)
-s = s.replace(
-    'Text("Seus saves permanecem separados e identificáveis.", color = Color(0xFF9BB1A1), fontSize = 11.sp)',
-    'Text("Continue uma jornada ou comece uma nova história.", color = Color(0xFF9BB1A1), fontSize = 11.sp)'
-)
-s = s.replace(
-    'Modifier.fillMaxWidth().border(1.dp, Color(0xFF294735), RoundedCornerShape(15.dp))',
-    'Modifier.fillMaxWidth().border(1.dp, if (save.isActive) Color(0xFF9ACD58) else Color(0xFF355640), RoundedCornerShape(15.dp))'
-)
-s = s.replace(
-    'colors = CardDefaults.cardColors(containerColor = Color(0xFF10251B))',
-    'colors = CardDefaults.cardColors(containerColor = Color(0xE612281C))'
-)
-s = s.replace(
-    'Column(Modifier.weight(1f)) {\\n                            Text(save.name,',
-    'Row(verticalAlignment = Alignment.CenterVertically) {\\n                            Box(Modifier.size(38.dp).background(Color(0x332E693B), CircleShape), contentAlignment = Alignment.Center) { Text("⚽", fontSize = 20.sp) }\\n                            Spacer(Modifier.width(12.dp))\\n                            Column(Modifier.weight(1f)) {\\n                            Text(save.name,'
-)
-s = s.replace(
-    'Text(save.updatedLabel, color = Color(0xFF9BB1A1), fontSize = 10.sp)\\n                        }\\n                        Row(horizontalArrangement',
-    'Text(save.updatedLabel, color = Color(0xFF9BB1A1), fontSize = 10.sp)\\n                            }\\n                        }\\n                        Row(horizontalArrangement'
-)
-s = s.replace(
-    'Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {',
-    'Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {'
-)
-if "SUAS CARREIRAS" in s and "CircleShape" in s and "Brush.verticalGradient" in s:
-    saves.write_text(s, encoding="utf-8")
-else:
-    raise SystemExit("Premium save picker transformation did not fully apply")
-
-# Imports required by the stadium-pitch hero artwork.
-l = launcher.read_text(encoding="utf-8")
-l = l.replace("import androidx.compose.foundation.background\n", "import androidx.compose.foundation.Canvas\nimport androidx.compose.foundation.background\n")
-l = l.replace("import androidx.compose.ui.graphics.Color\n", "import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.drawscope.Stroke\n")
-launcher.write_text(l, encoding="utf-8")
+s = s.replace('import androidx.compose.foundation.background\n',
+              'import androidx.compose.foundation.background\nimport androidx.compose.foundation.shape.CircleShape\n')
+s = s.replace('import androidx.compose.ui.graphics.Color\n',
+              'import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.Brush\n')
+s = s.replace('Modifier.fillMaxSize().background(Color(0xFF06110D)).padding(horizontal = 34.dp, vertical = 24.dp)',
+              'Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0D2619), Color(0xFF07120C), Color(0xFF050D0A)))).padding(horizontal = 34.dp, vertical = 22.dp)')
+s = s.replace('Button(onClick = onBack) { Text("VOLTAR") }',
+              'OutlinedButton(onClick = onBack, shape = RoundedCornerShape(50)) { Text("←  VOLTAR", fontWeight = FontWeight.Bold) }')
+s = s.replace('Text("SELECIONAR CARREIRA", color = Color(0xFFF1F8F1), fontSize = 22.sp, fontWeight = FontWeight.Black)',
+              'Text("SUAS CARREIRAS", color = Color(0xFFF1F8F1), fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)')
+s = s.replace('Text("Seus saves permanecem separados e identificáveis.", color = Color(0xFF9BB1A1), fontSize = 11.sp)',
+              'Text("Continue uma jornada ou comece uma nova história.", color = Color(0xFF9BB1A1), fontSize = 11.sp)')
+s = s.replace('Modifier.fillMaxWidth().border(1.dp, Color(0xFF294735), RoundedCornerShape(15.dp))',
+              'Modifier.fillMaxWidth().border(1.dp, if (save.isActive) Color(0xFFC8F36A) else Color(0xFF355640), RoundedCornerShape(15.dp))')
+s = s.replace('colors = CardDefaults.cardColors(containerColor = Color(0xFF10251B))',
+              'colors = CardDefaults.cardColors(containerColor = Color(0xE612281C))')
+if "SUAS CARREIRAS" not in s or "Brush.verticalGradient" not in s or "CircleShape" not in s:
+    raise SystemExit("Premium save picker verification failed")
+saves.write_text(s, encoding="utf-8")
