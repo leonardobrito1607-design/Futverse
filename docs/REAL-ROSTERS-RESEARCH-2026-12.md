@@ -56,3 +56,7 @@ Os 443 PNGs de fallback de clubes são todos marcados `official:false`: 297 hash
 Foi identificada uma falha de migração: mundos antigos sem `potentialVersion` podiam ser tratados como novos e receber um novo potencial nos jogadores já existentes. A correção proposta marca os valores existentes como preservados, migra o mundo para V3 sem reroll e reserva a atribuição dinâmica para novos mundos (V3 desde a criação) e novos jogadores ainda sem marcador. A atribuição de jogadores de reposição também ocorre antes de concluir o processamento da temporada, para que a chamada idempotente do mesmo ano não altere o save depois.
 
 Os testes locais com o motor público reconstruído passaram: potencial dinâmico V3 com round-trip e sem reroll, longevidade de 120 clubes por 200 temporadas, cobertura de escala de 1.645 clubes e inscrição padrão/customizada. O teste de longevidade agora usa o teto V3 de 99. Essas são simulações sintéticas/de regressão, não validação de elencos reais nem prova de precisão dos atributos esportivos.
+
+
+## Estado atualizado de cobertura — 27/12/2026
+O snapshot de observações contém 172 registros de cinco clubes: Atlético Mineiro 32, Bahia 29, São Paulo 38, Palmeiras 34 (25 no profissional e nove empréstimos separados) e Mirassol 39. Os registros são snapshots oficiais de página, não uma confirmação contratual ou inscrição final de 2027. Não há ainda nenhum clube declarado com elenco 2027 integralmente completo, e 0 de 172 observações estão liberadas para importação ao motor devido a IDs canônicos pendentes.
