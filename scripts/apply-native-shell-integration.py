@@ -24,6 +24,7 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
         path.write_text(html.replace(old, new), encoding="utf-8")
 
 imports = """import android.widget.FrameLayout;
+import androidx.activity.ComponentActivity;
 import com.futverse.app.presentation.NativeShellHostView;
 import com.futverse.app.presentation.NativeShellActions;
 import com.futverse.app.presentation.NativeSaveInventoryMapperKt;
@@ -133,8 +134,7 @@ class NativeShellHostView(context: Context, private val actions: NativeShellActi
     private var inventory by mutableStateOf<NativeSaveInventoryUiState?>(null)
 
     init {
-        // MainActivity is not guaranteed to be a LifecycleOwner. Give this host an
-        // explicit lifecycle before ComposeView attaches and asks the view tree for it.
+        // MainActivity extends ComponentActivity, which provides the view-tree lifecycle owner.
         addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         composeView.setContent {
             FutverseNativeTheme {
