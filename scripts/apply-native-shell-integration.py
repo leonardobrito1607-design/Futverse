@@ -2,10 +2,17 @@
 """Integrate the native Compose launcher/save picker over the legacy WebView safely."""
 from pathlib import Path
 import sys
+import re
 
 project = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 activity = project / "android/app/src/main/java/com/futverse/app/MainActivity.java"
 source = activity.read_text(encoding="utf-8")
+if "extends ComponentActivity" not in source:
+    source, activity_changes = re.subn(r"(class\s+MainActivity\s+extends\s+)Activity\b", r"\1ComponentActivity", source, count=1)
+    if activity_changes != 1:
+        source, activity_changes = re.subn(r"(class\s+MainActivity\s+extends\s+)android\.app\.Activity\b", r"\1ComponentActivity", source, count=1)
+    if activity_changes != 1:
+        raise SystemExit("MainActivity must be migrated to ComponentActivity to provide the Compose view-tree lifecycle")
 
 for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
     path = project / rel
@@ -109,10 +116,6 @@ import android.content.Context
 import android.widget.FrameLayout
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.ComposeView
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
-import androidx.lifecycle.ViewTreeLifecycleOwner
 
 interface NativeShellActions {
     fun onPlay()
@@ -124,9 +127,7 @@ interface NativeShellActions {
 }
 
 /** Compose host kept above the legacy engine until the full native screen migration is validated. */
-class NativeShellHostView(context: Context, private val actions: NativeShellActions) : FrameLayout(context), LifecycleOwner {
-    private val hostLifecycle = LifecycleRegistry(this)
-    override val lifecycle: Lifecycle get() = hostLifecycle
+class NativeShellHostView(context: Context, private val actions: NativeShellActions) : FrameLayout(context) {
     private val composeView = ComposeView(context)
     private var screen by mutableStateOf("launcher")
     private var inventory by mutableStateOf<NativeSaveInventoryUiState?>(null)
@@ -134,8 +135,6 @@ class NativeShellHostView(context: Context, private val actions: NativeShellActi
     init {
         // MainActivity is not guaranteed to be a LifecycleOwner. Give this host an
         // explicit lifecycle before ComposeView attaches and asks the view tree for it.
-        ViewTreeLifecycleOwner.set(this, this)
-        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         composeView.setContent {
             FutverseNativeTheme {
@@ -158,18 +157,6 @@ class NativeShellHostView(context: Context, private val actions: NativeShellActi
                 }
             }
         }
-    }
-
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_START)
-        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
-    }
-
-    override fun onDetachedFromWindow() {
-        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
-        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
-        super.onDetachedFromWindow()
     }
 
     fun showLauncher() { screen = "launcher"; visibility = VISIBLE }
