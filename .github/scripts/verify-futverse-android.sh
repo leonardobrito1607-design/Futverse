@@ -56,11 +56,10 @@ adb shell screencap -p /sdcard/futverse-launcher-clear.png
 adb pull /sdcard/futverse-launcher-clear.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-launcher-clear.png"
 
-# wm size reports the emulator's natural portrait dimensions (1080x2400),
-# while MainActivity is locked to landscape ROTATION_90 (2400x1080).
-# Convert the visible landscape JOGAR center (570,510) to the input's natural
-# portrait coordinates: x=510, y=2400-570=1830.
-adb shell input tap 510 1830
+# The captured Android surface is 2400x1080 in landscape. Pixel inspection
+# of futverse-launcher-clear.png places the center of JOGAR at x=568,y=636.
+# adb input tap uses the current rotated display coordinate space.
+adb shell input tap 568 636
 sleep 5
 adb logcat -d -v time > "$DIAG_DIR/after-play-logcat.txt" || true
 adb shell wm size > "$DIAG_DIR/display-size.txt" 2>&1 || true
