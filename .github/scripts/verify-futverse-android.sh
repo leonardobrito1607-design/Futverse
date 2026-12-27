@@ -64,7 +64,7 @@ needle = sys.argv[2].casefold()
 for node in root.iter("node"):
     text = (node.attrib.get("text", "") + " " + node.attrib.get("content-desc", "")).strip()
     if needle in text.casefold():
-        match = re.search(r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]", node.attrib.get("bounds", ""))
+        match = re.search(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
         if match:
             x1, y1, x2, y2 = map(int, match.groups())
             print((x1+x2)//2, (y1+y2)//2)
