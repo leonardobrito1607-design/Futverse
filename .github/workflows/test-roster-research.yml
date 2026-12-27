@@ -56,9 +56,8 @@ jobs:
           ENGINE="$FUTVERSE_PROJECT_ROOT/living-world-engine.js"
           test -f "$ENGINE"
           echo "BASE_ENGINE_BYTES=$(wc -c < "$ENGINE")"
-          grep -n -A65 -B5 "function applyDynamicPotential" "$ENGINE" | head -100
-          grep -n "potentialVersion" "$ENGINE" | head -15
           cp "$ENGINE" "$RUNNER_TEMP/living-world-engine-before-patch.js"
+          grep -n -A65 -B5 -E "applyDynamicPotential|potentialVersion" "$ENGINE" | head -120 || true
       - name: Apply safe dynamic-potential V3 migration
         run: |
           python scripts/apply-dynamic-potential-v3.py "$FUTVERSE_PROJECT_ROOT"
