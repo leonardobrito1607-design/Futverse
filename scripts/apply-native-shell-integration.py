@@ -110,6 +110,35 @@ if "private void runLegacyShellAction(" not in source:
     if source.count(anchor) != 1: raise SystemExit("Unrecognized MainActivity method insertion point")
     source = source.replace(anchor, methods + anchor)
 
+old_menu = """    private void showNativeCareerMenu() {
+        WebView current = webView;
+        if (current == null || !pageReady) return;
+        current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;return api.action('navigate','home');})()", null);
+    }"""
+new_menu = """    private void showNativeCareerMenu() {
+        if (nativeShell == null) return;
+        WebView current = webView;
+        if (current != null) current.setAlpha(0f);
+        nativeShell.setVisibility(View.VISIBLE);
+        nativeShell.showLauncher();
+        nativeShell.bringToFront();
+        android.util.Log.i("FUTVERSE_NAV", "FUTVERSE_CAREER_MENU_RETURNED_TO_LAUNCHER");
+    }"""
+if old_menu in source:
+    source = source.replace(old_menu, new_menu)
+elif "FUTVERSE_CAREER_MENU_RETURNED_TO_LAUNCHER" not in source:
+    raise SystemExit("Unrecognized native career menu handler; refusing to patch.")
+
+old_dashboard_bridge = """                webView.setAlpha(0f);
+                nativeShell.showCareerDashboard(json);"""
+new_dashboard_bridge = """                webView.setAlpha(0f);
+                nativeShell.showCareerDashboard(json);
+                nativeShell.bringToFront();"""
+if old_dashboard_bridge in source:
+    source = source.replace(old_dashboard_bridge, new_dashboard_bridge)
+elif "nativeShell.showCareerDashboard(json);" not in source:
+    raise SystemExit("Career dashboard bridge not found; refusing to patch.")
+
 activity.write_text(source, encoding="utf-8")
 
 host = project / "android/app/src/main/java/com/futverse/app/presentation/NativeShellHostView.kt"
