@@ -111,7 +111,7 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
         Column(Modifier.fillMaxWidth().weight(1f),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth().weight(.9f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 CareerTile("GESTÃO DE TEMPORADA","Decisões e visão geral da temporada","PAINEL DA TEMPORADA","⚙",lime,Modifier.weight(.95f)){onAction("navigate","management")}
-                CareerTile("CALENDÁRIO",data.upcoming.firstOrNull()?.title ?: "Agenda e próximos compromissos","PRÓXIMOS JOGOS","▦",lime,Modifier.weight(1.05f)){onAction("navigate","calendar")}
+                CareerTile("CALENDÁRIO",data.upcoming.firstOrNull()?.title ?: "Agenda e próximos compromissos","PRÓXIMOS COMPROMISSOS","▦",lime,Modifier.weight(1.05f)){onAction("navigate","calendar")}
             }
             Row(Modifier.fillMaxWidth().weight(2.2f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.weight(.95f).fillMaxHeight()){CareerCompetitionPanel(data,lime,{onAction("open-last-competition",data.lastCompetitionId)},{onAction("navigate","competitions")})}
@@ -150,7 +150,7 @@ private fun CareerCompetitionPanel(data:CareerDashboardUi,lime:Color,onOpenLast:
 @Composable
 private fun CareerTile(title:String,subtitle:String,eyebrow:String,glyph:String,accent:Color,modifier:Modifier=Modifier,onClick:()->Unit) {
     val shape=RoundedCornerShape(17.dp)
-    Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,accent.copy(alpha=.64f),shape).clickable(onClick=onClick).padding(17.dp)) {
+    Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,Color(0xFF31563A),shape).clickable(onClick=onClick).padding(17.dp)) {
         Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.SpaceBetween) {
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.Top) {
                 Box(Modifier.size(38.dp).background(accent.copy(alpha=.14f),RoundedCornerShape(11.dp)).border(1.dp,accent.copy(alpha=.38f),RoundedCornerShape(11.dp)),contentAlignment=Alignment.Center) {
