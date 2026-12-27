@@ -109,4 +109,12 @@ if "Crossfade(targetState = screen" not in h:
         raise SystemExit("Unknown native host transition closing point")
     h = h.replace(tail, replacement)
 host.write_text(h, encoding="utf-8")
+gradle = root / "android/app/build.gradle.kts"
+g = gradle.read_text(encoding="utf-8")
+animation_dependency = '    implementation("androidx.compose.animation:animation")'
+if animation_dependency not in g:
+    anchor = '    implementation("androidx.compose.material3:material3")'
+    if g.count(anchor) != 1: raise SystemExit("Unknown Compose dependency insertion point")
+    g = g.replace(anchor, anchor + "\\n" + animation_dependency)
+gradle.write_text(g, encoding="utf-8")
 print("Native career dashboard and section screens received shared Futverse styling and animated route transitions.")
