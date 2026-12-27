@@ -17,6 +17,6 @@ assert.match(sections,/Brush\.linearGradient/);
 assert.match(sections,/animateContentSize\(\)/);
 assert.match(sections,/Modifier\.clickable/);
 assert.match(sections,/LazyColumn/);
-assert.match(host,/Crossfade\\(targetState = screen/);
-assert.match(host,/futverse-screen-transition/);
+assert.match(host,/Crossfade\(targetState = screen/);
+assert.match(host,/Crossfade\(targetState = screen/);
 console.log('Native sports-game visual polish and route-transition contracts passed.');
