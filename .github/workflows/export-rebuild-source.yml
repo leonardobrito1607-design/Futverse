@@ -5,6 +5,7 @@ on:
     branches: [rebuild/second-major-native-mobile]
     paths:
       - '.github/workflows/export-rebuild-source.yml'
+      - '.github/scripts/verify-futverse-android.sh'
       - '.github/workflows/living-world-full-scale-stress.yml'
       - 'scripts/apply-legacy-save-inventory.py'
       - 'tests/legacy-save-inventory.test.cjs'
