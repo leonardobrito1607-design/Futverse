@@ -59,3 +59,14 @@ O inventário técnico já identificado no repositório conta 1.645 clubes canô
 - **Santos / página CBF Série A 2027:** a página específica do clube já existe, mas na consulta de 27/12/2026 ainda não exibia linhas de atletas. A CBF anunciou a primeira janela de inscrição da Série A de 2027 entre 04/01/2027 e 02/03/2027; portanto, não é correto preencher a Lista A/B 2027 com os inscritos de 2026.
 
 Essas fontes refinam o método e a proveniência, mas não aumentam o número de clubes com elenco 2027 totalmente validado. O contador de elencos concluídos permanece em zero até a conferência individual de todas as fontes e vínculos.
+
+ 
+## Complemento de fontes oficiais e emblemas
+
+- **Liga Portugal 2026/27:** a página oficial de plantel do Sporting CP mostra época, identificação do clube e jogadores separados em guarda-redes, defesas, médios e avançados. É uma boa fonte pública para iniciar a ingestão de clubes portugueses, mas cada clube deve ser pesquisado individualmente e o status contratual/empréstimos precisa de reconciliação.
+- **CBF Série A 2027 — participantes:** a página oficial da competição lista os 20 clubes participantes. É fonte de identidade/participação, não de jogadores nem de escudos. O vínculo a cada clube no Futverse deve usar ID canônico.
+- **Palmeiras — identidade visual:** a página oficial “Símbolos” descreve o brasão institucional atual e bandeira. O arquivo “Escudos” guarda versões históricas e distintivos de camisa, incluindo variantes anteriores. Portanto, a auditoria deve separar `current_institutional_crest`, `current_shirt_badge`, `historical_crest` e `competition_logo`; uma variante antiga não pode substituir o símbolo atual por aproximação.
+- **Direitos de uso:** publicação por um clube ou liga não representa automaticamente licença para redistribuição em um jogo. O manifesto de assets deverá guardar fonte, checksum, contexto de uso, licença/termos verificados e estado de autorização. Até existir confirmação, registrar a referência e não incorporar o arquivo binário ao pacote.
+- **Regra CBF 2027 adicionada à estrutura:** máximo de oito estrangeiros na súmula em 2027, sete em 2028, seis em 2029 e cinco em 2030; um atleta que tenha atuado por um clube pode atuar por apenas mais um na mesma competição. A Lista A aceita até oito substituições; a Lista B não tem limite de substituições. Datas das janelas também foram registradas no objeto de regras.
+
+A cobertura permanece parcial: a adição de fontes oficiais e regras não importa automaticamente elencos, comissão técnica ou assets. O contador de clubes com elencos 2027 plenamente validados permanece em zero até a pesquisa por clube.

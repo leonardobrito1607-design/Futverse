@@ -28,7 +28,29 @@
       "listAReplacementMaximum": 8,
       "listBReplacementMaximum": null,
       "sourceId": "cbf-brasileirao-a-2027-registration-rules",
-      "status": "official"
+      "status": "official",
+      "matchSheetForeignPlayerLimits": {
+        "2027": 8,
+        "2028": 7,
+        "2029": 6,
+        "2030": 5
+      },
+      "playerMayRepresentMaximumClubsInCompetition": 2,
+      "registrationCutoffs": {
+        "primary": {
+          "start": "2027-01-04",
+          "end": "2027-03-02"
+        },
+        "domesticException": {
+          "start": "2027-03-03",
+          "end": "2027-04-02",
+          "eligibility": "Only domestic movements for players who demonstrably participated in a state championship."
+        },
+        "secondary": {
+          "start": "2027-07-19",
+          "end": "2027-09-10"
+        }
+      }
     },
     {
       "ruleId": "PL-2026-27-SENIOR-SQUAD",

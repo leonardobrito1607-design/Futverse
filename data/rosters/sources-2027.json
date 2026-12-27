@@ -84,7 +84,13 @@
             "end": "2027-04-02",
             "eligibilityNote": "Only domestic movements for players who demonstrably participated in a state championship."
           }
-        ]
+        ],
+        "matchSheetForeignPlayerLimits": {
+          "2027": 8,
+          "2028": 7,
+          "2029": 6,
+          "2030": 5
+        }
       },
       "limitations": [
         "Applies to Brasileirão Série A 2027, not automatically to Série B, C, D, state leagues or other competitions.",
@@ -322,6 +328,87 @@
       "limitations": [
         "The page is a snapshot and may change during the transfer window.",
         "Do not add a loaned player to the active Palmeiras squad merely because the player remains under contract; preserve destination and end date separately."
+      ]
+    },
+    {
+      "sourceId": "liga-portugal-2026-27-club-squad-pages",
+      "organization": "Liga Portugal",
+      "url": "https://www.ligaportugal.pt/equipa/303/sporting-cp/plantel",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "official_club_squad_page",
+      "completeness": "league_published_club_squad",
+      "confidence": "primary",
+      "fields": [
+        "clubName",
+        "season",
+        "playerName",
+        "shirtNumber",
+        "position"
+      ],
+      "limitations": [
+        "The source page is a league-published team squad snapshot, not a verified employment register.",
+        "The inspected Sporting CP page lists athletes grouped by goalkeeper, defender, midfielder and forward.",
+        "For all Portuguese clubs, fetch each club's own page and reconcile signings, loans and departures against club announcements."
+      ]
+    },
+    {
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs",
+      "organization": "Confederação Brasileira de Futebol",
+      "url": "https://www.cbf.com.br/futebol-brasileiro/times/campeonato-brasileiro/serie-a/2027",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2027",
+      "dataKind": "competition_participant_club_list",
+      "completeness": "official_participant_list",
+      "confidence": "primary",
+      "fields": [
+        "clubName",
+        "stateFederationCode"
+      ],
+      "limitations": [
+        "Confirms Série A 2027 participants, not player lists or full rosters.",
+        "Use canonical IDs to match club entities; do not infer badges or player assets from club names alone."
+      ]
+    },
+    {
+      "sourceId": "palmeiras-official-current-symbol-definition",
+      "organization": "Sociedade Esportiva Palmeiras",
+      "url": "https://www.palmeiras.com.br/simbolos/",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "current",
+      "dataKind": "official_current_club_symbol_definition",
+      "completeness": "single_club_identity_reference",
+      "confidence": "primary",
+      "fields": [
+        "currentInstitutionalShieldDescription",
+        "officialFlagDescription",
+        "symbolMeaning"
+      ],
+      "limitations": [
+        "Documents the current Palmeiras identity but is not a downloadable media license.",
+        "A textual description is not sufficient for asset replacement; locate the original authorized asset and record its terms/checksum.",
+        "Do not confuse the current shirt crest with historical variants."
+      ]
+    },
+    {
+      "sourceId": "palmeiras-official-historical-crest-archive",
+      "organization": "Sociedade Esportiva Palmeiras",
+      "url": "https://www.palmeiras.com.br/escudos/",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "historical_archive",
+      "dataKind": "official_historical_badge_archive",
+      "completeness": "single_club_historical_variants",
+      "confidence": "primary",
+      "fields": [
+        "historicalBadgeVariant",
+        "period",
+        "badgeUseContext",
+        "symbolDescription"
+      ],
+      "limitations": [
+        "Archive contains historical institutional and shirt badges; it is not a current crest download catalog.",
+        "Only the officially identified current 1942 symbol should be mapped to the current club badge unless a separate historical entity/kit context is requested.",
+        "Image reuse rights/terms must be established separately before bundling any extracted image."
       ]
     }
   ]

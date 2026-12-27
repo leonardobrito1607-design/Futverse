@@ -9,7 +9,7 @@ const rules = JSON.parse(fs.readFileSync(path.join(root, 'data/rosters/registrat
 
 assert.equal(sources.schemaVersion, 1);
 assert.equal(sources.researchedAt, '2026-12-27');
-assert.ok(Array.isArray(sources.sources) && sources.sources.length >= 12);
+assert.ok(Array.isArray(sources.sources) && sources.sources.length >= 16);
 const ids = new Set();
 for (const source of sources.sources) {
   assert.ok(source.sourceId && !ids.has(source.sourceId), 'source IDs must be unique');
@@ -33,6 +33,11 @@ assert.equal(cbf.registration.lists.find(x => x.id === 'A').maximum, 30);
 assert.equal(cbf.registration.lists.find(x => x.id === 'B').maximum, 20);
 assert.equal(cbf.registration.lists.find(x => x.id === 'B').minimumBirthYear, 2004);
 assert.equal(cbf.registration.listAReplacementMaximum, 8);
+assert.deepEqual(cbf.registration.matchSheetForeignPlayerLimits, { "2027": 8, "2028": 7, "2029": 6, "2030": 5 });
+assert.equal(cbf.registration.playerMayRepresentMaximumClubsInCompetition, 2);
+assert.ok(sources.sources.some(x => x.sourceId === 'liga-portugal-2026-27-club-squad-pages'));
+assert.ok(sources.sources.some(x => x.sourceId === 'palmeiras-official-current-symbol-definition'));
+assert.ok(sources.sources.some(x => x.sourceId === 'palmeiras-official-historical-crest-archive'));
 assert.equal(cbf.registration.listBReplacementMaximum, null);
 
 const rulesById = new Map(rules.competitions.map(x => [x.ruleId, x]));
