@@ -127,3 +127,14 @@ A pesquisa da primeira fase encontrou páginas oficiais de plantel para estes pa
 **Diferenças de qualidade observadas:** Atlético, Bahia, Fortaleza, Grêmio e Mirassol publicam grupos de posição; Palmeiras e Mirassol também publicam números de camisa; São Paulo e Fluminense expõem nomes e números, sem posição para todos; Vila Nova publica a categoria profissional separada de base e feminino; Juventude mistura seções masculinas e femininas, exigindo filtro explícito; Fortaleza inclui históricos de carreira nos perfis, que não podem ser interpretados como clube atual.
 
 Isso fornece 10 caminhos de pesquisa oficial por clube, mas não significa que 10 elencos completos tenham sido importados ao motor. Ainda é preciso extrair a página inteira, confirmar a data de corte, reconciliar nomes com IDs internos, identificar empréstimos/saídas e aplicar o conjunto ao elenco do jogo com proveniência por atleta. Nenhum jogador será marcado como 2027 confirmado apenas por aparecer em uma página dinâmica no dia da consulta.
+
+
+## Primeiros snapshots de elencos oficiais capturados — 27/12/2026
+
+Foi criada uma coleção de observações em `data/rosters/snapshots/2026-27/cbf-serie-a-preseason-official-page-snapshots.json`, a partir de páginas oficiais consultadas em 27/12/2026:
+
+- Atlético Mineiro: 32 registros de nomes, posição e número, conforme a página do elenco.
+- Bahia: 29 registros de nomes, posição e número, conforme a página masculina.
+- São Paulo: 38 registros de nomes e número de camisa, sem posição exposta na lista principal.
+
+Total: 99 observações em três páginas oficiais. O conjunto mantém `clubCanonicalId` e `playerCanonicalId` nulos, data de nascimento e nacionalidade nulas, status de empréstimo desconhecido e `importStatus=not_imported_pending_canonical_identity`. Portanto, esses são registros de pesquisa guardados no repositório, ainda não importados à simulação. A diferença entre 32/29/38 foi conferida nos próprios registros; qualquer correção de contagem será feita antes de usar o dataset no jogo.
