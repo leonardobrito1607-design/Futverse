@@ -120,6 +120,7 @@ const titleCount=200*2;
 const maxTitleShare=titleEntries[0][1]/titleCount*100;
 const pyramidTitleEntries=championsByPyramid.map(counts=>Object.entries(counts).sort((a,b)=>b[1]-a[1]));
 const maxPyramidTitleShare=Math.max(...pyramidTitleEntries.map(entries=>(entries[0]?.[1]||0)/200*100));
+console.log(JSON.stringify({diagnostic:true,maxPyramidTitleShare:+maxPyramidTitleShare.toFixed(2),pyramidUniqueChampions:pyramidTitleEntries.map(entries=>entries.length),mostTitlesPerPyramid:pyramidTitleEntries.map(entries=>entries[0])},null,2));
 const giantTier=competitions.findIndex(comp=>comp.teams.includes(giant))%3;
 const underdogTier=competitions.findIndex(comp=>comp.teams.includes(underdog))%3;
 assert.equal(Object.keys(state.profiles).length,120);
