@@ -46,8 +46,9 @@ if [ "$READY" -ne 1 ]; then
   exit 1
 fi
 
-# Let the WebView finish its first paint after FUTVERSE_WEB_READY.
-sleep 3
+# FUTVERSE_WEB_READY can precede the first visible frame. Allow the launcher
+# and its entrance animation to finish before capturing or interacting.
+sleep 10
 
 # Capture the real launcher. WebView accessibility dumps are unstable on this
 # low-memory emulator, so navigation is verified with screenshots and process state.
@@ -55,10 +56,9 @@ adb shell screencap -p /sdcard/futverse-launcher-clear.png
 adb pull /sdcard/futverse-launcher-clear.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-launcher-clear.png"
 
-# The emulator's natural panel is portrait (1080x2400), while the app is
-# rotated to landscape (2400x1080). Convert the visible JOGAR center (~570,490)
-# to the input panel coordinates (490,510).
-adb shell input tap 490 510
+# adb input uses the app's current logical landscape coordinates (2400x1080).
+# Tap the center of the visible JOGAR button in the captured launcher.
+adb shell input tap 570 490
 sleep 5
 adb shell screencap -p /sdcard/futverse-save-selection.png
 adb pull /sdcard/futverse-save-selection.png "$DIAG_DIR/"
