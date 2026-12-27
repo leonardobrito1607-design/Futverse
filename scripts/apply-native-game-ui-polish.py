@@ -48,7 +48,7 @@ sections = presentation / "NativeCareerSectionScreen.kt"
 s = sections.read_text(encoding="utf-8")
 s = s.replace(
     "import androidx.compose.foundation.background\n",
-    "import androidx.compose.foundation.background\nimport androidx.compose.foundation.animateContentSize\n"
+    "import androidx.compose.foundation.background\nimport androidx.compose.animation.animateContentSize\n"
 )
 s = s.replace(
     "import androidx.compose.ui.graphics.Color\n",
@@ -99,7 +99,6 @@ if "Crossfade(targetState = screen" not in h:
 
     fun showLauncher()"""
     replacement = """                    }
-                }
                 }
             }
         }
