@@ -112,6 +112,11 @@ if cmp -s "$DIAG_DIR/futverse-save-selection.png" "$DIAG_DIR/futverse-career-das
 fi
 
 # System Back from the career dashboard must return to the native launcher.
+if ! adb logcat -d -s FUTVERSE_NAV:I | grep -q 'FUTVERSE_ON_BACK_DISPATCHER_REGISTERED'; then
+  echo "The AndroidX back dispatcher was not registered."
+  exit 1
+fi
+
 adb shell input keyevent 4
 BACK_RETURNED=0
 for attempt in $(seq 1 10); do

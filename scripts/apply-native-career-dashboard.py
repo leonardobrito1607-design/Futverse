@@ -302,12 +302,25 @@ host.write_text(h, encoding="utf-8")
 
 activity=root/"android/app/src/main/java/com/futverse/app/MainActivity.java"
 s=activity.read_text(encoding="utf-8")
-if "FUTVERSE_ON_BACK_DISPATCHER" not in s:
+legacy_back = """    @Override
+    public void onBackPressed() {
+        if (nativeShell != null && nativeShell.handleSystemBack()) return;
+        if (webView != null && webView.canGoBack()) webView.goBack();
+        else super.onBackPressed();
+    }"""
+if legacy_back in s:
+    s = s.replace(legacy_back, "", 1)
+elif "FUTVERSE_ON_BACK_DISPATCHER_REGISTERED" not in s:
+    raise SystemExit("Unrecognized legacy Android Back handler; refusing to patch.")
+
+if "FUTVERSE_ON_BACK_DISPATCHER_REGISTERED" not in s:
     if "import androidx.activity.OnBackPressedCallback;" not in s:
-        if "import androidx.activity.ComponentActivity;" not in s: raise SystemExit("ComponentActivity import not found for modern Back dispatcher")
-        s=s.replace("import androidx.activity.ComponentActivity;\n", "import androidx.activity.ComponentActivity;\nimport androidx.activity.OnBackPressedCallback;\n")
-    back_anchor="            nativeShell.setVisibility(View.GONE);"
-    back_callback="""            getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+        if "import androidx.activity.ComponentActivity;" not in s:
+            raise SystemExit("ComponentActivity import not found for modern Back dispatcher")
+        s = s.replace("import androidx.activity.ComponentActivity;\\n",
+                      "import androidx.activity.ComponentActivity;\\nimport androidx.activity.OnBackPressedCallback;\\n", 1)
+    back_anchor = "            nativeShell.setVisibility(View.GONE);"
+    back_callback = """            getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
                 @Override public void handleOnBackPressed() {
                     if (nativeShell != null && nativeShell.handleSystemBack()) {
                         android.util.Log.i("FUTVERSE_NAV", "FUTVERSE_CAREER_MENU_RETURNED_TO_LAUNCHER");
@@ -320,8 +333,9 @@ if "FUTVERSE_ON_BACK_DISPATCHER" not in s:
             });
             android.util.Log.i("FUTVERSE_NAV", "FUTVERSE_ON_BACK_DISPATCHER_REGISTERED");
 """
-    if s.count(back_anchor)!=1: raise SystemExit("Native shell visibility anchor not unique for Back dispatcher")
-    s=s.replace(back_anchor,back_callback+back_anchor,1)
+    if s.count(back_anchor) != 1:
+        raise SystemExit("Native shell visibility anchor not unique for Back dispatcher")
+    s = s.replace(back_anchor, back_callback + back_anchor, 1)
 if "onJsConfirm(WebView view" not in s:
     if "import android.webkit.JsResult;" not in s:
         s=s.replace("import android.webkit.ConsoleMessage;\n", "import android.webkit.ConsoleMessage;\nimport android.webkit.JsResult;\n")
