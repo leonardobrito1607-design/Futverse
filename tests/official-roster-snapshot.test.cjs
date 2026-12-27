@@ -6,8 +6,8 @@ const file=path.join(__dirname,'../data/rosters/snapshots/2026-27/cbf-serie-a-pr
 const d=JSON.parse(fs.readFileSync(file,'utf8'));
 assert.equal(d.schemaVersion,1);
 assert.equal(d.counts.clubs,3);
-assert.equal(d.counts.playerObservations,98);
-assert.equal(d.records.length,98);
+assert.equal(d.counts.playerObservations,99);
+assert.equal(d.records.length,99);
 assert.equal(d.counts.fullPlayerIdentitiesConfirmed,0);
 assert.equal(d.counts.canonicalClubIdsResolved,0);
 assert.equal(d.counts.canonicalPlayerIdsResolved,0);

@@ -10,6 +10,8 @@ on:
       - "scripts/audit-crest-assets.cjs"
       - "scripts/apply-dynamic-potential-v3.py"
       - "tests/roster-source-registry.test.cjs"
+      - "tests/official-roster-snapshot.test.cjs"
+      - "data/rosters/snapshots/**"
       - "tests/crest-asset-audit.test.cjs"
       - "tests/dynamic-potential.test.cjs"
       - "tests/living-world-longevity.test.cjs"
@@ -36,6 +38,8 @@ jobs:
           python-version: "3.x"
       - name: Validate official source registry
         run: node tests/roster-source-registry.test.cjs
+      - name: Validate observed official squad snapshots
+        run: node tests/official-roster-snapshot.test.cjs
       - name: Unpack public base project
         shell: bash
         run: |
