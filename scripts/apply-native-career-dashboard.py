@@ -136,8 +136,6 @@ import android.content.Context
 import android.widget.FrameLayout
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.ComposeView
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.ViewTreeLifecycleOwner
 
 interface NativeShellActions {
     fun onPlay()
@@ -161,8 +159,6 @@ class NativeShellHostView(context: Context, private val actions: NativeShellActi
     private var dashboard by mutableStateOf<CareerDashboardUi?>(null)
 
     init {
-        // ComposeView must inherit the Activity lifecycle before it is attached.
-        ViewTreeLifecycleOwner.set(this, context as LifecycleOwner)
         addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         composeView.setContent {
             FutverseNativeTheme {
