@@ -43,11 +43,13 @@ old_content = "            setContentView(next);\n            applyImmersiveMode
 new_content = """            appRoot = new FrameLayout(this);
             appRoot.addView(next, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             nativeShell = new NativeShellHostView(this, new NativeShellActions() {
-                @Override public void onPlay() { inspectLegacySaves((inventory, error) -> {
+                @Override public void onPlay() { android.util.Log.i("FUTVERSE_NAV", "FUTVERSE_PLAY_TAPPED"); inspectLegacySaves((inventory, error) -> {
                     if (error != null || inventory == null) {
+                        android.util.Log.e("FUTVERSE_NAV", "FUTVERSE_SAVE_INVENTORY_FAILED: " + (error == null ? "inventory=null" : error.getMessage()));
                         Toast.makeText(MainActivity.this, error == null ? "Não foi possível ler as carreiras." : error.getMessage(), Toast.LENGTH_LONG).show();
                         return;
                     }
+                    android.util.Log.i("FUTVERSE_NAV", "FUTVERSE_SAVE_INVENTORY_OK: " + inventory.records.size() + " records");
                     nativeShell.showSaves(NativeSaveInventoryMapperKt.toNativeSaveInventoryUiState(inventory));
                 }); }
                 @Override public void onSettings() { showLegacyMenuAction("settings"); }

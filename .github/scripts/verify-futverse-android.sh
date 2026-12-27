@@ -58,13 +58,19 @@ test -s "$DIAG_DIR/futverse-launcher-clear.png"
 
 # adb input uses the app's current logical landscape coordinates (2400x1080).
 # Tap the center of the visible JOGAR button in the captured launcher.
-adb shell input tap 570 490
+adb shell input tap 570 510
 sleep 5
+adb logcat -d -v time > "$DIAG_DIR/after-play-logcat.txt" || true
+adb shell wm size > "$DIAG_DIR/display-size.txt" 2>&1 || true
+adb shell wm density > "$DIAG_DIR/display-density.txt" 2>&1 || true
+adb shell dumpsys window windows > "$DIAG_DIR/windows-after-play.txt" 2>&1 || true
 adb shell screencap -p /sdcard/futverse-save-selection.png
 adb pull /sdcard/futverse-save-selection.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-save-selection.png"
 if cmp -s "$DIAG_DIR/futverse-launcher-clear.png" "$DIAG_DIR/futverse-save-selection.png"; then
   echo "JOGAR tap did not produce a visibly different screen."
+  adb logcat -d -v time > "$DIAG_DIR/full-logcat-after-play-failure.txt" || true
+  adb shell dumpsys activity activities > "$DIAG_DIR/activities-after-play-failure.txt" 2>&1 || true
   exit 1
 fi
 
