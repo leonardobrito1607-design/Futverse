@@ -109,7 +109,9 @@ import android.content.Context
 import android.widget.FrameLayout
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.ViewTreeLifecycleOwner
 
 interface NativeShellActions {
@@ -122,14 +124,18 @@ interface NativeShellActions {
 }
 
 /** Compose host kept above the legacy engine until the full native screen migration is validated. */
-class NativeShellHostView(context: Context, private val actions: NativeShellActions) : FrameLayout(context) {
+class NativeShellHostView(context: Context, private val actions: NativeShellActions) : FrameLayout(context), LifecycleOwner {
+    private val hostLifecycle = LifecycleRegistry(this)
+    override val lifecycle: Lifecycle get() = hostLifecycle
     private val composeView = ComposeView(context)
     private var screen by mutableStateOf("launcher")
     private var inventory by mutableStateOf<NativeSaveInventoryUiState?>(null)
 
     init {
-        // ComposeView must inherit the Activity lifecycle before it is attached.
-        ViewTreeLifecycleOwner.set(this, context as LifecycleOwner)
+        // MainActivity is not guaranteed to be a LifecycleOwner. Give this host an
+        // explicit lifecycle before ComposeView attaches and asks the view tree for it.
+        ViewTreeLifecycleOwner.set(this, this)
+        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         composeView.setContent {
             FutverseNativeTheme {
@@ -152,6 +158,18 @@ class NativeShellHostView(context: Context, private val actions: NativeShellActi
                 }
             }
         }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_START)
+        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+    }
+
+    override fun onDetachedFromWindow() {
+        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+        super.onDetachedFromWindow()
     }
 
     fun showLauncher() { screen = "launcher"; visibility = VISIBLE }
