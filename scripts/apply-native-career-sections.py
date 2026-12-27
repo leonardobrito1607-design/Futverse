@@ -164,7 +164,7 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
       }
       return true;
     }
-    if(['calendar','competitions','clubs','strength','news','save'].includes(value)){
+    if(['calendar','competitions','clubs','strength','news','statistics','save'].includes(value)){
       navigate(value);
       if(value!=='save'&&global.FutverseAndroid?.onCareerSectionSnapshot){
         try{global.FutverseAndroid.onCareerSectionSnapshot(value,JSON.stringify(nativeCareerSectionSnapshot(value)));}catch(error){console.warn('Native section sync deferred.',error);}
