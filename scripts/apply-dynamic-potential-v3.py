@@ -73,6 +73,8 @@ once("world = state.livingWorld = { version:VERSION, seed:createCareerSeed(state
      "world = state.livingWorld = { version:VERSION, seed:createCareerSeed(state), potentialVersion:3,","new career potential version");
 once("    ensureSquads(world,state,competitions,season,regions);\n    return world;",
      "    ensureSquads(world,state,competitions,season,regions);\n    applyDynamicPotential(world);\n    return world;","ensure")
+once("    const replenished=ensureSquads(world,state,competitions,season+1,buildRegionIndex(competitions));\n    clearSquadCaches();",
+     "    const replenished=ensureSquads(world,state,competitions,season+1,buildRegionIndex(competitions));\n    applyDynamicPotential(world);\n    clearSquadCaches();","replenished squads");
 once("    const generated=generateYouth(world,state,competitions,season,random);\n    const managerChanges=",
      "    const generated=generateYouth(world,state,competitions,season,random);\n    applyDynamicPotential(world);\n    const managerChanges=","youth")
 once("      const prefix=String(p.id||'p').startsWith('s')?2:1,status=STATUS_CODES[p.status]||0,generated=isRealPlayer(p)?0:16;",
