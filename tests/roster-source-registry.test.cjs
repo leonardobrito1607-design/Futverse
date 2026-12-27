@@ -1,0 +1,43 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const sources = JSON.parse(fs.readFileSync(path.join(root, 'data/rosters/sources-2027.json'), 'utf8'));
+const rules = JSON.parse(fs.readFileSync(path.join(root, 'data/rosters/registration-rules-2027.json'), 'utf8'));
+
+assert.equal(sources.schemaVersion, 1);
+assert.equal(sources.researchedAt, '2026-12-27');
+assert.ok(Array.isArray(sources.sources) && sources.sources.length >= 10);
+const ids = new Set();
+for (const source of sources.sources) {
+  assert.ok(source.sourceId && !ids.has(source.sourceId), 'source IDs must be unique');
+  ids.add(source.sourceId);
+  assert.match(source.url, /^https:\/\//, 'all source links must use HTTPS');
+  assert.equal(source.accessedAt, '2026-12-27');
+  assert.ok(source.organization && source.dataKind && source.completeness && source.confidence);
+  assert.ok(Array.isArray(source.limitations) && source.limitations.length > 0,
+    'each source must state its limitations');
+  if (source.dataKind.includes('competition') || source.dataKind === 'official_player_statistics') {
+    assert.ok(source.limitations.length > 0, 'competition/stats sources cannot be silently treated as full club rosters');
+  }
+}
+const cbf = sources.sources.find(x => x.sourceId === 'cbf-brasileirao-a-2027-registration-rules');
+assert.equal(cbf.registration.totalMaximum, 50);
+assert.equal(cbf.registration.lists.find(x => x.id === 'A').maximum, 30);
+assert.equal(cbf.registration.lists.find(x => x.id === 'B').maximum, 20);
+assert.equal(cbf.registration.lists.find(x => x.id === 'B').minimumBirthYear, 2004);
+assert.equal(cbf.registration.listAReplacementMaximum, 8);
+assert.equal(cbf.registration.listBReplacementMaximum, null);
+
+const rulesById = new Map(rules.competitions.map(x => [x.ruleId, x]));
+const brazil = rulesById.get('CBF-BRA-SERIE-A-2027');
+assert.equal(brazil.maximumRegisteredPlayers, 50);
+assert.equal(brazil.registrationLists.reduce((n, x) => n + x.maximum, 0), 50);
+assert.equal(brazil.registrationLists.find(x => x.id === 'A').maximum, 30);
+assert.equal(brazil.registrationLists.find(x => x.id === 'B').maximum, 20);
+assert.equal(rules.defaultPolicy.maximumRegisteredPlayers, 25);
+assert.equal(rules.defaultPolicy.appliesOnlyWhenCompetitionHasNoSpecificRule, true);
+assert.ok(rules.competitions.every(x => x.sourceId && ids.has(x.sourceId)), 'every rule needs a source');
+console.log(JSON.stringify({ok:true,sourceRecords:sources.sources.length,competitionRules:rules.competitions.length,cbf2027: '30+20=50',defaultCap:25}, null, 2));

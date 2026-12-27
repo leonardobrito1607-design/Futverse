@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "researchedAt": "2026-12-27",
+  "defaultPolicy": {
+    "maximumRegisteredPlayers": 25,
+    "appliesOnlyWhenCompetitionHasNoSpecificRule": true
+  },
+  "competitions": [
+    {
+      "ruleId": "CBF-BRA-SERIE-A-2027",
+      "association": "CBF",
+      "competitionName": "Campeonato Brasileiro Série A",
+      "season": 2027,
+      "maximumRegisteredPlayers": 50,
+      "registrationLists": [
+        {
+          "id": "A",
+          "maximum": 30,
+          "ageRestriction": null
+        },
+        {
+          "id": "B",
+          "maximum": 20,
+          "minimumBirthYear": 2004,
+          "ageCategory": "U23"
+        }
+      ],
+      "listAReplacementMaximum": 8,
+      "listBReplacementMaximum": null,
+      "sourceId": "cbf-brasileirao-a-2027-registration-rules",
+      "status": "official"
+    },
+    {
+      "ruleId": "PL-2026-27-SENIOR-SQUAD",
+      "association": "Premier League",
+      "competitionName": "Premier League",
+      "season": "2026/27",
+      "maximumRegisteredPlayers": 25,
+      "maximumNonHomeGrown": 17,
+      "under21EligibleAboveLimit": true,
+      "sourceId": "premier-league-2026-27-squad-lists",
+      "status": "official"
+    },
+    {
+      "ruleId": "UEFA-UCL-2026-27",
+      "association": "UEFA",
+      "competitionName": "UEFA Champions League",
+      "season": "2026/27",
+      "listA": {
+        "maximum": 25,
+        "minimumLocallyTrained": 8,
+        "maximumAssociationTrainedInLocalPlaces": 4,
+        "minimumGoalkeepers": 2
+      },
+      "listB": {
+        "maximum": null,
+        "minimumGoalkeepersCombined": 3,
+        "eligibleBirthDateFrom": "2005-01-01",
+        "requiresClubTrainingPeriod": true
+      },
+      "sourceId": "uefa-champions-league-2026-27-player-lists",
+      "status": "official"
+    },
+    {
+      "ruleId": "CAF-INTERCLUB-2026-27",
+      "association": "CAF",
+      "competitionName": "CAF Interclub Competitions",
+      "season": "2026/27",
+      "maximumRegisteredPlayers": 40,
+      "finalPeriodReplacements": 4,
+      "sourceId": "caf-interclub-registration-rules-2026",
+      "status": "official"
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "dataset": "Futverse official roster source registry",
+  "researchedAt": "2026-12-27",
+  "policy": {
+    "sourcePriority": [
+      "official_club",
+      "national_association_or_federation",
+      "official_league",
+      "official_competition",
+      "reputable_media_secondary"
+    ],
+    "neverTreatCompetitionListAsFullClubRoster": true,
+    "unknownFields": "null",
+    "requirePerRecordProvenance": true,
+    "realAndSyntheticPlayersMustRemainSeparate": true,
+    "loanPlayers": "Keep the destination club as current club only when that source explicitly lists the player there; store loan origin and loan status separately when verified.",
+    "ratings": "Do not represent game ratings or potential as official facts. Any modeled values need a separate model/version/provenance field."
+  },
+  "sources": [
+    {
+      "sourceId": "cbf-brasileirao-a-2026-athletes",
+      "organization": "Confederação Brasileira de Futebol",
+      "url": "https://www.cbf.com.br/futebol-brasileiro/atletas/campeonato-brasileiro/serie-a/2026",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026",
+      "dataKind": "competition_registration",
+      "completeness": "competition_scope_only",
+      "fields": [
+        "registeredPlayerName",
+        "nickname",
+        "currentClub"
+      ],
+      "confidence": "primary",
+      "permittedUse": "Cross-check 2026 Serie A registration/current-club relationship.",
+      "limitations": [
+        "Not a 2027 roster.",
+        "Not a complete list of every player under contract at each club.",
+        "Must not be used as the entire club squad."
+      ]
+    },
+    {
+      "sourceId": "cbf-brasileirao-a-2027-registration-rules",
+      "organization": "Confederação Brasileira de Futebol",
+      "url": "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro/campeonato-brasileiro-serie-a/conselho-tecnico-cbf-apresenta-novidades-do-brasileirao-de-2027",
+      "accessedAt": "2026-12-27",
+      "publishedAt": "2026-12-18",
+      "effectiveSeason": "2027",
+      "dataKind": "competition_regulation",
+      "completeness": "official_rule",
+      "confidence": "primary",
+      "registration": {
+        "totalMaximum": 50,
+        "lists": [
+          {
+            "id": "A",
+            "maximum": 30,
+            "ageRestriction": null
+          },
+          {
+            "id": "B",
+            "maximum": 20,
+            "minimumBirthYear": 2004,
+            "ageCategory": "U23"
+          }
+        ],
+        "listAReplacementMaximum": 8,
+        "listBReplacementMaximum": null,
+        "playerMayRepresentMaximumClubsInCompetition": 2,
+        "windows": [
+          {
+            "name": "primary",
+            "start": "2027-01-04",
+            "end": "2027-03-02"
+          },
+          {
+            "name": "secondary",
+            "start": "2027-07-19",
+            "end": "2027-09-10"
+          },
+          {
+            "name": "domestic_exception",
+            "start": "2027-03-03",
+            "end": "2027-04-02",
+            "eligibilityNote": "Only domestic movements for players who demonstrably participated in a state championship."
+          }
+        ]
+      },
+      "limitations": [
+        "Applies to Brasileirão Série A 2027, not automatically to Série B, C, D, state leagues or other competitions.",
+        "A 50-player registration ceiling is not a 50-player club-squad ceiling.",
+        "List A and List B must remain separate in eligibility and replacement logic."
+      ]
+    },
+    {
+      "sourceId": "premier-league-2026-27-squad-lists",
+      "organization": "Premier League",
+      "url": "https://www.premierleague.com/en/news/4706139",
+      "accessedAt": "2026-12-27",
+      "publishedAt": "2026-09-03",
+      "effectiveSeason": "2026/27",
+      "dataKind": "club_squad_registration",
+      "completeness": "official_first_team_and_u21_lists",
+      "confidence": "primary",
+      "registration": {
+        "seniorListMaximum": 25,
+        "maximumNonHomeGrown": 17,
+        "under21Players": "Listed separately and eligible above the 25-player senior squad limit."
+      },
+      "fields": [
+        "playerName",
+        "club",
+        "homeGrownMarker",
+        "u21List",
+        "loanMarker"
+      ],
+      "limitations": [
+        "Snapshot after the summer 2026 transfer window; confirm later changes against official club pages.",
+        "Competition registration lists are not the complete legal employment roster."
+      ]
+    },
+    {
+      "sourceId": "bundesliga-current-player-directory",
+      "organization": "DFL / Bundesliga",
+      "url": "https://www.bundesliga.com/en/bundesliga/player",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "league_player_directory",
+      "completeness": "current_league_directory",
+      "confidence": "primary",
+      "fields": [
+        "playerName",
+        "club",
+        "position",
+        "shirtNumber"
+      ],
+      "limitations": [
+        "Use as a league-specific directory, not as evidence for clubs outside the Bundesliga.",
+        "Recheck the individual club page and status for loans and winter-window movement."
+      ]
+    },
+    {
+      "sourceId": "laliga-official-club-squad-template-valencia",
+      "organization": "LALIGA",
+      "url": "https://www.laliga.com/clubes/valencia-cf/plantilla",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "official_club_squad_page",
+      "completeness": "club_roster_page",
+      "confidence": "primary",
+      "fields": [
+        "playerName",
+        "club",
+        "position",
+        "nationality",
+        "dateOfBirth",
+        "shirtNumber",
+        "coachingStaff"
+      ],
+      "limitations": [
+        "Valencia is an inspected example of LALIGA's official squad-page template; do not extrapolate player names to other clubs.",
+        "Verify each club's own current page and loan status."
+      ]
+    },
+    {
+      "sourceId": "serie-a-enilive-player-statistics-2026-27",
+      "organization": "Lega Serie A",
+      "url": "https://en.legaseriea.it/serie-a/statistiche/giocatori",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "official_player_statistics",
+      "completeness": "players_with_competition_statistics",
+      "confidence": "primary",
+      "fields": [
+        "playerName",
+        "club",
+        "shirtNumber",
+        "competitionStatistics"
+      ],
+      "limitations": [
+        "Statistics directory is not a full squad registry; non-appearing players may be missing.",
+        "Use official team pages, club lists and match reports to complete, not infer."
+      ]
+    },
+    {
+      "sourceId": "uefa-champions-league-2026-27-player-lists",
+      "organization": "UEFA",
+      "url": "https://documents.uefa.com/r/Regulations-of-the-UEFA-Champions-League-2026/27/Article-31-Player-lists-Online",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "competition_regulation",
+      "completeness": "official_rule",
+      "confidence": "primary",
+      "registration": {
+        "listA": {
+          "maximum": 25,
+          "minimumGoalkeepers": 2,
+          "minimumLocallyTrained": 8,
+          "maximumAssociationTrainedWithinLocallyTrainedPlaces": 4
+        },
+        "listB": {
+          "maximum": null,
+          "minimumGoalkeepersCombinedWithListA": 3,
+          "eligibilityBirthDateFrom": "2005-01-01",
+          "clubEligibilityRequirement": "The regulation's continuous/totals-of-years registration conditions apply."
+        }
+      },
+      "limitations": [
+        "This is a UEFA Champions League competition registration rule, not the domestic club squad limit.",
+        "List B eligibility depends on the full registration history conditions, not birth date alone."
+      ]
+    },
+    {
+      "sourceId": "mls-2026-club-roster-profiles",
+      "organization": "Major League Soccer",
+      "url": "https://www.mlssoccer.com/news/major-league-soccer-publicizes-club-roster-profiles-following-close-of-secondary-transfer-window",
+      "accessedAt": "2026-12-27",
+      "publishedAt": "2026-09-17",
+      "snapshotAsOf": "2026-09-15",
+      "effectiveSeason": "2026",
+      "dataKind": "official_club_roster_profiles",
+      "completeness": "static_official_snapshot",
+      "confidence": "primary",
+      "fields": [
+        "seniorRoster",
+        "supplementalRoster",
+        "offRosterHomegrown",
+        "loanStatus",
+        "injuryStatus",
+        "rosterDesignation",
+        "internationalStatus"
+      ],
+      "limitations": [
+        "Explicitly static as of 2026-09-15; transactions after the snapshot are omitted.",
+        "MLS roster categories are league-specific and must not be mapped to a generic 25-player cap."
+      ]
+    },
+    {
+      "sourceId": "afc-licensed-clubs-2026-27",
+      "organization": "Asian Football Confederation",
+      "url": "https://assets.the-afc.com/downloads/club-licensing/List-of-Licensed-Clubs---AFC-Club-Competitions-2026-27.pdf",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "licensed_club_list",
+      "completeness": "club_participation_only",
+      "confidence": "primary",
+      "limitations": [
+        "Identifies licensed clubs eligible for AFC club competitions; does not provide player rosters."
+      ]
+    },
+    {
+      "sourceId": "caf-interclub-registration-rules-2026",
+      "organization": "Confédération Africaine de Football",
+      "url": "https://www.cafonline.com/inside-caf/news/caf-executive-committee-approves-2026-2030-caf-competitions-calendar-caf-event-dates-and-amendments-to-caf-interclub-competitions-regulations/",
+      "accessedAt": "2026-12-27",
+      "publishedAt": "2026-10-03",
+      "effectiveSeason": "2026/27",
+      "dataKind": "competition_regulation",
+      "completeness": "official_rule",
+      "confidence": "primary",
+      "registration": {
+        "maximumRegisteredPlayers": 40,
+        "finalRegistrationPeriodReplacements": 4,
+        "replacementCondition": "The four replaced players must not have been fielded in CAF interclub matches during that season."
+      },
+      "limitations": [
+        "Applies to CAF interclub competitions, not domestic league rosters."
+      ]
+    },
+    {
+      "sourceId": "conmebol-libertadores-teams-2026",
+      "organization": "CONMEBOL",
+      "url": "https://gol.conmebol.com/libertadores/pt-br/equipos",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026",
+      "dataKind": "competition_participant_club_list",
+      "completeness": "club_participation_only",
+      "confidence": "primary",
+      "limitations": [
+        "Confirms competition participants and countries, not complete player rosters or employment status."
+      ]
+    }
+  ]
+}
