@@ -58,10 +58,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -111,16 +110,16 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
         Spacer(Modifier.height(12.dp))
         Column(Modifier.fillMaxWidth().weight(1f),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth().weight(.9f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                CareerTile("GESTÃO DE TEMPORADA","Decisões e visão geral da temporada","PAINEL DA TEMPORADA","⚙",lime,Modifier.weight(1f)){onAction("navigate","management")}
-                CareerTile("CALENDÁRIO",data.upcoming.firstOrNull()?.title ?: "Agenda e próximos compromissos","PRÓXIMOS JOGOS","▦",lime,Modifier.weight(1f)){onAction("navigate","calendar")}
+                CareerTile("GESTÃO DE TEMPORADA","Decisões e visão geral da temporada","PAINEL DA TEMPORADA","⚙",lime,Modifier.weight(.95f)){onAction("navigate","management")}
+                CareerTile("CALENDÁRIO",data.upcoming.firstOrNull()?.title ?: "Agenda e próximos compromissos","PRÓXIMOS JOGOS","▦",lime,Modifier.weight(1.05f)){onAction("navigate","calendar")}
             }
             Row(Modifier.fillMaxWidth().weight(2.2f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.weight(1f).fillMaxHeight()){CareerCompetitionPanel(data,lime,{onAction("open-last-competition",data.lastCompetitionId)},{onAction("navigate","competitions")})}
-                CareerTile("NOTÍCIAS",data.recent.firstOrNull()?.title ?: "Resultados e acontecimentos da carreira","GIRO DO FUTEBOL","▤",lime,Modifier.weight(1f)){onAction("navigate","news")}
+                Box(Modifier.weight(.95f).fillMaxHeight()){CareerCompetitionPanel(data,lime,{onAction("open-last-competition",data.lastCompetitionId)},{onAction("navigate","competitions")})}
+                CareerTile("NOTÍCIAS",data.recent.firstOrNull()?.title ?: "Resultados e acontecimentos da carreira","GIRO DO FUTEBOL","▤",lime,Modifier.weight(1.05f)){onAction("navigate","news")}
             }
             Row(Modifier.fillMaxWidth().weight(.9f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                CareerTile("ESTATÍSTICAS",data.matches.toString()+" partidas • "+data.players+" jogadores","DADOS DA CARREIRA","▥",lime,Modifier.weight(1f)){onAction("navigate","statistics")}
-                CareerTile("FORÇA / CLASSIFICAÇÃO","Ranking esportivo dos "+data.clubs+" clubes cadastrados","RANKING GLOBAL","★",lime,Modifier.weight(1f)){onAction("navigate","strength")}
+                CareerTile("ESTATÍSTICAS",data.matches.toString()+" partidas • "+data.players+" jogadores","DADOS DA CARREIRA","▥",lime,Modifier.weight(.95f)){onAction("navigate","statistics")}
+                CareerTile("FORÇA / CLASSIFICAÇÃO","Ranking esportivo dos "+data.clubs+" clubes cadastrados","RANKING GLOBAL","★",lime,Modifier.weight(1.05f)){onAction("navigate","strength")}
             }
         }
     }
@@ -131,7 +130,7 @@ private fun CareerCompetitionPanel(data:CareerDashboardUi,lime:Color,onOpenLast:
     var expanded by remember { mutableStateOf(false) }
     val shape=RoundedCornerShape(17.dp)
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,lime.copy(alpha=.55f),shape).clickable{expanded=true}.padding(15.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+        Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,Color(0xFF47734A),shape).clickable{expanded=true}.padding(15.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
                 Column {Text("COMPETIÇÕES",color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Black);Text("ÚLTIMA CLASSIFICAÇÃO",color=lime,fontSize=8.sp,fontWeight=FontWeight.Bold)}
                 Text("⋮",Modifier.clickable{expanded=true}.padding(horizontal=8.dp),color=Color.White,fontSize=22.sp)
