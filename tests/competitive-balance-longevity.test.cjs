@@ -23,6 +23,9 @@ testMath.random=()=>{
   t^=t+Math.imul(t^(t>>>7),t|61);
   return ((t^(t>>>14))>>>0)/4294967296;
 };
+// The Living World engine is loaded as a Node module, outside the VM context.
+// Seed its Math.random too, so the 200-season regression is reproducible.
+Math.random=testMath.random;
 const context=vm.createContext({module:moduleObj,console,Math:testMath,Date,Intl,JSON,Set,Map,Array,Object,String,Number,Boolean,RegExp,Promise,Error,Uint8Array,TextEncoder,TextDecoder,setTimeout,clearTimeout});
 context.FutverseLivingWorld=Engine;
 vm.runInContext(instrumented,context,{timeout:30000,filename:'futverse-competitive-balance-longevity.js'});
