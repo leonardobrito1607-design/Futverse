@@ -26,6 +26,7 @@ api = r"""
         ...recent.map((match,index)=>({id:'match-'+index,title:match.a+'  '+match.h+' × '+match.v+'  '+match.b,subtitle:String(match.comp||'Competição'),tag:'Resultado',detail:'Temporada '+(match.season||state.season)}))
       ];
       total=items.length;
+      return {route,title:titleMap[route],subtitle:subtitleMap[route],season:state.season,total,parentRoute:'home',items};
     }else if(route==='competition-detail'){
       const comp=competitions.find(c=>c.id===entity);
       if(!comp)return {route,title:'Competição não encontrada',subtitle:'Registro indisponível nesta carreira.',season:state.season,total:0,parentRoute:'competitions',items:[]};
