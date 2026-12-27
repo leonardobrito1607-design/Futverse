@@ -70,13 +70,13 @@ assert.deepEqual(snapshot, {
   ]
 }, 'native dashboard must serialize current simulator state without placeholder values');
 assert.equal(context.FutverseNativeCareer.action('simulate-all', null), true);
-assert.deepEqual(actions.pop(), ['legacy', 'simulate-all']);
+assert.deepEqual(actions.pop(), ['legacy', 'simulate-all']);\nassert.equal(context.FutverseNativeCareer.action('simulate-season', null), true);\nassert.deepEqual(actions.pop(), ['legacy', 'finish-season']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'clubs'), true);
 assert.deepEqual(actions.pop(), ['navigate', 'clubs']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'unknown'), false);
 
 assert.match(screen, /fun NativeCareerDashboardScreen/);
-assert.match(screen, /SIMULAR PRÓXIMA RODADA/);
+assert.match(screen, /PRÓXIMA RODADA/);\nassert.match(screen, /SIMULAR 1 TEMPORADA/);\nassert.match(html, /if\(action==='finish-season'\)/);\nassert.match(html, /const result=finishSeason\(\)/);
 assert.match(screen, /PRÓXIMOS COMPROMISSOS/);
 assert.match(screen, /ÚLTIMAS PARTIDAS/);
 assert.match(screen, /LazyRow/);
