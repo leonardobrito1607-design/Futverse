@@ -137,7 +137,7 @@ Foi criada uma coleção de observações em `data/rosters/snapshots/2026-27/cbf
 - Bahia: 29 registros de nomes, posição e número, conforme a página masculina.
 - São Paulo: 38 registros de nomes e número de camisa, sem posição exposta na lista principal.
 
-Total: 99 observações em três páginas oficiais. O conjunto mantém `clubCanonicalId` e `playerCanonicalId` nulos, data de nascimento e nacionalidade nulas, status de empréstimo desconhecido e `importStatus=not_imported_pending_canonical_identity`. Portanto, esses são registros de pesquisa guardados no repositório, ainda não importados à simulação. A diferença entre 32/29/38 foi conferida nos próprios registros; qualquer correção de contagem será feita antes de usar o dataset no jogo.
+Em seguida, o snapshot foi ampliado para **172 observações em cinco páginas oficiais**: Atlético Mineiro (32), Bahia (29), São Paulo (38), Palmeiras (34 — 25 na seção de futebol profissional e nove em “Outros jogadores” identificados como emprestados) e Mirassol (39). No Palmeiras, os nove emprestados são mantidos com clube de origem, destino e data de fim de empréstimo em campos distintos, e não são tratados como disponíveis no elenco principal. O conjunto mantém `clubCanonicalId` e `playerCanonicalId` nulos, data de nascimento/nacionalidade nulas e `importStatus=not_imported_pending_canonical_identity`. Portanto, são observações de pesquisa guardadas no repositório, ainda não importadas à simulação.
 
 
 ## Técnico e comissão técnica — primeira confirmação oficial 2027
@@ -154,4 +154,11 @@ A página oficial do Fichário Masculino descreve a história de todos os atleta
 
 Foi adicionada a ferramenta `scripts/validate-roster-snapshot-import.cjs` com o teste `tests/roster-snapshot-import-gate.test.cjs`. A ferramenta cruza cada observação com o registro de fontes, valida a URL e a data da fonte, detecta registros sem ID e calcula se há elegibilidade para a importação ao motor. Ela não importa jogadores automaticamente, não faz requisições de rede, não acessa localStorage ou saves e não mistura jogadores apenas por nome de exibição.
 
-No snapshot atual de 99 observações, o gate bloqueia as 99 importações porque os IDs canônicos de clube/jogador e os nomes completos ainda não estão reconciliados. Isso é intencional: mantém os registros pesquisados no repositório sem criar atletas duplicados ou associar um jogador ao clube errado. O relatório também registra a comissão técnica Flamengo de 2027 separadamente.
+No snapshot atual de 172 observações, o gate bloqueia as 172 importações porque os IDs canônicos de clube/jogador e os nomes completos ainda não estão reconciliados. Isso é intencional: mantém os registros pesquisados no repositório sem criar atletas duplicados ou associar um jogador ao clube errado. O relatório também registra a comissão técnica Flamengo de 2027 separadamente.
+
+
+As páginas oficiais acrescentadas nesta rodada foram:
+- Palmeiras — futebol profissional e lista separada de outros jogadores/emprestados: https://palmeiras.com.br/elenco/ (25 profissionais e nove emprestados observados na consulta).
+- Mirassol — elenco com grupos de posição e números disponíveis: https://mirassolfc.com.br/blogs/elenco (39 observações; algumas posições ou números não publicados permanecem nulos).
+
+As contagens representam o conteúdo das páginas no dia da consulta, não a lista final de inscritos na Série A 2027. A cobertura permanece limitada a cinco clubes com observações individuais, não a cinco elencos contratuais totalmente validados.
