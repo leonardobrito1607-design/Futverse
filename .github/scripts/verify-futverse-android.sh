@@ -113,7 +113,20 @@ fi
 
 # System Back from the career dashboard must return to the native launcher.
 adb shell input keyevent 4
-sleep 3
+BACK_RETURNED=0
+for attempt in $(seq 1 10); do
+  if adb logcat -d -s FUTVERSE_NAV:I | grep -q 'FUTVERSE_CAREER_MENU_RETURNED_TO_LAUNCHER'; then
+    BACK_RETURNED=1
+    break
+  fi
+  sleep 1
+done
+if [ "$BACK_RETURNED" -ne 1 ]; then
+  adb logcat -d -v time > "$DIAG_DIR/back-navigation-logcat.txt" || true
+  echo "System Back did not reach the native career menu handler."
+  exit 1
+fi
+sleep 2
 adb shell screencap -p /sdcard/futverse-launcher-after-navigation.png
 adb pull /sdcard/futverse-launcher-after-navigation.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-launcher-after-navigation.png"

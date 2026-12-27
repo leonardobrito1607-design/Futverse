@@ -366,6 +366,14 @@ if "onCareerDashboardAction(String action" not in s:
         }
     }
 
+    @Override
+    public void onBackPressed() {
+        if (nativeShell != null && nativeShell.handleSystemBack()) {
+            return;
+        }
+        super.onBackPressed();
+    }
+
     private void showNativeCareerMenu() {
         if(nativeShell==null)return;
         WebView current=webView;
