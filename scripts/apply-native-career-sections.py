@@ -128,7 +128,7 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
     if "action:(action,value,entity)=>{" not in source:
         source = source.replace("action:(action,value)=>{","action:(action,value,entity)=>{")
     old = "    if(['calendar','competitions','clubs','strength','save'].includes(value)){navigate(value);return true;}return false;"
-    new = """    if(action==='navigate'&&value==='home'){navigate('home');return true;}\n    if(action==='open-detail'&&['competitions','clubs','strength'].includes(value)&&entity){
+    new = """    if(action==='navigate'&&['home','integrity'].includes(value)){navigate(value);return true;}\n    if(action==='open-detail'&&['competitions','clubs','strength'].includes(value)&&entity){
       const route=value==='competitions'?'competition-detail':'club-detail';
       if(global.FutverseAndroid?.onCareerSectionSnapshot){
         try{global.FutverseAndroid.onCareerSectionSnapshot(route,JSON.stringify(nativeCareerSectionSnapshot(route,'',entity,value)));}catch(error){console.warn('Native detail sync deferred.',error);}
@@ -342,7 +342,7 @@ replacement = '''    private void runNativeCareerDashboardAction(String action, 
             return;
         }
         if ("navigate".equals(action) && value != null) {
-            if ("save".equals(value)) {
+            if ("save".equals(value) || "integrity".equals(value)) {
                 if (nativeShell != null) nativeShell.setVisibility(View.GONE);
                 current.setAlpha(1f);
             }
