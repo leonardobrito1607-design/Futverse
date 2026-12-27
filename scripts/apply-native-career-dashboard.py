@@ -114,7 +114,7 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
                 CareerTile("CALENDÁRIO",data.upcoming.firstOrNull()?.title ?: "Agenda e próximos compromissos","PRÓXIMOS COMPROMISSOS","▦",lime,Modifier.weight(1.05f)){onAction("navigate","calendar")}
             }
             Row(Modifier.fillMaxWidth().weight(2.2f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.weight(.95f).fillMaxHeight()){CareerCompetitionPanel(data,lime,{onAction("open-last-competition",data.lastCompetitionId)},{onAction("navigate","competitions")})}
+                Box(Modifier.weight(.95f).fillMaxHeight()){CareerCompetitionPanel(data,lime,{onAction("open-detail","competitions|"+data.lastCompetitionId)},{onAction("navigate","competitions")})}
                 CareerTile("NOTÍCIAS",data.recent.firstOrNull()?.title ?: "Resultados e acontecimentos da carreira","GIRO DO FUTEBOL","▤",lime,Modifier.weight(1.05f)){onAction("navigate","news")}
             }
             Row(Modifier.fillMaxWidth().weight(.9f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {

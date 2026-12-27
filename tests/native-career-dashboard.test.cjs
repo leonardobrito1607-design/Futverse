@@ -95,6 +95,8 @@ assert.match(screen, /fun NativeCareerDashboardScreen/);
 assert.match(screen, /CONTINUAR \/ AVANÇAR/);
 for (const panel of ['GESTÃO DE TEMPORADA','CALENDÁRIO','COMPETIÇÕES','NOTÍCIAS','ESTATÍSTICAS','FORÇA \/ CLASSIFICAÇÃO']) assert.ok(screen.includes(panel), 'missing '+panel);
 assert.match(screen,/CareerCompetitionPanel/);
+assert.match(screen,/open-detail/);
+assert.match(screen,/competitions\|\"\+data\.lastCompetitionId/);
 assert.match(screen,/DropdownMenuItem/);
 assert.match(screen,/Abrir última classificação/);
 assert.match(screen,/Todas as competições/);
