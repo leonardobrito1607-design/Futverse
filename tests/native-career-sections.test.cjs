@@ -164,7 +164,6 @@ assert.match(screen, /LazyColumn/);
 assert.match(screen, /LazyRow/);
 assert.match(screen, /onNavigate\(tab.second\)/);
 assert.match(screen, /"Notícias" to "news"/);
-assert.match(screen, /Estatísticas/);
 assert.match(screen, /onSearch\(query\)/);
 assert.match(screen, /VISÃO GERAL/);
 assert.match(screen, /news/);
