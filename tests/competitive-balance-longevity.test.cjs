@@ -13,7 +13,6 @@ const instrumented=inline[1][2].replace(
   'const API={__testHooks:{playMatch,updateClubEcosystem,updateClubForm,stateRef:()=>state,setStateAndCompetitions:(s,c)=>{state=s;competitions=c;},getRatingRevision:()=>DB.ratingUpdate?.revision||\'2026-12-10-r1\'},\n    version:'
 );
 assert.notEqual(instrumented,inline[1][2],'test hooks must be injected into the simulator API');
-const Engine=require('../living-world-engine.js');
 const moduleObj={exports:{}};
 let randomSeed=0x6d2b79f5;
 const testMath=Object.create(Math);
@@ -26,6 +25,7 @@ testMath.random=()=>{
 // The Living World engine is loaded as a Node module, outside the VM context.
 // Seed its Math.random too, so the 200-season regression is reproducible.
 Math.random=testMath.random;
+const Engine=require('../living-world-engine.js');
 const context=vm.createContext({module:moduleObj,console,Math:testMath,Date,Intl,JSON,Set,Map,Array,Object,String,Number,Boolean,RegExp,Promise,Error,Uint8Array,TextEncoder,TextDecoder,setTimeout,clearTimeout});
 context.FutverseLivingWorld=Engine;
 vm.runInContext(instrumented,context,{timeout:30000,filename:'futverse-competitive-balance-longevity.js'});
