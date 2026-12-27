@@ -88,8 +88,7 @@ if "Crossfade(targetState = screen" not in h:
     if h.count(old) != 1:
         raise SystemExit("Unknown native host screen switch; refusing unsafe transition patch")
     h = h.replace(old, new)
-    tail = """                    }
-                }
+    tail = """                }
             }
         }
     }
