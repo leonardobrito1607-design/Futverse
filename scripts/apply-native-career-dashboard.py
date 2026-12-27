@@ -43,9 +43,11 @@ presentation.mkdir(parents=True, exist_ok=True)
 (presentation / "NativeCareerDashboardScreen.kt").write_text(r'''package com.futverse.app.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -88,7 +90,15 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
             Column { Text("FUTVERSE  /  CENTRAL DA TEMPORADA",color=lime,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp);Text("Visão geral",color=Color.White,fontSize=26.sp,fontWeight=FontWeight.Black) }
             Row(verticalAlignment=Alignment.CenterVertically) { Text("TEMPORADA ${data.season}",color=lime,fontWeight=FontWeight.Bold,modifier=Modifier.padding(end=12.dp));OutlinedButton(onClick=onMenu){Text("MENU")} }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(9.dp))
+        LazyRow(horizontalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(end=8.dp)) {
+            items(listOf("Notícias" to "news","Competições" to "competitions","Calendário" to "calendar","Clubes" to "clubs","Força" to "strength","Saves" to "save")) { tab ->
+                Surface(color=Color(0xFF10251B),shape=RoundedCornerShape(9.dp),modifier=Modifier.clickable { onAction("navigate",tab.second) }) {
+                    Text(tab.first,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=15.dp,vertical=11.dp))
+                }
+            }
+        }
+        Spacer(Modifier.height(9.dp))
         Row(Modifier.fillMaxWidth().background(panel,RoundedCornerShape(14.dp)).padding(14.dp),verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) { Text("O MUNDO DO FUTEBOL EM UMA SÓ CARREIRA",color=Color.White,fontWeight=FontWeight.ExtraBold,fontSize=16.sp);Text("Acompanhe competições, calendário e evolução do universo simulado.",color=Color(0xFF9BB1A1),fontSize=11.sp) }
             Button(onClick={onAction("simulate-all",null)}){Text("▶  SIMULAR PRÓXIMA RODADA")}
