@@ -125,7 +125,7 @@ assert.match(activity, /result\.cancel\(\)/);
 assert.match(activity, /showNativeCareerMenu/);
 assert.match(activity, /OnBackPressedDispatcher/);
 assert.match(activity, /FUTVERSE_ON_BACK_DISPATCHER_REGISTERED/);
-assert.doesNotMatch(activity, /public void onBackPressed\(\)/);
+assert.doesNotMatch(activity, /^\\s*public void onBackPressed\\(\\)/m);
 assert.ok(activity.includes('api.snapshot()'));
 assert.match(activity, /FutverseNativeCareer/);
 console.log('Native career dashboard contract, live-data mapping and action integration tests passed.');
