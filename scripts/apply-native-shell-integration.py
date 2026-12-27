@@ -49,7 +49,7 @@ new_content = """            appRoot = new FrameLayout(this);
                         Toast.makeText(MainActivity.this, error == null ? "Não foi possível ler as carreiras." : error.getMessage(), Toast.LENGTH_LONG).show();
                         return;
                     }
-                    android.util.Log.i("FUTVERSE_NAV", "FUTVERSE_SAVE_INVENTORY_OK: " + inventory.records.size() + " records");
+                    android.util.Log.i("FUTVERSE_NAV", "FUTVERSE_SAVE_INVENTORY_OK");
                     nativeShell.showSaves(NativeSaveInventoryMapperKt.toNativeSaveInventoryUiState(inventory));
                 }); }
                 @Override public void onSettings() { showLegacyMenuAction("settings"); }
