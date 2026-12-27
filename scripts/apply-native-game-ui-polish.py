@@ -81,6 +81,44 @@ sections.write_text(s, encoding="utf-8")
 # Give native route changes a restrained, game-like crossfade instead of an abrupt screen swap.
 host = presentation / "NativeShellHostView.kt"
 h = host.read_text(encoding="utf-8")
+# Later career reconstruction scripts regenerate this host, so apply lifecycle
+# ownership here, after every host rewrite and before compilation.
+if "import androidx.lifecycle.LifecycleOwner" not in h:
+    h = h.replace(
+        "import android.widget.FrameLayout\\n",
+        "import android.widget.FrameLayout\\nimport androidx.lifecycle.Lifecycle\\nimport androidx.lifecycle.LifecycleOwner\\nimport androidx.lifecycle.LifecycleRegistry\\nimport androidx.lifecycle.ViewTreeLifecycleOwner\\n"
+    )
+old_class = "class NativeShellHostView(context: Context, private val actions: NativeShellActions) : FrameLayout(context) {"
+new_class = "class NativeShellHostView(context: Context, private val actions: NativeShellActions) : FrameLayout(context), LifecycleOwner {"
+if old_class in h:
+    h = h.replace(old_class, new_class)
+if "private val hostLifecycle = LifecycleRegistry(this)" not in h:
+    anchor_state = "    private val composeView = ComposeView(context)\\n"
+    if h.count(anchor_state) != 1: raise SystemExit("Unknown native host state insertion point")
+    h = h.replace(anchor_state, "    private val hostLifecycle = LifecycleRegistry(this)\\n    override val lifecycle: Lifecycle get() = hostLifecycle\\n" + anchor_state)
+if "ViewTreeLifecycleOwner.set(this, this)" not in h:
+    anchor_init = "    init {\\n"
+    if h.count(anchor_init) != 1: raise SystemExit("Unknown native host init insertion point")
+    h = h.replace(anchor_init, anchor_init + "        ViewTreeLifecycleOwner.set(this, this)\\n        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)\\n")
+if "override fun onAttachedToWindow()" not in h:
+    anchor_methods = "    fun showLauncher()"
+    methods = """    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_START)
+        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+    }
+
+    override fun onDetachedFromWindow() {
+        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+        super.onDetachedFromWindow()
+    }
+
+"""
+    if h.count(anchor_methods) != 1: raise SystemExit("Unknown native host lifecycle insertion point")
+    h = h.replace(anchor_methods, methods + anchor_methods)
+if "LifecycleOwner" not in h or "ViewTreeLifecycleOwner.set(this, this)" not in h:
+    raise SystemExit("Compose host lifecycle ownership was not applied")
 if "import androidx.compose.animation.Crossfade" not in h:
     h = h.replace("import android.widget.FrameLayout\n", "import android.widget.FrameLayout\nimport androidx.compose.animation.Crossfade\n")
 if "Crossfade(targetState = screen" not in h:
