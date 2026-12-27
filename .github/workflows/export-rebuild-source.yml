@@ -199,6 +199,59 @@ jobs:
       - name: Compile native Compose UI with AGP Kotlin compiler defaults (no APK)
         run: |
           "$FUTVERSE_PROJECT/android/gradlew" -p "$FUTVERSE_PROJECT/android" --no-daemon :app:compileDebugKotlin :app:compileDebugJavaWithJavac
+      - name: Install Android emulator and API 35 system image
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+          sdkmanager --sdk_root="$SDK_ROOT" "emulator" "system-images;android-35;google_apis;x86_64" "platform-tools" "build-tools;36.0.0"
+          test -d "$SDK_ROOT/system-images/android-35/google_apis/x86_64"
+      - name: Assemble Futverse debug APK
+        run: |
+          set -euo pipefail
+          "$FUTVERSE_PROJECT/android/gradlew" -p "$FUTVERSE_PROJECT/android" --no-daemon --stacktrace :app:assembleDebug
+          APK="$FUTVERSE_PROJECT/android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          AAPT="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/36.0.0/aapt"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.futverse.app'"
+          mkdir -p "$RUNNER_TEMP/futverse-android-diagnostics"
+          cp "$APK" "$RUNNER_TEMP/futverse-android-diagnostics/Futverse-2-Experimental.apk"
+          sha256sum "$RUNNER_TEMP/futverse-android-diagnostics/Futverse-2-Experimental.apk" > "$RUNNER_TEMP/futverse-android-diagnostics/SHA256.txt"
+          echo "FUTVERSE_APK=$RUNNER_TEMP/futverse-android-diagnostics/Futverse-2-Experimental.apk" >> "$GITHUB_ENV"
+      - name: Upload experimental Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-2-Android-APK-EXPERIMENTAL
+          path: ${{ runner.temp }}/futverse-android-diagnostics/Futverse-2-Experimental.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -e /dev/kvm
+          sudo chmod 666 /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+      - name: Install and launch APK on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader -no-snapshot-load -no-snapshot-save -noaudio -no-boot-anim -no-metrics
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: bash .github/scripts/verify-futverse-android.sh
+      - name: Upload Android startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-2-Android-Startup-Diagnostics
+          path: ${{ runner.temp }}/futverse-android-diagnostics/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Export source archive
         run: |
           cd "$RUNNER_TEMP"
