@@ -38,7 +38,8 @@ function validate({projectRoot,registryPath,snapshotPath,coachingPath}){
   ]});
  }
  const duplicates=[...identityGroups.entries()].filter(([,ids])=>ids.length>1).map(([key,ids])=>({key,sourceRecordIds:ids}));
- const coaching=coachingPath&&fs.existsSync(coachingPath)?read(coachingPath):null;
+ const resolvedCoachingPath=coachingPath||path.join(root,'data/rosters/coaching-staff-snapshots/2027/preseason-official-announcements.json');
+ const coaching=fs.existsSync(resolvedCoachingPath)?read(resolvedCoachingPath):null;
  const coachingCount=(coaching?.snapshots||[]).reduce((n,s)=>n+1+(s.staffMembers||[]).length+(s.technicalCoordinator?1:0),0);
  return {
   schemaVersion:1,generatedAt:new Date().toISOString(),
