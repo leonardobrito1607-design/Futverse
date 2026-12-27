@@ -36,7 +36,7 @@ const context = {
       managers: { santos: {}, palmeiras: {} },
       players: [{ name: 'Promessa A' }, { name: 'Promessa B' }, { name: 'Promessa C' }],
       totals: { transfers: 17 },
-      events: [{ title: 'Santos anuncia reforço', detail: 'Movimentação no mercado.' }]
+      news: [{ title: 'Santos anuncia reforço', detail: 'Movimentação no mercado.' }]
     }
   },
   competitions: [

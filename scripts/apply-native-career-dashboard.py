@@ -18,7 +18,7 @@ api = r"""
       if(group)competitionPreview=(group.standings||[]).slice(0,6).map((row,index)=>({title:(index+1)+'. '+row.name,detail:String(row.pts||0)+' pts • '+String(row.p||0)+' J'}));
       else competitionPreview=(result?.rounds||[]).slice(-1).flatMap(round=>(round.matches||[]).slice(0,6).map(match=>({title:String(match.a||'')+'  '+String(match.h??'—')+' × '+String(match.v??'—')+'  '+String(match.b||''),detail:String(round.name||'Última fase')})));
     }
-    const latestEvent=(world.events||[]).slice(-1)[0]||null;
+    const latestEvent=(world.news||[])[0]||null;
     const latestMatch=(state.history||[]).slice(-1)[0]||null;
     let newsPreview='Acompanhe os acontecimentos da sua carreira';
     if(latestEvent)newsPreview=String(latestEvent.title||latestEvent.type||'Movimentação no mundo do futebol');
