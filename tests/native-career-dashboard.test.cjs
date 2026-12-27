@@ -70,7 +70,9 @@ assert.deepEqual(snapshot, {
   ]
 }, 'native dashboard must serialize current simulator state without placeholder values');
 assert.equal(context.FutverseNativeCareer.action('simulate-all', null), true);
-assert.deepEqual(actions.pop(), ['legacy', 'simulate-all']);\nassert.equal(context.FutverseNativeCareer.action('simulate-season', null), true);\nassert.deepEqual(actions.pop(), ['legacy', 'finish-season']);
+assert.deepEqual(actions.pop(), ['legacy', 'simulate-all']);
+assert.equal(context.FutverseNativeCareer.action('simulate-season', null), true);
+assert.deepEqual(actions.pop(), ['legacy', 'finish-season']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'clubs'), true);
 assert.deepEqual(actions.pop(), ['navigate', 'clubs']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'unknown'), false);
