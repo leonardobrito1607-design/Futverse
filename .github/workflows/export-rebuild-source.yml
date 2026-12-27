@@ -233,6 +233,13 @@ jobs:
           test -e /dev/kvm
           sudo chmod 666 /dev/kvm
           test -r /dev/kvm && test -w /dev/kvm
+      - name: Initialize ADB server before emulator boot
+        shell: bash
+        run: |
+          set -euo pipefail
+          adb kill-server || true
+          adb start-server
+          adb devices -l
       - name: Install and launch APK on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
