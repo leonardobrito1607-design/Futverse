@@ -118,3 +118,12 @@ A CBF também publicou:
 A correção da CBF de 18/12/2026 esclarece que Lista A é 30 atletas sem restrição de idade e Lista B é 20 atletas Sub-23 (nascidos a partir de 2004). O PDF REC inicial contém redação anterior; o comunicado posterior explicitamente corrige a informação divulgada junto ao REC. A regra de estrangeiros (8 em 2027, caindo até 5 em 2030) aplica-se aos atletas relacionados na súmula por jogo, não ao teto das listas de inscrição. Um atleta que atuou por um clube só pode atuar por mais um clube na mesma Série A. As listas A e B têm regras distintas de substituição; transferência de um atleta entre as listas A/B não conta como substituição.
 
 Essas fontes ampliam a base de identidade e regulamentos, mas a pesquisa de jogadores por clube ainda deve ser feita individualmente e com data de corte. O RNC e a lista da Copa do Brasil não substituem essa etapa.
+
+
+## Páginas oficiais de plantel por clube — 27/12/2026
+
+A pesquisa da primeira fase encontrou páginas oficiais de plantel para estes participantes da Série A 2027: Atlético Mineiro, Bahia, Palmeiras, Fortaleza, Vila Nova, São Paulo, Grêmio, Mirassol, Fluminense e Juventude. Elas foram cadastradas individualmente em `data/rosters/sources-2027.json`, com escopo, campos disponíveis e limitações. A fonte do Vitória é um presskit oficial de 2026, tratado como snapshot datado, não como elenco 2027 vivo.
+
+**Diferenças de qualidade observadas:** Atlético, Bahia, Fortaleza, Grêmio e Mirassol publicam grupos de posição; Palmeiras e Mirassol também publicam números de camisa; São Paulo e Fluminense expõem nomes e números, sem posição para todos; Vila Nova publica a categoria profissional separada de base e feminino; Juventude mistura seções masculinas e femininas, exigindo filtro explícito; Fortaleza inclui históricos de carreira nos perfis, que não podem ser interpretados como clube atual.
+
+Isso fornece 10 caminhos de pesquisa oficial por clube, mas não significa que 10 elencos completos tenham sido importados ao motor. Ainda é preciso extrair a página inteira, confirmar a data de corte, reconciliar nomes com IDs internos, identificar empréstimos/saídas e aplicar o conjunto ao elenco do jogo com proveniência por atleta. Nenhum jogador será marcado como 2027 confirmado apenas por aparecer em uma página dinâmica no dia da consulta.

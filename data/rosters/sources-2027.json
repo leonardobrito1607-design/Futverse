@@ -493,6 +493,206 @@
         "It includes 246 clubs, not every professional/semi-pro/amateur club in Brazil.",
         "A club's ranking position does not prove it has a current professional roster or current crest asset."
       ]
+    },
+    {
+      "sourceId": "atletico-mg-official-mens-squad-2026-27",
+      "organization": "Clube Atlético Mineiro",
+      "url": "https://atletico.com.br/futebol/masculino/elenco/",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "official_first_team_squad_page",
+      "completeness": "club_published_squad_with_positions_and_shirt_numbers",
+      "confidence": "primary",
+      "fields": [
+        "playerName",
+        "position",
+        "shirtNumber"
+      ],
+      "limitations": [
+        "Page is a club-published professional men's roster snapshot accessed on 27/12/2026.",
+        "Not an official employment/contract register or competition registration list.",
+        "The source uses abbreviated player names for some athletes; do not expand names without a player profile or additional official record."
+      ]
+    },
+    {
+      "sourceId": "bahia-official-mens-squad-2026-27",
+      "organization": "Esporte Clube Bahia",
+      "url": "https://esporteclubebahia.com.br/elenco/masculino/",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "official_first_team_squad_page",
+      "completeness": "club_published_mens_squad_by_position",
+      "confidence": "primary",
+      "fields": [
+        "playerName",
+        "position",
+        "shirtNumber"
+      ],
+      "limitations": [
+        "Page separates men's first team from women's team and youth squads.",
+        "Not an employment register or competition registration list.",
+        "Recheck after transfer windows; current club and loan origin are not guaranteed by squad-page presence alone."
+      ]
+    },
+    {
+      "sourceId": "fortaleza-official-first-team-squad-2026-27",
+      "organization": "Fortaleza Esporte Clube",
+      "url": "https://fortaleza1918.com.br/elenco/",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "official_first_team_squad_page",
+      "completeness": "club_published_squad_with_positions_and_player_profiles",
+      "confidence": "primary",
+      "fields": [
+        "playerName",
+        "position",
+        "playerProfileLink",
+        "careerHistoryAsPublished"
+      ],
+      "limitations": [
+        "The page includes profile cards and career-history blocks; career history must not be mistaken for current club or current contract.",
+        "Some player cards have missing position or birth-date fields.",
+        "The roster is a current page snapshot and should be refreshed after announcements and transfer windows."
+      ]
+    },
+    {
+      "sourceId": "vila-nova-official-professional-squad-2026-27",
+      "organization": "Vila Nova Futebol Clube",
+      "url": "https://www.vilanovafc.com.br/elenco-profissional",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "official_professional_squad_page",
+      "completeness": "club_published_professional_squad_by_position",
+      "confidence": "primary",
+      "fields": [
+        "playerName",
+        "position",
+        "profileLink",
+        "playerImage"
+      ],
+      "limitations": [
+        "The page is explicitly titled 'Elenco Profissional'; it is distinct from U20/U17 and women's pages.",
+        "Not a competition registration or legal-contract register.",
+        "Some entries use only a first name or common football name; stable identity needs a second official field before player deduplication."
+      ]
+    },
+    {
+      "sourceId": "sao-paulo-official-mens-professional-squad-2026-27",
+      "organization": "São Paulo Futebol Clube",
+      "url": "https://www.saopaulofc.net/esporte/futebol-masculino-profissional/",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "official_mens_first_team_squad_page",
+      "completeness": "club_published_player_names_and_shirt_numbers",
+      "confidence": "primary",
+      "fields": [
+        "playerName",
+        "shirtNumber"
+      ],
+      "limitations": [
+        "The page lists a professional men's squad but does not expose a position beside every entry in the same list.",
+        "Do not infer positions from shirt numbers; keep position null until the player profile confirms it.",
+        "A roster page does not establish current registration eligibility or loan status."
+      ]
+    },
+    {
+      "sourceId": "gremio-official-mens-professional-squad-2026-27",
+      "organization": "Grêmio Foot-Ball Porto Alegrense",
+      "url": "https://gremio.net/futebol/profissional",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "official_first_team_squad_page",
+      "completeness": "club_published_squad_grouped_by_position",
+      "confidence": "primary",
+      "fields": [
+        "playerName",
+        "position"
+      ],
+      "limitations": [
+        "The page lists the club's men's professional squad and groups names by position.",
+        "Some cards are repeated in carousel navigation; deduplicate only when the same source record and club context match.",
+        "Not a contract or competition registration list."
+      ]
+    },
+    {
+      "sourceId": "mirassol-official-squad-2026-27",
+      "organization": "Mirassol Futebol Clube",
+      "url": "https://mirassolfc.com.br/blogs/elenco",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "official_first_team_squad_page",
+      "completeness": "club_published_squad_with_positions_and_numbers",
+      "confidence": "primary",
+      "fields": [
+        "playerName",
+        "position",
+        "shirtNumber"
+      ],
+      "limitations": [
+        "Page combines the 2027 Paulista schedule and the squad list, indicating a 2027-season context.",
+        "Some player names and numbers repeat in other sections/cards; keep source order and resolve duplicates by profile links.",
+        "The page includes no reliable contract end date for every player."
+      ]
+    },
+    {
+      "sourceId": "fluminense-official-mens-professional-squad-2026-27",
+      "organization": "Fluminense Football Club",
+      "url": "https://fluminense.com.br/o-time/futebol/profissional",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "official_mens_professional_squad_page",
+      "completeness": "club_published_names_and_shirt_numbers",
+      "confidence": "primary",
+      "fields": [
+        "playerName",
+        "shirtNumber"
+      ],
+      "limitations": [
+        "The first-team page lists names and shirt numbers but the extracted list does not state positions for every athlete.",
+        "A page listing does not prove contract duration, loan ownership or competition registration.",
+        "Check profile pages or official announcements before completing the missing fields."
+      ]
+    },
+    {
+      "sourceId": "juventude-official-professional-squad-page-2026-27",
+      "organization": "Esporte Clube Juventude",
+      "url": "https://www.juventude.com.br/?lang=pt&q=2026",
+      "accessedAt": "2026-12-27",
+      "effectiveSeason": "2026/27",
+      "dataKind": "official_club_professional_squad_page",
+      "completeness": "mixed_mens_and_womens_sections",
+      "confidence": "primary",
+      "fields": [
+        "playerName",
+        "position",
+        "shirtNumber",
+        "teamSection"
+      ],
+      "limitations": [
+        "The page contains separate professional men's and women's sections; import must be filtered to the male team only when the competition scope is men's football.",
+        "Some names appear without a complete position or squad number.",
+        "The page is a current snapshot, not an employment or registration register."
+      ]
+    },
+    {
+      "sourceId": "vitoria-official-presskit-squad-2026",
+      "organization": "Esporte Clube Vitória",
+      "url": "https://ecvitoria.com.br/wp-content/uploads/2026/11/PRESSKIT-2.pdf#page=8",
+      "accessedAt": "2026-12-27",
+      "publishedAt": "2026-11",
+      "effectiveSeason": "2026",
+      "dataKind": "official_club_presskit_roster_pdf",
+      "completeness": "selected_2026_squad_photographic_roster",
+      "confidence": "primary",
+      "fields": [
+        "playerName",
+        "position"
+      ],
+      "limitations": [
+        "A dated 2026 presskit snapshot, not a live 2027 squad page.",
+        "The PDF page opened for this source shows selected player portrait/name lists; do not infer that every squad player is represented.",
+        "Any further PDF visual review must inspect the relevant page image before importing text or assets."
+      ]
     }
   ]
 }
