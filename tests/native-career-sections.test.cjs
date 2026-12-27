@@ -168,6 +168,11 @@ assert.match(screen, /newsCategory/);
 assert.match(screen, /MUNDO VIVO/);
 assert.match(screen, /visibleItems/);
 assert.match(screen, /Nenhuma notícia nesta categoria/);
+assert.ok(screen.includes('Text("TEMPORADA ${data.season}"'), "season header must interpolate the current season");
+assert.ok(screen.includes('Text("${data.total} registros disponíveis"'), "section count must display its live total");
+assert.ok(screen.includes('Text("${data.items.size} exibidos"'), "visible count must display its live total");
+assert.ok(screen.includes('Text(category,color=Color.White'), "news filter must display MUNDO VIVO exactly");
+assert.ok(!screen.includes('MERCADO'), "news filter must not relabel MUNDO VIVO as MERCADO");
 
 assert.match(screen, /onOpen:\(String,String\)->Unit/);
 assert.match(screen, /Modifier.clickable/);
