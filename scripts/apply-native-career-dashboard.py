@@ -230,6 +230,14 @@ class NativeShellHostView(context: Context, private val actions: NativeShellActi
 }
 ''', encoding="utf-8")
 
+# Preserve the native Settings -> Integridade route after replacing the host shell.
+h = host.read_text(encoding="utf-8")
+h = h.replace(
+    '"settings" -> NativeSettingsScreen(onBack = ::showLauncher)',
+    '"settings" -> NativeSettingsScreen(onBack = ::showLauncher, onIntegrity = { actions.onCareerDashboardAction("navigate", "integrity") })'
+)
+host.write_text(h, encoding="utf-8")
+
 activity=root/"android/app/src/main/java/com/futverse/app/MainActivity.java"
 s=activity.read_text(encoding="utf-8")
 if "onCareerDashboardAction(String action" not in s:
