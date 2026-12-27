@@ -302,6 +302,26 @@ host.write_text(h, encoding="utf-8")
 
 activity=root/"android/app/src/main/java/com/futverse/app/MainActivity.java"
 s=activity.read_text(encoding="utf-8")
+if "FUTVERSE_ON_BACK_DISPATCHER" not in s:
+    if "import androidx.activity.OnBackPressedCallback;" not in s:
+        if "import androidx.activity.ComponentActivity;" not in s: raise SystemExit("ComponentActivity import not found for modern Back dispatcher")
+        s=s.replace("import androidx.activity.ComponentActivity;\n", "import androidx.activity.ComponentActivity;\nimport androidx.activity.OnBackPressedCallback;\n")
+    back_anchor="            nativeShell.setVisibility(View.GONE);"
+    back_callback="""            getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                @Override public void handleOnBackPressed() {
+                    if (nativeShell != null && nativeShell.handleSystemBack()) {
+                        android.util.Log.i("FUTVERSE_NAV", "FUTVERSE_CAREER_MENU_RETURNED_TO_LAUNCHER");
+                        return;
+                    }
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            });
+            android.util.Log.i("FUTVERSE_NAV", "FUTVERSE_ON_BACK_DISPATCHER_REGISTERED");
+"""
+    if s.count(back_anchor)!=1: raise SystemExit("Native shell visibility anchor not unique for Back dispatcher")
+    s=s.replace(back_anchor,back_callback+back_anchor,1)
 if "onJsConfirm(WebView view" not in s:
     if "import android.webkit.JsResult;" not in s:
         s=s.replace("import android.webkit.ConsoleMessage;\n", "import android.webkit.ConsoleMessage;\nimport android.webkit.JsResult;\n")
@@ -364,14 +384,6 @@ if "onCareerDashboardAction(String action" not in s:
             current.setAlpha(1f);
             current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;return api.action('navigate',"+org.json.JSONObject.quote(value)+");})()",null);
         }
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (nativeShell != null && nativeShell.handleSystemBack()) {
-            return;
-        }
-        super.onBackPressed();
     }
 
     private void showNativeCareerMenu() {
