@@ -78,7 +78,7 @@ if lifecycle_dependency not in app:
     anchor_dependency = '    implementation("androidx.activity:activity-compose:1.13.0")'
     if app.count(anchor_dependency) != 1:
         raise SystemExit("Unrecognized Compose activity dependency insertion point.")
-    app = app.replace(anchor_dependency, anchor_dependency + "\\n" + lifecycle_dependency)
+    app = app.replace(anchor_dependency, anchor_dependency + "\n" + lifecycle_dependency)
 
 app_gradle.write_text(app, encoding="utf-8")
 
