@@ -85,21 +85,25 @@ h = host.read_text(encoding="utf-8")
 # ownership here, after every host rewrite and before compilation.
 if "import androidx.lifecycle.LifecycleOwner" not in h:
     h = h.replace(
-        "import android.widget.FrameLayout\\n",
-        "import android.widget.FrameLayout\\nimport androidx.lifecycle.Lifecycle\\nimport androidx.lifecycle.LifecycleOwner\\nimport androidx.lifecycle.LifecycleRegistry\\nimport androidx.lifecycle.ViewTreeLifecycleOwner\\n"
+        "import androidx.compose.runtime.*",
+        """import androidx.compose.runtime.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.ViewTreeLifecycleOwner"""
     )
 old_class = "class NativeShellHostView(context: Context, private val actions: NativeShellActions) : FrameLayout(context) {"
 new_class = "class NativeShellHostView(context: Context, private val actions: NativeShellActions) : FrameLayout(context), LifecycleOwner {"
 if old_class in h:
     h = h.replace(old_class, new_class)
 if "private val hostLifecycle = LifecycleRegistry(this)" not in h:
-    anchor_state = "    private val composeView = ComposeView(context)\\n"
-    if h.count(anchor_state) != 1: raise SystemExit("Unknown native host state insertion point")
-    h = h.replace(anchor_state, "    private val hostLifecycle = LifecycleRegistry(this)\\n    override val lifecycle: Lifecycle get() = hostLifecycle\\n" + anchor_state)
+    anchor_state = '    private var screen by mutableStateOf("launcher")'
+    if h.count(anchor_state) != 1: raise SystemExit("Unknown native host screen state insertion point")
+    h = h.replace(anchor_state, "    private val hostLifecycle = LifecycleRegistry(this)\n    override val lifecycle: Lifecycle get() = hostLifecycle\n" + anchor_state)
 if "ViewTreeLifecycleOwner.set(this, this)" not in h:
-    anchor_init = "    init {\\n"
+    anchor_init = "    init {"
     if h.count(anchor_init) != 1: raise SystemExit("Unknown native host init insertion point")
-    h = h.replace(anchor_init, anchor_init + "        ViewTreeLifecycleOwner.set(this, this)\\n        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)\\n")
+    h = h.replace(anchor_init, anchor_init + "\n        ViewTreeLifecycleOwner.set(this, this)\n        hostLifecycle.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)")
 if "override fun onAttachedToWindow()" not in h:
     anchor_methods = "    fun showLauncher()"
     methods = """    override fun onAttachedToWindow() {
