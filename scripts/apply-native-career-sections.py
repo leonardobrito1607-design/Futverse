@@ -377,7 +377,12 @@ if 'if (screen == "career-section")' not in h:
         }
 '''
     new = old + '''        if (screen == "career-section") {
-            actions.onCareerDashboardMenu()
+            val section = careerSection
+            if (section != null) {
+                actions.onCareerDashboardAction("navigate", section.parentRoute)
+            } else {
+                actions.onCareerDashboardMenu()
+            }
             return true
         }
 '''
