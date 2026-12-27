@@ -54,6 +54,7 @@ const context = {
   clubDisplayStrength: (name, profile) => profile?.strength || profile?.value || 55,
   strengthBand: score => score >= 90 ? 'Elite' : score >= 80 ? 'Muito forte' : 'Competitivo',
   navigate: view => { context.currentView = view; },
+  localStorage: { values: {}, getItem(key){return this.values[key]||null;}, setItem(key,value){this.values[key]=value;} },
   global: { FutverseLivingWorld: { getSquadBreakdown: () => ({ rating: 91.2, realCount: 12, generatedCount: 16 }) }, FutverseAndroid: { onCareerSectionSnapshot: (route, raw) => bridged.push({ route, data: JSON.parse(raw) }) } }
 };
 context.global.global = context.global;
@@ -77,10 +78,16 @@ assert.equal(filteredCompetitions.items[0].id, 'liberta');
 assert.equal(competitions.items.find(item => item.id === 'liberta').detail, '1 fase • concluída');
 
 
-for (const route of ['competitions','calendar','clubs','strength','news','statistics']) {
+for (const route of ['management','competitions','calendar','clubs','strength','news','statistics']) {
   const snapshot = vm.runInContext('nativeCareerSectionSnapshot("' + route + '")', context);
   assert.equal(snapshot.parentRoute, 'home', route + ' must return to the career dashboard');
 }
+
+const management = vm.runInContext('nativeCareerSectionSnapshot("management")', context);
+assert.equal(management.title, 'Gestão de temporada');
+assert.equal(management.parentRoute, 'home');
+assert.ok(management.items.some(item => item.id === 'season'));
+assert.ok(management.items.some(item => item.id === 'transfers'));
 
 const news = vm.runInContext('nativeCareerSectionSnapshot("news")', context);
 assert.equal(news.total, 2, 'news feed must use only events present in the career data');
@@ -150,6 +157,7 @@ assert.equal(api.action('open-detail', 'strength', 'Santos'), true);
 assert.equal(bridged.at(-1).route, 'club-detail');
 assert.equal(bridged.at(-1).data.parentRoute, 'strength');
 assert.equal(api.action('open-detail', 'competitions', 'brA'), true);
+assert.equal(context.localStorage.getItem('futverse:last-selected-competition'), 'brA');
 assert.equal(bridged.at(-1).route, 'competition-detail');
 
 

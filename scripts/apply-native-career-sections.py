@@ -7,8 +7,9 @@ root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 api = r"""
   function nativeCareerSectionSnapshot(route, query='', entity='', parent=''){
     const q=normalizeName(String(query||''));
-    const titleMap={competitions:'Competições',calendar:'Calendário',clubs:'Diretório de clubes',strength:'Força e evolução',news:'Central de notícias',statistics:'Estatísticas','competition-detail':'Detalhes da competição','club-detail':'Perfil do clube'};
+    const titleMap={management:'Gestão de temporada',competitions:'Competições',calendar:'Calendário',clubs:'Diretório de clubes',strength:'Força e evolução',news:'Central de notícias',statistics:'Estatísticas','competition-detail':'Detalhes da competição','club-detail':'Perfil do clube'};
     const subtitleMap={
+      management:'Resumo da temporada, evolução e próximos compromissos.',
       competitions:'Ligas, copas e torneios do banco de dados da carreira.',
       calendar:'Próximos compromissos dos calendários das ligas.',
       clubs:'Clubes oficiais e suas competições cadastradas.',
@@ -17,7 +18,18 @@ api = r"""
       statistics:'Resumo estatístico calculado a partir dos dados atuais da carreira.'
     };
     let items=[],total=0;
-    if(route==='statistics'){
+    if(route==='management'){
+      const summary=stats(),directory=globalClubDirectory(),upcoming=nextFixturesPreview(8),world=state.livingWorld||{};
+      items=[
+        {id:'season',title:'Temporada '+state.season,subtitle:'Visão geral da carreira em andamento',tag:String(summary.matches||0)+' partidas',detail:String(summary.competitions||0)+' competições registradas'},
+        {id:'clubs',title:'Universo de clubes',subtitle:'Clubes disponíveis nesta carreira',tag:String(directory.length),detail:'Diretório global atual'},
+        {id:'squads',title:'Elencos e jogadores',subtitle:'Jogadores presentes no mundo da carreira',tag:String((world.players||[]).length),detail:'Dados do universo atual'},
+        {id:'transfers',title:'Mercado e movimentações',subtitle:'Transferências registradas pelo simulador',tag:String(Number(world.totals?.transfers)||0),detail:'Registro acumulado da carreira'},
+        ...upcoming.map((match,index)=>({id:'fixture-'+index,title:match.a+'  ×  '+match.b,subtitle:match.comp.name,tag:'Rodada '+match.round,detail:match.group||'Próximo compromisso'}))
+      ];
+      total=items.length;
+      return {route,title:titleMap[route],subtitle:subtitleMap[route],season:state.season,total,parentRoute:'home',items};
+    }else if(route==='statistics'){
       const summary=stats(),directory=globalClubDirectory(),recent=(state.history||[]).slice(-12).reverse();
       items=[
         {id:'clubs',title:'Clubes cadastrados',subtitle:'Clubes presentes no universo desta carreira',tag:String(directory.length),detail:'Diretório atual'},
@@ -156,9 +168,10 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
         source = source.replace(anchor, api + anchor)
     if "action:(action,value,entity)=>{" not in source:
         source = source.replace("action:(action,value)=>{","action:(action,value,entity)=>{")
-    old = "    if(['calendar','competitions','clubs','strength','news','statistics','save'].includes(value)){navigate(value);return true;}return false;"
+    old = "    if(['management','calendar','competitions','clubs','strength','news','statistics','save'].includes(value)){navigate(value);return true;}return false;"
     legacy_old = "    if(['calendar','competitions','clubs','strength','save'].includes(value)){navigate(value);return true;}return false;"
     new = """    if(action==='navigate'&&['home','integrity'].includes(value)){navigate(value);return true;}\n    if(action==='open-detail'&&['competitions','clubs','strength'].includes(value)&&entity){
+      if(value==='competitions'){try{localStorage.setItem('futverse:last-selected-competition',String(entity));}catch(error){console.warn('Could not persist selected competition.',error);}}
       const route=value==='competitions'?'competition-detail':'club-detail';
       if(global.FutverseAndroid?.onCareerSectionSnapshot){
         try{global.FutverseAndroid.onCareerSectionSnapshot(route,JSON.stringify(nativeCareerSectionSnapshot(route,'',entity,value)));}catch(error){console.warn('Native detail sync deferred.',error);}
@@ -249,7 +262,7 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
         }
         Spacer(Modifier.height(10.dp))
         LazyRow(horizontalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(end=8.dp)) {
-            items(listOf("Visão geral" to "home","Notícias" to "news","Competições" to "competitions","Calendário" to "calendar","Clubes" to "clubs","Força" to "strength")) { tab ->
+            items(listOf("Visão geral" to "home","Gestão" to "management","Notícias" to "news","Competições" to "competitions","Calendário" to "calendar","Clubes" to "clubs","Força" to "strength")) { tab ->
                 val selected = tab.second == data.route
                 Surface(color=if(selected) Color(0xFF176B32) else Color(0xFF10251B),shape=RoundedCornerShape(9.dp),modifier=Modifier.clickable { onNavigate(tab.second) }) {
                     Text(tab.first,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=14.dp,vertical=10.dp))
@@ -368,7 +381,7 @@ if '"career-section" ->' not in h:
 if "fun showCareerSection(route: String, json: String)" not in h:
     anchor = "    fun showCareerDashboard(json: String) {\n"
     method = '''    fun showCareerSection(route: String, json: String) {
-        if (route !in setOf("competitions", "calendar", "clubs", "strength", "news", "competition-detail", "club-detail")) return
+        if (route !in setOf("management", "competitions", "calendar", "clubs", "strength", "news", "statistics", "competition-detail", "club-detail")) return
         try {
             careerSection = CareerSectionUi.fromJson(route, json)
             screen = "career-section"
@@ -410,7 +423,7 @@ if "onCareerSectionSnapshot(String route" not in a:
     bridge = '''        @JavascriptInterface
         public void onCareerSectionSnapshot(String route, String json) {
             if (route == null || json == null || json.length() > 250000) return;
-            if (!("competitions".equals(route) || "calendar".equals(route) || "clubs".equals(route) || "strength".equals(route) || "news".equals(route)
+            if (!("management".equals(route) || "competitions".equals(route) || "calendar".equals(route) || "clubs".equals(route) || "strength".equals(route) || "news".equals(route) || "statistics".equals(route)
                     || "competition-detail".equals(route) || "club-detail".equals(route))) return;
             runOnUiThread(() -> {
                 if (nativeShell == null || webView == null || !pageReady) return;
