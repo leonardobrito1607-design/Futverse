@@ -222,3 +222,5 @@ jobs:
 # Re-run after fixing the generated Compose visual-polish anchors.
 
 # Re-run native Compose polish and animated navigation validation.
+
+# Re-run after tightening the generated native host animation wrapper.
