@@ -185,7 +185,8 @@ engine.write_text(s, encoding="utf-8")
 worker = project / "pwa" / "service-worker.js"
 if worker.is_file():
     w = worker.read_text(encoding="utf-8")
-    w = w.replace("futverse-pwa-v11", "futverse-pwa-v12")
+    import re
+    w = re.sub(r"futverse-pwa-v(\\d+)", lambda match: "futverse-pwa-v" + str(int(match.group(1)) + 1), w, count=1)
     worker.write_text(w, encoding="utf-8")
 
 print("Dynamic Potential V3 applied: legacy potentials preserved; new players assigned once; save marker persisted.")
