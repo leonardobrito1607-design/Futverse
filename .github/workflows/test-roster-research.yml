@@ -11,6 +11,8 @@ on:
       - "scripts/apply-dynamic-potential-v3.py"
       - "tests/roster-source-registry.test.cjs"
       - "tests/official-roster-snapshot.test.cjs"
+      - "scripts/validate-roster-snapshot-import.cjs"
+      - "tests/roster-snapshot-import-gate.test.cjs"
       - "data/rosters/snapshots/**"
       - "tests/crest-asset-audit.test.cjs"
       - "tests/dynamic-potential.test.cjs"
@@ -40,6 +42,8 @@ jobs:
         run: node tests/roster-source-registry.test.cjs
       - name: Validate observed official squad snapshots
         run: node tests/official-roster-snapshot.test.cjs
+      - name: Validate provenance-gated roster import (no automatic import)
+        run: node tests/roster-snapshot-import-gate.test.cjs
       - name: Unpack public base project
         shell: bash
         run: |

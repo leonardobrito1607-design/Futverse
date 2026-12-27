@@ -148,3 +148,10 @@ A notícia oficial de 12/12/2026 afirma que o Flamengo iniciará o Carioca 2027 
 
 ### Quarentena de fonte: fichário histórico do São Paulo
 A página oficial do Fichário Masculino descreve a história de todos os atletas que já atuaram pelo time principal; pode auxiliar em identidade histórica quando a data for validada. Entretanto, na consulta de 27/12/2026, o rodapé indicava atualização até 31/12/2026, que ainda era uma data futura. Ela foi cadastrada com `confidence=primary_but_date_anomaly` e está em quarentena para qualquer resolução de elenco atual. Os campos históricos “Contratado” e “Posterior” são passagens de carreira, não confirmação do clube atual.
+
+
+## Trava de importação para elencos — 27/12/2026
+
+Foi adicionada a ferramenta `scripts/validate-roster-snapshot-import.cjs` com o teste `tests/roster-snapshot-import-gate.test.cjs`. A ferramenta cruza cada observação com o registro de fontes, valida a URL e a data da fonte, detecta registros sem ID e calcula se há elegibilidade para a importação ao motor. Ela não importa jogadores automaticamente, não faz requisições de rede, não acessa localStorage ou saves e não mistura jogadores apenas por nome de exibição.
+
+No snapshot atual de 99 observações, o gate bloqueia as 99 importações porque os IDs canônicos de clube/jogador e os nomes completos ainda não estão reconciliados. Isso é intencional: mantém os registros pesquisados no repositório sem criar atletas duplicados ou associar um jogador ao clube errado. O relatório também registra a comissão técnica Flamengo de 2027 separadamente.
