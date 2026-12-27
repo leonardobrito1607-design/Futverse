@@ -34,6 +34,27 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Validate official source registry
+        run: node tests/roster-source-registry.test.cjs
+      - name: Unpack public base project
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/futverse-public"
+          unzip -q "Futverse-V16.1.1-Projeto-Android-PWA(2).zip" -d "$RUNNER_TEMP/futverse-public"
+          PWA_INDEX="$(find "$RUNNER_TEMP/futverse-public" -path '*/pwa/index.html' -type f -print -quit)"
+          if [[ -z "$PWA_INDEX" ]]; then
+            echo "PWA index not found in public base archive."
+            find "$RUNNER_TEMP/futverse-public" -maxdepth 4 -type f | head -80
+            exit 1
+          fi
+          PROJECT_ROOT="$(dirname "$(dirname "$PWA_INDEX")")"
+          CREST_ROOT="$RUNNER_TEMP/futverse-crest/Futverse-V16.1.1-Project"
+          mkdir -p "$(dirname "$CREST_ROOT")"
+          cp -a "$PROJECT_ROOT" "$CREST_ROOT"
+          echo "FUTVERSE_PROJECT_ROOT=$PROJECT_ROOT" >> "$GITHUB_ENV"
+          echo "FUTVERSE_CREST_ROOT=$CREST_ROOT" >> "$GITHUB_ENV"
+
       - name: Reconstruct disposable crest-audit source tree
         shell: bash
         run: |
@@ -64,26 +85,6 @@ jobs:
           test -s "$PROJECT/scripts/generate-local-fallback-pngs.cjs"
           node "$PROJECT/scripts/generate-local-fallback-pngs.cjs"
           echo "DISPOSABLE_CREST_SOURCE_RECONSTRUCTED=true"
-      - name: Validate official source registry
-        run: node tests/roster-source-registry.test.cjs
-      - name: Unpack public base project
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/futverse-public"
-          unzip -q "Futverse-V16.1.1-Projeto-Android-PWA(2).zip" -d "$RUNNER_TEMP/futverse-public"
-          PWA_INDEX="$(find "$RUNNER_TEMP/futverse-public" -path '*/pwa/index.html' -type f -print -quit)"
-          if [[ -z "$PWA_INDEX" ]]; then
-            echo "PWA index not found in public base archive."
-            find "$RUNNER_TEMP/futverse-public" -maxdepth 4 -type f | head -80
-            exit 1
-          fi
-          PROJECT_ROOT="$(dirname "$(dirname "$PWA_INDEX")")"
-          CREST_ROOT="$RUNNER_TEMP/futverse-crest/Futverse-V16.1.1-Project"
-          mkdir -p "$(dirname "$CREST_ROOT")"
-          cp -a "$PROJECT_ROOT" "$CREST_ROOT"
-          echo "FUTVERSE_PROJECT_ROOT=$PROJECT_ROOT" >> "$GITHUB_ENV"
-          echo "FUTVERSE_CREST_ROOT=$CREST_ROOT" >> "$GITHUB_ENV"
       - name: Inspect base engine potential migration anchor
         run: |
           set -euo pipefail
