@@ -151,6 +151,7 @@ assert.equal(bridged.at(-1).route, 'competition-detail');
 
 assert.match(host, /"career-section" ->/);
 assert.match(host, /showCareerSection\(route: String, json: String\)/);
+assert.match(host, /if \(screen == "career-section"\) \{\s*val section = careerSection[\s\S]*?actions\.onCareerDashboardAction\("navigate", section\.parentRoute\)/, "Android Back from a detail must return to its parent section");
 assert.match(host, /NativeCareerSectionScreen/);
 assert.match(activity, /onCareerSectionSnapshot\(String route, String json\)/);
 assert.match(activity, /showCareerSection\(route, json\)/);
