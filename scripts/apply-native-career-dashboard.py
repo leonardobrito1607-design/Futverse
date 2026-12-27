@@ -317,8 +317,8 @@ if "FUTVERSE_ON_BACK_DISPATCHER_REGISTERED" not in s:
     if "import androidx.activity.OnBackPressedCallback;" not in s:
         if "import androidx.activity.ComponentActivity;" not in s:
             raise SystemExit("ComponentActivity import not found for modern Back dispatcher")
-        s = s.replace("import androidx.activity.ComponentActivity;\\n",
-                      "import androidx.activity.ComponentActivity;\\nimport androidx.activity.OnBackPressedCallback;\\n", 1)
+        s = s.replace("import androidx.activity.ComponentActivity;\n",
+                      "import androidx.activity.ComponentActivity;\nimport androidx.activity.OnBackPressedCallback;\n", 1)
     back_anchor = "            nativeShell.setVisibility(View.GONE);"
     back_callback = """            getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
                 @Override public void handleOnBackPressed() {
