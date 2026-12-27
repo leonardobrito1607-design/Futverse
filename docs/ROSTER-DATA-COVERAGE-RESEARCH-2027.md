@@ -70,3 +70,36 @@ Essas fontes refinam o método e a proveniência, mas não aumentam o número de
 - **Regra CBF 2027 adicionada à estrutura:** máximo de oito estrangeiros na súmula em 2027, sete em 2028, seis em 2029 e cinco em 2030; um atleta que tenha atuado por um clube pode atuar por apenas mais um na mesma competição. A Lista A aceita até oito substituições; a Lista B não tem limite de substituições. Datas das janelas também foram registradas no objeto de regras.
 
 A cobertura permanece parcial: a adição de fontes oficiais e regras não importa automaticamente elencos, comissão técnica ou assets. O contador de clubes com elencos 2027 plenamente validados permanece em zero até a pesquisa por clube.
+
+
+## Auditoria reproduzível dos escudos e emblemas (27/12/2026)
+
+A auditoria foi executada sobre o pacote público de origem, carregando as APIs internas do PWA em Node, sem iniciar a carreira e sem realizar requisições de rede. O relatório por entidade é gerado por `scripts/audit-crest-assets.cjs`; seu teste de contrato é `tests/crest-asset-audit.test.cjs`.
+
+### Resultados medidos no código e nos assets
+
+| Métrica | Resultado | Interpretação |
+|---|---:|---|
+| Nomes de clubes no inventário visual | 1.645 | Nomes usados pelo catálogo de escudos, não prova de 1.645 emblemas oficiais verificados. |
+| Entradas no diretório normalizado | 1.643 | Dois pares de aliases colidem após normalização: Colo Colo/Colo-Colo e CRAC/Crac. |
+| Mapeamentos de escudos por nome | 380 | O lookup é orientado por nome e alias, não por ID canônico estável. |
+| Clubes com imagem externa ou backup configurado | 1.202 | Presença de configuração, não prova de URL ativa, correspondência visual, atualidade ou licença. |
+| Clubes sem imagem externa/backup configurado | 443 | Usam fallback local gerado. |
+| URLs primárias retornadas pelo runtime | 1.064 | 36 domínios; 956 URLs apontam para assets.football-logos.cc. |
+| Escudos compartilhados com clube-pai | 23 | Times B/U23/reservas usam o escudo institucional do clube principal. |
+| Fallbacks PNG de clubes | 443 | Registro marca `official: false`; são placeholders locais originais do Futverse. |
+| Fallbacks PNG estaduais | 30 | Também são placeholders locais, não logos oficiais. |
+| Hashes SHA-256 únicos entre 473 fallbacks | 327 | Inclui 297 hashes únicos dos 443 PNGs de clubes e 30 hashes únicos dos estaduais. |
+| Duplicatas dos fallbacks de clubes | 86 grupos / 146 arquivos extras | São repetições exatas por SHA-256; não foram apagadas porque o catálogo ainda referencia arquivos individuais. |
+| Competições | 146 | 99 fontes externas configuradas e 146 superfícies de fallback disponíveis; isso não prova que todos os fallbacks sejam emblemas oficiais. |
+| Campeonatos estaduais | 30 | Seis fontes de imagem estão configuradas no registro, mas 24 continuam sem imagem confirmada. |
+
+### Pontos que exigem correção
+
+1. **Identidade por nome:** o mapa de escudos usa nomes normalizados/aliases. O caminho certo é migrar para IDs canônicos com país/associação, mantendo os aliases explicitamente. Não substituir o nome por um ID inventado sem antes reconciliar a entidade.
+2. **Placeholders:** os 443 PNGs de clube e 30 PNGs de estaduais são arte local não oficial. Eles podem continuar como fallback visual, mas devem ser identificados como placeholders e não contar para a meta de escudos oficiais.
+3. **Direitos e licença:** a presença de uma imagem externa não significa licença de redistribuição. Nenhuma imagem remota foi baixada ou incorporada nesta auditoria.
+4. **Correspondência visual:** as URLs foram lidas do catálogo, mas nenhuma imagem remota foi baixada nem comparada por visão. O status correto continua “configurada, não verificada”.
+5. **Aliases e clubes-pai:** os dois pares de nomes que colidem após normalização precisam de IDs e revisão de equivalência. Os 23 casos de escudo de clube-pai devem continuar declarados como relação institucional, não como emblema exclusivo de uma equipe B/U23.
+
+O relatório completo inclui a lista dos 1.645 nomes, 146 competições, 30 estaduais, URLs primárias, hosts, arquivos locais, dimensões, hashes e agrupamentos de duplicatas. Ele não contém saves, dados pessoais, tokens ou segredos. O job de CI produz um artefato de auditoria a partir do pacote público e não faz downloads de fontes remotas.

@@ -43,3 +43,16 @@ A página da CBF para o Santos na Série A 2026 apresenta nome completo, apelido
 A página oficial do Palmeiras separa o elenco profissional de “Outros jogadores”, com empréstimos, destinos e prazos de retorno. Essa separação deve ser mantida no Futverse: contrato com o clube de origem não significa disponibilidade no elenco esportivo atual. Fonte: https://palmeiras.com.br/elenco/.
 
 A página CBF de Santos para a Série A 2027 ainda não apresentava linhas de atletas na consulta de 27/12/2026. O levantamento anterior do Santos continua como fotografia inicial/para conciliação, não como elenco 2027 fechado. Fonte: https://www.cbf.com.br/futebol-brasileiro/times/campeonato-brasileiro/serie-a/2027/20008.
+
+
+## Auditoria estrutural de escudos e potencial — 27/12/2026
+
+A inspeção do pacote de origem encontrou 1.645 nomes no catálogo visual, mas somente 1.643 entradas no diretório normalizado porque os pares Colo Colo/Colo-Colo e CRAC/Crac são fundidos pelo nome normalizado. O catálogo de imagem tem 380 mapeamentos por nome, 1.202 clubes com URL externa ou backup configurado e 443 sem fonte externa, que recebem placeholders locais não oficiais. Há 23 times B/U23/reservas com badge de clube-pai. Entre as 146 competições, 99 têm fonte externa e 146 têm fallback visual; entre 30 estaduais, 24 continuam sem imagem confirmada.
+
+Os 443 PNGs de fallback de clubes são todos marcados `official:false`: 297 hashes SHA-256 únicos, 86 grupos de duplicatas e 146 arquivos extras repetidos. Os 30 PNGs estaduais têm 30 hashes únicos. Nenhum arquivo foi substituído ou apagado nesta auditoria. O manifesto e o teste verificável foram adicionados como `scripts/audit-crest-assets.cjs` e `tests/crest-asset-audit.test.cjs`.
+
+### Potencial dinâmico V3 — correção de preservação
+
+Foi identificada uma falha de migração: mundos antigos sem `potentialVersion` podiam ser tratados como novos e receber um novo potencial nos jogadores já existentes. A correção proposta marca os valores existentes como preservados, migra o mundo para V3 sem reroll e reserva a atribuição dinâmica para novos mundos (V3 desde a criação) e novos jogadores ainda sem marcador. A atribuição de jogadores de reposição também ocorre antes de concluir o processamento da temporada, para que a chamada idempotente do mesmo ano não altere o save depois.
+
+Os testes locais com o motor público reconstruído passaram: potencial dinâmico V3 com round-trip e sem reroll, longevidade de 120 clubes por 200 temporadas, cobertura de escala de 1.645 clubes e inscrição padrão/customizada. O teste de longevidade agora usa o teto V3 de 99. Essas são simulações sintéticas/de regressão, não validação de elencos reais nem prova de precisão dos atributos esportivos.
