@@ -90,6 +90,17 @@
           "2028": 7,
           "2029": 6,
           "2030": 5
+        },
+        "registrationDeadline": "day_before_round_30",
+        "listAReplacementDeadline": "before_round_32",
+        "listBReplacementDeadline": "before_round_32",
+        "listReclassificationBetweenAAndBCountsAsReplacement": false,
+        "playerEligibilityRequiresBID": true,
+        "playerAvailableFrom": "day_after_BID_publication_if_other_rules_met",
+        "matchSheet": {
+          "foreignPlayerMaximum": 8,
+          "appliesTo": "match_sheet_per_match",
+          "notTo": "registration_list"
         }
       },
       "limitations": [
@@ -409,6 +420,78 @@
         "Archive contains historical institutional and shirt badges; it is not a current crest download catalog.",
         "Only the officially identified current 1942 symbol should be mapped to the current club badge unless a separate historical entity/kit context is requested.",
         "Image reuse rights/terms must be established separately before bundling any extracted image."
+      ]
+    },
+    {
+      "sourceId": "cbf-brasileirao-a-2027-rec",
+      "organization": "Confederação Brasileira de Futebol",
+      "url": "https://stcbfsiteprdimgbrs.blob.core.windows.net/img-site/cdn/REC_Brasileiro_Serie_A_2027_bf53ea2cb5.pdf",
+      "accessedAt": "2026-12-27",
+      "publishedAt": "2026-12-18",
+      "effectiveSeason": "2027",
+      "dataKind": "official_competition_regulation",
+      "completeness": "official_rule_with_later_cbf_correction",
+      "confidence": "primary",
+      "fields": [
+        "clubParticipationEligibility",
+        "registrationDeadlines",
+        "listA",
+        "listB",
+        "replacementLimits",
+        "BIDEligibility",
+        "playerTransferEligibility",
+        "coachLicenseRequirements"
+      ],
+      "limitations": [
+        "The initial REC PDF's List A/age wording was publicly corrected by CBF on 18/12/2026; the later CBF clarification must take precedence for the A/B age rule.",
+        "This is an Série A 2027 regulation only; do not generalize to other CBF divisions or state competitions.",
+        "A rule for player registration is not an actual roster list."
+      ]
+    },
+    {
+      "sourceId": "cbf-copa-do-brasil-2027-classified-clubs",
+      "organization": "Confederação Brasileira de Futebol",
+      "url": "https://stcbfsiteprdimgbrs.blob.core.windows.net/img-site/cdn/Copa_do_Brasil_2027_Classificados_por_Federacao_565d6d2abc.pdf",
+      "accessedAt": "2026-12-27",
+      "publishedAt": "2026-12-07",
+      "effectiveSeason": "2027",
+      "dataKind": "official_competition_qualified_club_list",
+      "completeness": "official_128_qualified_clubs_by_federation",
+      "confidence": "primary",
+      "fields": [
+        "clubName",
+        "federationCode",
+        "entryPhase",
+        "qualificationCriterion"
+      ],
+      "limitations": [
+        "Some entries remain subject to signing the participation confirmation and other CBF requirements.",
+        "This list is Copa do Brasil 2027 qualification, not a domestic club roster.",
+        "Use canonical club IDs; do not infer player or crest status."
+      ]
+    },
+    {
+      "sourceId": "cbf-rnc-2027-246-clubs",
+      "organization": "Confederação Brasileira de Futebol",
+      "url": "https://stcbfsiteprdimgbrs.blob.core.windows.net/img-site/cdn/RNC_2027_Masculino_Ranking_Nacional_dos_Clubes_4f2949c72a.pdf",
+      "accessedAt": "2026-12-27",
+      "publishedAt": "2026-12-07",
+      "effectiveSeason": "2027",
+      "dataKind": "official_club_ranking",
+      "completeness": "246_ranked_brazilian_mens_clubs",
+      "confidence": "primary",
+      "fields": [
+        "rankingPosition",
+        "clubName",
+        "federationCode",
+        "points",
+        "differenceToClubAbove",
+        "positionChangeFrom2026"
+      ],
+      "limitations": [
+        "The ranking is based on performance in national competitions over the prior five years and is not a pure current-season strength rating.",
+        "It includes 246 clubs, not every professional/semi-pro/amateur club in Brazil.",
+        "A club's ranking position does not prove it has a current professional roster or current crest asset."
       ]
     }
   ]

@@ -16,13 +16,17 @@
         {
           "id": "A",
           "maximum": 30,
-          "ageRestriction": null
+          "ageRestriction": null,
+          "label": "Lista A",
+          "eligibility": "CBF clarification published 18/12/2026: no age restriction."
         },
         {
           "id": "B",
           "maximum": 20,
           "minimumBirthYear": 2004,
-          "ageCategory": "U23"
+          "ageCategory": "U23",
+          "label": "Lista B",
+          "eligibility": "Sub-23 players born from 2004 onward."
         }
       ],
       "listAReplacementMaximum": 8,
@@ -44,12 +48,28 @@
         "domesticException": {
           "start": "2027-03-03",
           "end": "2027-04-02",
-          "eligibility": "Only domestic movements for players who demonstrably participated in a state championship."
+          "eligibility": "Only domestic moves involving players who demonstrably participated in a 2027 state championship."
         },
         "secondary": {
           "start": "2027-07-19",
           "end": "2027-09-10"
         }
+      },
+      "reclassificationBetweenAAndBCountsAsReplacement": false,
+      "playerEligibilityRequiresBID": true,
+      "playerAvailableFrom": "day_after_BID_publication_if_other_rules_met",
+      "registrationDeadline": "day_before_round_30",
+      "replacementDeadline": "before_round_32",
+      "matchSheet": {
+        "foreignPlayerMaximum": 8,
+        "appliesTo": "match_sheet_per_match",
+        "limitsByYear": {
+          "2027": 8,
+          "2028": 7,
+          "2029": 6,
+          "2030": 5
+        },
+        "notTo": "registration_list"
       }
     },
     {

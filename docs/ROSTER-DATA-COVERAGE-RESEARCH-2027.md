@@ -103,3 +103,18 @@ A auditoria foi executada sobre o pacote público de origem, carregando as APIs 
 5. **Aliases e clubes-pai:** os dois pares de nomes que colidem após normalização precisam de IDs e revisão de equivalência. Os 23 casos de escudo de clube-pai devem continuar declarados como relação institucional, não como emblema exclusivo de uma equipe B/U23.
 
 O relatório completo inclui a lista dos 1.645 nomes, 146 competições, 30 estaduais, URLs primárias, hosts, arquivos locais, dimensões, hashes e agrupamentos de duplicatas. Ele não contém saves, dados pessoais, tokens ou segredos. O job de CI produz um artefato de auditoria a partir do pacote público e não faz downloads de fontes remotas.
+
+
+## Identidade e participação brasileira em 2027 — atualização oficial de 27/12/2026
+
+A CBF publica a relação oficial dos 20 participantes da Série A 2027. O Futverse deve usar a lista de participação como fonte de verdade para a competição, mas não deduzir dela elencos, jogadores ou escudos. Nomes oficiais e UF estão em `data/rosters/competition-participants-2027.json`; cada registro mantém `canonicalClubId:null` até ser reconciliado com segurança ao ID interno do clube.
+
+**Participantes:** Athletico Paranaense (PR), Atlético Mineiro (MG), Bahia (BA), Corinthians (SP), Coritiba SAF (PR), Cruzeiro (MG), Flamengo (RJ), Fluminense (RJ), Fortaleza SAF (CE), Grêmio (RS), Juventude (RS), Mirassol (SP), Novorizontino (SP), Palmeiras (SP), Red Bull Bragantino (SP), Santos FC (SP), São Paulo (SP), Vasco da Gama SAF (RJ), Vila Nova (GO) e Vitória (BA). Fonte primária: página oficial de times da CBF e anúncio do Conselho Técnico.
+
+A CBF também publicou:
+- Relação dos **128 clubes classificados para a Copa do Brasil 2027**, agrupados por federação e fase de entrada; a própria CBF informa que a participação está sujeita a confirmação e demais requisitos.
+- **Ranking Nacional de Clubes 2027**, com 246 clubes masculinos, pontos e posição; o ranking usa os resultados dos cinco anos anteriores em Série A/B/C/D e Copa do Brasil. É uma referência de desempenho histórico/nacional, não força atual pura nem prova de elenco profissional ativo.
+
+A correção da CBF de 18/12/2026 esclarece que Lista A é 30 atletas sem restrição de idade e Lista B é 20 atletas Sub-23 (nascidos a partir de 2004). O PDF REC inicial contém redação anterior; o comunicado posterior explicitamente corrige a informação divulgada junto ao REC. A regra de estrangeiros (8 em 2027, caindo até 5 em 2030) aplica-se aos atletas relacionados na súmula por jogo, não ao teto das listas de inscrição. Um atleta que atuou por um clube só pode atuar por mais um clube na mesma Série A. As listas A e B têm regras distintas de substituição; transferência de um atleta entre as listas A/B não conta como substituição.
+
+Essas fontes ampliam a base de identidade e regulamentos, mas a pesquisa de jogadores por clube ainda deve ser feita individualmente e com data de corte. O RNC e a lista da Copa do Brasil não substituem essa etapa.

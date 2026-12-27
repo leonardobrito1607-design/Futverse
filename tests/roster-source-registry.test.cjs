@@ -9,7 +9,7 @@ const rules = JSON.parse(fs.readFileSync(path.join(root, 'data/rosters/registrat
 
 assert.equal(sources.schemaVersion, 1);
 assert.equal(sources.researchedAt, '2026-12-27');
-assert.ok(Array.isArray(sources.sources) && sources.sources.length >= 16);
+assert.ok(Array.isArray(sources.sources) && sources.sources.length >= 20);
 const ids = new Set();
 for (const source of sources.sources) {
   assert.ok(source.sourceId && !ids.has(source.sourceId), 'source IDs must be unique');
@@ -39,6 +39,19 @@ assert.ok(sources.sources.some(x => x.sourceId === 'liga-portugal-2026-27-club-s
 assert.ok(sources.sources.some(x => x.sourceId === 'palmeiras-official-current-symbol-definition'));
 assert.ok(sources.sources.some(x => x.sourceId === 'palmeiras-official-historical-crest-archive'));
 assert.equal(cbf.registration.listBReplacementMaximum, null);
+assert.equal(cbf.registration.playerEligibilityRequiresBID, true);
+assert.equal(cbf.registration.registrationDeadline, 'day_before_round_30');
+assert.equal(cbf.registration.listAReplacementDeadline, 'before_round_32');
+assert.equal(cbf.registration.matchSheet.appliesTo, 'match_sheet_per_match');
+assert.equal(cbf.registration.matchSheet.notTo, 'registration_list');
+assert.ok(sources.sources.some(x => x.sourceId === 'cbf-brasileirao-a-2027-rec'));
+assert.ok(sources.sources.some(x => x.sourceId === 'cbf-copa-do-brasil-2027-classified-clubs'));
+assert.ok(sources.sources.some(x => x.sourceId === 'cbf-rnc-2027-246-clubs'));
+const participants = JSON.parse(fs.readFileSync(path.join(root, 'data/rosters/competition-participants-2027.json'), 'utf8'));
+assert.equal(participants.count, 20);
+assert.equal(participants.participants.length, 20);
+assert.ok(participants.participants.every(x => x.canonicalClubId === null && x.mappingStatus === 'pending_canonical_id_reconciliation'));
+assert.equal(new Set(participants.participants.map(x => x.officialName)).size, 20);
 
 const rulesById = new Map(rules.competitions.map(x => [x.ruleId, x]));
 const brazil = rulesById.get('CBF-BRA-SERIE-A-2027');
