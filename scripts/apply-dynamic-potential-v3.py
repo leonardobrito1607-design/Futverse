@@ -85,6 +85,11 @@ if "function applyDynamicPotential(world)" not in s:
         "manager deterministic career seed"
     )
     once(
+        "    return { id:`m${hash(`${club}|${season}|${sequence}`).toString(36)}`,",
+        "    return { id:'m' + hash('manager-id|' + (careerSeed || 'FUTVERSE-MANAGER') + '|' + club + '|' + season + '|' + sequence).toString(36),",
+        "career-specific manager ID"
+    )
+    once(
         "world.managers[club] = makeManager(club, season, 0);",
         "world.managers[club] = makeManager(club, season, 0, world.seed);",
         "initial manager career seed"
@@ -100,6 +105,16 @@ if "function applyDynamicPotential(world)" not in s:
         "replacement manager career seed"
     )
 
+    once(
+        "      apps:0, goals:0, assists:0, generated:true",
+        "      apps:0, goals:0, assists:0, generated:true, dynamicPotentialAssigned:true",
+        "initial squad potential marker"
+    )
+    once(
+        "const player={id,name:`${first} ${last}`,club,birthSeason:season,age:birthAge,ageAtBirth:birthAge,position:pick(POSITIONS,r),nationality:countryForRegion(region),overall,potential,value:Math.round(Math.pow(overall,2)*.00042*100)/100,contractYears:2+Math.floor(r()*4),status:'academy',createdSeason:season,apps:0,goals:0,assists:0,generated:true};",
+        "const player={id,name:`${first} ${last}`,club,birthSeason:season,age:birthAge,ageAtBirth:birthAge,position:pick(POSITIONS,r),nationality:countryForRegion(region),overall,potential,value:Math.round(Math.pow(overall,2)*.00042*100)/100,contractYears:2+Math.floor(r()*4),status:'academy',createdSeason:season,apps:0,goals:0,assists:0,generated:true,dynamicPotentialAssigned:true};",
+        "youth potential marker"
+    )
     once(
         "world = state.livingWorld = { version:VERSION, seed:'FUTVERSE-LIVING-WORLD-V1', initializedSeason:",
         "world = state.livingWorld = { version:VERSION, seed:createCareerSeed(state), potentialVersion:3, initializedSeason:",
