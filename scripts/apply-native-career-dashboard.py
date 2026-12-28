@@ -324,4 +324,15 @@ if "onCareerDashboardAction(String action" not in s:
     s=s.replace(anchor,methods+anchor)
 # The career-sections integration replaces the temporary action methods below with native snapshot routing.\n# No startup visibility branch is injected here; Compose owns presentation from Activity creation.
 activity.write_text(s,encoding="utf-8")
+
+# Consume the shared semantic palette rather than defining screen-local brand colors.
+dashboard_screen = presentation / "NativeCareerDashboardScreen.kt"
+dashboard_source = dashboard_screen.read_text(encoding="utf-8")
+dashboard_source = dashboard_source.replace("val bg=Color(0xFF070B12)", "val bg=FutverseDesign.background")
+dashboard_source = dashboard_source.replace("val lime=Color(0xFF69E66E)", "val lime=FutverseDesign.accent")
+dashboard_source = dashboard_source.replace("Color(0xFF9EADBA)", "FutverseDesign.textSecondary")
+dashboard_source = dashboard_source.replace("Color(0xFF55D95F)", "FutverseDesign.accentSecondary")
+dashboard_source = dashboard_source.replace("Color(0xFF06110A)", "FutverseDesign.background")
+dashboard_screen.write_text(dashboard_source, encoding="utf-8")
+
 print("Native career dashboard patch applied.")
