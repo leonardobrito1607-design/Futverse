@@ -1,0 +1,27 @@
+name: Validate state competition emblem registry
+
+on:
+  push:
+    branches:
+      - "release/futverse-1.0-alpha-candidate"
+    paths:
+      - "data/branding/state-competition-emblems-2027.json"
+      - "scripts/validate-state-emblem-registry.cjs"
+      - ".github/workflows/validate-state-emblems.yml"
+  pull_request:
+    paths:
+      - "data/branding/state-competition-emblems-2027.json"
+      - "scripts/validate-state-emblem-registry.cjs"
+      - ".github/workflows/validate-state-emblems.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate state emblem registry
+        run: node scripts/validate-state-emblem-registry.cjs
