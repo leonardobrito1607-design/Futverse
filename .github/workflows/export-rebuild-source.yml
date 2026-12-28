@@ -1,0 +1,368 @@
+name: Futverse — export reconstruction source
+
+on:
+  push:
+    branches: [rebuild/second-major-native-mobile, release/futverse-1.0-alpha-candidate]
+    paths:
+      - '.github/workflows/export-rebuild-source.yml'
+      - '.github/scripts/verify-futverse-android.sh'
+      - '.github/workflows/living-world-full-scale-stress.yml'
+      - 'scripts/apply-legacy-save-inventory.py'
+      - 'tests/legacy-save-inventory.test.cjs'
+      - 'scripts/apply-native-compose-foundation.py'
+      - 'scripts/apply-native-save-inventory-ui.py'
+      - 'tests/native-save-inventory-ui.test.cjs'
+      - 'scripts/apply-native-shell-integration.py'
+      - 'tests/native-shell-integration.test.cjs'
+      - 'scripts/apply-native-info-screens.py'
+      - 'tests/native-info-screens.test.cjs'
+      - 'patches/native-info-screens/NativeInfoScreens.kt'
+      - 'scripts/apply-native-save-export.py'
+      - 'tests/native-save-export.test.cjs'
+      - 'scripts/snapshot-validator.cjs'
+      - 'tests/snapshot-validator.test.cjs'
+      - 'scripts/futverse-snapshot-restore.js'
+      - 'tests/futverse-snapshot-restore.test.cjs'
+      - 'scripts/apply-snapshot-restore.py'
+      - 'tests/snapshot-restore-shell.test.cjs'
+      - 'scripts/apply-native-snapshot-restore.py'
+      - 'tests/native-snapshot-restore.test.cjs'
+      - 'scripts/apply-native-career-dashboard.py'
+      - 'tests/native-career-dashboard.test.cjs'
+      - 'scripts/apply-native-career-sections.py'
+      - 'tests/native-career-sections.test.cjs'
+      - 'scripts/apply-native-competition-table.py'
+      - 'tests/native-competition-table.test.cjs'
+      - 'scripts/apply-native-game-ui-polish.py'
+      - 'scripts/apply-alpha-version.py'
+      - 'tests/native-game-ui-polish.test.cjs'
+      - 'tests/android-platform-validation.test.cjs'
+      - 'scripts/apply-competition-registration.py'
+      - 'tests/competition-registration.test.cjs'
+      - 'scripts/apply-registration-birth-year-fix.py'
+      - 'scripts/apply-squad-limit-26.py'
+      - 'tests/squad-limit-26.test.cjs'
+      - 'tests/living-world-position-balance.test.cjs'
+      - 'scripts/apply-release-metadata.py'
+      - 'tests/release-metadata.test.cjs'
+      - 'scripts/apply-league-match-atomicity.py'
+      - 'tests/league-match-atomicity.test.cjs'
+      - 'scripts/apply-dynamic-potential.py'
+      - 'scripts/apply-dynamic-potential-v3.py'
+      - 'tests/dynamic-potential.test.cjs'
+      - 'scripts/apply-season-idempotency-guard.py'
+      - 'tests/living-world-longevity.test.cjs'
+      - 'tests/save-import-safety.test.cjs'
+      - 'tests/competitive-balance-calibration.test.cjs'
+      - 'tests/competitive-balance-longevity.test.cjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct source and apply guarded improvements
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE='Futverse-V16.1.1-Projeto-Android-PWA(2).zip'
+          PATCH_DIR='patches/futverse-v16.1.2-rebuilt'
+          V17_PATCH_DIR='patches/futverse-v17.0.0'
+          test -s "$BASE"
+          mkdir -p "$RUNNER_TEMP/futverse"
+          unzip -q "$BASE" -d "$RUNNER_TEMP/futverse"
+          PROJECT="$RUNNER_TEMP/futverse/Futverse-V16.1.1-Project"
+          cat "$PATCH_DIR"/part-*.b64 > "$RUNNER_TEMP/v16.patch.xz.b64"
+          base64 --decode "$RUNNER_TEMP/v16.patch.xz.b64" > "$RUNNER_TEMP/v16.patch.xz"
+          xz --test "$RUNNER_TEMP/v16.patch.xz"
+          xz --decompress --stdout "$RUNNER_TEMP/v16.patch.xz" > "$RUNNER_TEMP/v16.patch"
+          (cd "$PROJECT" && patch -p1 --forward < "$RUNNER_TEMP/v16.patch")
+          (cd "$PROJECT" && patch -p1 --forward < "$GITHUB_WORKSPACE/$PATCH_DIR/fix-mainactivity-immersive.patch")
+          cat "$V17_PATCH_DIR"/part-*.b64 > "$RUNNER_TEMP/v17.patch.xz.b64"
+          base64 --decode "$RUNNER_TEMP/v17.patch.xz.b64" > "$RUNNER_TEMP/v17.patch.xz"
+          xz --test "$RUNNER_TEMP/v17.patch.xz"
+          xz --decompress --stdout "$RUNNER_TEMP/v17.patch.xz" > "$RUNNER_TEMP/v17.patch"
+          set +e
+          (cd "$PROJECT" && patch --batch -p1 --forward < "$RUNNER_TEMP/v17.patch")
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            test -f "$PROJECT/LEIA-ME-PTBR.txt.rej"
+            test -f "$PROJECT/README.md.rej"
+            rm -f "$PROJECT/LEIA-ME-PTBR.txt.rej" "$PROJECT/README.md.rej"
+          fi
+          python3 "$GITHUB_WORKSPACE/scripts/apply-living-world-optimization.py" "$PROJECT/living-world-engine.js"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-living-world-position-balance.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-living-world-position-balance.py" "$PROJECT/living-world-engine.js"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-dynamic-potential.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-dynamic-potential.py" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-competition-registration.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-competition-registration.py" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-squad-limit-26.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-squad-limit-26.py" "$PROJECT/living-world-engine.js"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-league-match-atomicity.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-league-match-atomicity.py" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-save-import-safety.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-save-import-safety.py" "$PROJECT/pwa/index.html"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-legacy-save-inventory.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-legacy-save-inventory.py" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-compose-foundation.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-compose-foundation.py" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-save-inventory-ui.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-save-inventory-ui.py" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-shell-integration.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-shell-integration.py" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/patches/native-info-screens/NativeInfoScreens.kt" "$PROJECT/android/app/src/main/java/com/futverse/app/presentation/NativeInfoScreens.kt"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-info-screens.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-info-screens.py" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-save-export.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-save-export.py" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-alpha-version.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-alpha-version.py" "$PROJECT/android/app/build.gradle.kts"
+          grep -F 'versionCode = 10' "$PROJECT/android/app/build.gradle.kts"
+          grep -F 'versionName = "1.0 Alpha"' "$PROJECT/android/app/build.gradle.kts"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-release-metadata.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-release-metadata.py" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/release-metadata.test.cjs" "$PROJECT/tests/release-metadata.test.cjs"
+          node "$PROJECT/tests/release-metadata.test.cjs" "$PROJECT"
+          cp "$PROJECT/pwa/index.html" "$PROJECT/android/app/src/main/assets/index.html"
+          cp "$PROJECT/living-world-engine.js" "$PROJECT/pwa/living-world-engine.js"
+          cp "$PROJECT/living-world-engine.js" "$PROJECT/android/app/src/main/assets/living-world-engine.js"
+          node "$PROJECT/scripts/generate-local-fallback-pngs.cjs"
+          cp -a "$PROJECT/pwa/club-fallbacks" "$PROJECT/android/app/src/main/assets/"
+          cp -a "$PROJECT/pwa/state-emblems" "$PROJECT/android/app/src/main/assets/"
+          cp "$GITHUB_WORKSPACE/tests/living-world-benchmark.cjs" "$PROJECT/tests/living-world-benchmark.cjs"
+          cp "$GITHUB_WORKSPACE/tests/living-world-longevity.test.cjs" "$PROJECT/tests/living-world-longevity.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/living-world-scale.test.cjs" "$PROJECT/tests/living-world-scale.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/living-world-profile.cjs" "$PROJECT/tests/living-world-profile.cjs"
+          node "$PROJECT/tests/living-world-scale.test.cjs"
+          node "$PROJECT/tests/living-world-longevity.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/living-world-position-balance.test.cjs" "$PROJECT/tests/living-world-position-balance.test.cjs"
+          node "$PROJECT/tests/living-world-position-balance.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/dynamic-potential.test.cjs" "$PROJECT/tests/dynamic-potential.test.cjs"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-dynamic-potential-v3.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-dynamic-potential-v3.py" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-season-idempotency-guard.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-season-idempotency-guard.py" "$PROJECT/living-world-engine.js"
+          node "$PROJECT/tests/dynamic-potential.test.cjs"
+          node "$PROJECT/tests/living-world-longevity.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/competitive-balance-calibration.test.cjs" "$PROJECT/tests/competitive-balance-calibration.test.cjs"
+          node "$PROJECT/tests/competitive-balance-calibration.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/competitive-balance-longevity.test.cjs" "$PROJECT/tests/competitive-balance-longevity.test.cjs"
+          node "$PROJECT/tests/competitive-balance-longevity.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/competition-registration.test.cjs" "$PROJECT/tests/competition-registration.test.cjs"
+          node "$PROJECT/tests/competition-registration.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/squad-limit-26.test.cjs" "$PROJECT/tests/squad-limit-26.test.cjs"
+          node "$PROJECT/tests/squad-limit-26.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/league-match-atomicity.test.cjs" "$PROJECT/tests/league-match-atomicity.test.cjs"
+          node "$GITHUB_WORKSPACE/tests/league-match-atomicity.test.cjs" "$PROJECT"
+          node "$PROJECT/tests/core-regression.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/save-import-safety.test.cjs" "$PROJECT/tests/save-import-safety.test.cjs"
+          node "$PROJECT/tests/save-import-safety.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/legacy-save-inventory.test.cjs" "$PROJECT/tests/legacy-save-inventory.test.cjs"
+          node "$PROJECT/tests/legacy-save-inventory.test.cjs" "$PROJECT/pwa/index.html"
+          cp "$GITHUB_WORKSPACE/tests/native-save-inventory-ui.test.cjs" "$PROJECT/tests/native-save-inventory-ui.test.cjs"
+          node "$PROJECT/tests/native-save-inventory-ui.test.cjs" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/native-shell-integration.test.cjs" "$PROJECT/tests/native-shell-integration.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/native-info-screens.test.cjs" "$PROJECT/tests/native-info-screens.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/native-save-export.test.cjs" "$PROJECT/tests/native-save-export.test.cjs"
+          cp "$GITHUB_WORKSPACE/scripts/snapshot-validator.cjs" "$PROJECT/scripts/snapshot-validator.cjs"
+          cp "$GITHUB_WORKSPACE/tests/snapshot-validator.test.cjs" "$PROJECT/tests/snapshot-validator.test.cjs"
+          node "$PROJECT/tests/snapshot-validator.test.cjs"
+          cp "$GITHUB_WORKSPACE/scripts/futverse-snapshot-restore.js" "$PROJECT/scripts/futverse-snapshot-restore.js"
+          cp "$GITHUB_WORKSPACE/tests/futverse-snapshot-restore.test.cjs" "$PROJECT/tests/futverse-snapshot-restore.test.cjs"
+          node "$PROJECT/tests/futverse-snapshot-restore.test.cjs"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-snapshot-restore.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-snapshot-restore.py" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/snapshot-restore-shell.test.cjs" "$PROJECT/tests/snapshot-restore-shell.test.cjs"
+          node "$PROJECT/tests/snapshot-restore-shell.test.cjs" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-snapshot-restore.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-snapshot-restore.py" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/native-snapshot-restore.test.cjs" "$PROJECT/tests/native-snapshot-restore.test.cjs"
+          node "$PROJECT/tests/native-snapshot-restore.test.cjs" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-career-dashboard.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-career-dashboard.py" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/native-career-dashboard.test.cjs" "$PROJECT/tests/native-career-dashboard.test.cjs"
+          node "$GITHUB_WORKSPACE/tests/native-career-dashboard.test.cjs" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-career-sections.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-career-sections.py" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/native-career-sections.test.cjs" "$PROJECT/tests/native-career-sections.test.cjs"
+          node "$GITHUB_WORKSPACE/tests/native-career-sections.test.cjs" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-competition-table.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-competition-table.py" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/native-competition-table.test.cjs" "$PROJECT/tests/native-competition-table.test.cjs"
+          node "$PROJECT/tests/native-competition-table.test.cjs" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-game-ui-polish.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-game-ui-polish.py" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/native-game-ui-polish.test.cjs" "$PROJECT/tests/native-game-ui-polish.test.cjs"
+          node "$PROJECT/tests/native-game-ui-polish.test.cjs" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/android-platform-validation.test.cjs" "$PROJECT/tests/android-platform-validation.test.cjs"
+          node "$GITHUB_WORKSPACE/tests/android-platform-validation.test.cjs" "$PROJECT"
+          node "$GITHUB_WORKSPACE/tests/native-info-screens.test.cjs" "$PROJECT"
+          node "$GITHUB_WORKSPACE/tests/native-save-export.test.cjs" "$PROJECT"
+          node "$PROJECT/tests/native-shell-integration.test.cjs" "$PROJECT"
+          mkdir -p "$PROJECT/pwa" "$PROJECT/android/app/src/main/assets"
+          cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
+          cp patches/futverse-v18.0.0-ui.css "$PROJECT/android/app/src/main/assets/v18-ui.css"
+          echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
+      - name: Integrate pinned official roster research and crest audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT="${FUTVERSE_PROJECT:?FUTVERSE_PROJECT was not exported by reconstruction step}"
+          RESEARCH_SHA='2daae29d34737a74344ce12a396bce4b01b94f23'
+          RESEARCH_ROOT="$RUNNER_TEMP/futverse-roster-research"
+          mkdir -p "$RESEARCH_ROOT"
+          git fetch --no-tags origin "$RESEARCH_SHA"
+          git archive "$RESEARCH_SHA" data/rosters scripts/validate-roster-snapshot-import.cjs scripts/audit-crest-assets.cjs tests/roster-source-registry.test.cjs tests/official-roster-snapshot.test.cjs tests/roster-snapshot-import-gate.test.cjs tests/crest-asset-audit.test.cjs docs/FINAL-RELEASE-AUDIT-2027-1.0-ALPHA.md docs/REAL-ROSTERS-RESEARCH-2026-12.md docs/ROSTER-DATA-COVERAGE-RESEARCH-2027.md | tar -x -C "$RESEARCH_ROOT"
+          node "$RESEARCH_ROOT/tests/roster-source-registry.test.cjs"
+          node "$RESEARCH_ROOT/tests/official-roster-snapshot.test.cjs"
+          node "$RESEARCH_ROOT/tests/roster-snapshot-import-gate.test.cjs"
+          node "$RESEARCH_ROOT/scripts/validate-roster-snapshot-import.cjs" --project-root "$RESEARCH_ROOT" --out "$RUNNER_TEMP/roster-import-validation.json"
+          node "$RESEARCH_ROOT/scripts/audit-crest-assets.cjs" --project-root "$PROJECT" --out "$RUNNER_TEMP/crest-assets-audit.json"
+          node "$RESEARCH_ROOT/tests/crest-asset-audit.test.cjs" "$RUNNER_TEMP/crest-assets-audit.json"
+          cp -a "$RESEARCH_ROOT/data" "$PROJECT/"
+          mkdir -p "$PROJECT/scripts" "$PROJECT/tests" "$PROJECT/docs"
+          cp "$RESEARCH_ROOT/scripts/validate-roster-snapshot-import.cjs" "$PROJECT/scripts/"
+          cp "$RESEARCH_ROOT/scripts/audit-crest-assets.cjs" "$PROJECT/scripts/"
+          cp "$RESEARCH_ROOT/tests/roster-source-registry.test.cjs" "$PROJECT/tests/"
+          cp "$RESEARCH_ROOT/tests/official-roster-snapshot.test.cjs" "$PROJECT/tests/"
+          cp "$RESEARCH_ROOT/tests/roster-snapshot-import-gate.test.cjs" "$PROJECT/tests/"
+          cp "$RESEARCH_ROOT/tests/crest-asset-audit.test.cjs" "$PROJECT/tests/"
+          cp "$RESEARCH_ROOT"/docs/*.md "$PROJECT/docs/"
+          cp "$RUNNER_TEMP/roster-import-validation.json" "$PROJECT/data/rosters/"
+          echo "FUTVERSE_ROSTER_RESEARCH_ROOT=$RESEARCH_ROOT" >> "$GITHUB_ENV"
+      - name: Final reconstructed-source regression suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          node "$FUTVERSE_PROJECT/tests/core-regression.test.cjs"
+          node "$FUTVERSE_PROJECT/tests/living-world-longevity.test.cjs"
+          node "$FUTVERSE_PROJECT/tests/dynamic-potential.test.cjs"
+          node "$FUTVERSE_PROJECT/tests/competition-registration.test.cjs"
+          node "$FUTVERSE_PROJECT/tests/squad-limit-26.test.cjs"
+          node "$FUTVERSE_PROJECT/tests/release-metadata.test.cjs" "$FUTVERSE_PROJECT"
+          node "$FUTVERSE_PROJECT/tests/league-match-atomicity.test.cjs" "$FUTVERSE_PROJECT"
+          node "$FUTVERSE_PROJECT/tests/save-import-safety.test.cjs"
+          node "$FUTVERSE_PROJECT/tests/legacy-save-inventory.test.cjs" "$FUTVERSE_PROJECT/pwa/index.html"
+          node "$FUTVERSE_PROJECT/tests/native-career-dashboard.test.cjs" "$FUTVERSE_PROJECT"
+          node "$FUTVERSE_PROJECT/tests/native-career-sections.test.cjs" "$FUTVERSE_PROJECT"
+          node "$FUTVERSE_PROJECT/tests/native-competition-table.test.cjs" "$FUTVERSE_PROJECT"
+          node "$FUTVERSE_PROJECT/tests/native-snapshot-restore.test.cjs" "$FUTVERSE_PROJECT"
+          node "$FUTVERSE_PROJECT/tests/android-platform-validation.test.cjs" "$FUTVERSE_PROJECT"
+          node "$FUTVERSE_PROJECT/tests/native-info-screens.test.cjs" "$FUTVERSE_PROJECT"
+          node "$FUTVERSE_PROJECT/tests/native-save-export.test.cjs" "$FUTVERSE_PROJECT"
+          node "$FUTVERSE_PROJECT/tests/native-shell-integration.test.cjs" "$FUTVERSE_PROJECT"
+          echo "FUTVERSE_FINAL_SOURCE_REGRESSION_SUITE_PASSED"
+      - name: Large-world 1,645-club × 20-season stress (120-club × 200-season longevity is tested separately)
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$FUTVERSE_PROJECT/tests/living-world-benchmark.cjs"
+          FUTVERSE_BENCH_CLUBS=1645 FUTVERSE_BENCH_SEASONS=20 /usr/bin/time -v node "$FUTVERSE_PROJECT/tests/living-world-benchmark.cjs"
+      - name: Set up Java 17 and Android SDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+      - name: Install Android API 36 platform
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+      - name: Compile native Compose UI with AGP Kotlin compiler defaults (no APK)
+        run: |
+          "$FUTVERSE_PROJECT/android/gradlew" -p "$FUTVERSE_PROJECT/android" --no-daemon :app:compileDebugKotlin :app:compileDebugJavaWithJavac
+      - name: Install Android emulator and API 35 system image
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
+          sdkmanager --sdk_root="$SDK_ROOT" "emulator" "system-images;android-35;google_apis;x86_64" "platform-tools" "build-tools;36.0.0"
+          test -d "$SDK_ROOT/system-images/android-35/google_apis/x86_64"
+      - name: Assemble Futverse debug APK
+        run: |
+          set -euo pipefail
+          "$FUTVERSE_PROJECT/android/gradlew" -p "$FUTVERSE_PROJECT/android" --no-daemon --stacktrace :app:assembleDebug
+          APK="$FUTVERSE_PROJECT/android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          AAPT="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/36.0.0/aapt"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          echo "$BADGING" | grep -F "package: name='com.futverse.app' versionCode='10' versionName='1.0 Alpha'"
+          mkdir -p "$RUNNER_TEMP/futverse-android-diagnostics"
+          cp "$APK" "$RUNNER_TEMP/futverse-android-diagnostics/Futverse-1.0-Alpha.apk"
+          sha256sum "$RUNNER_TEMP/futverse-android-diagnostics/Futverse-1.0-Alpha.apk" > "$RUNNER_TEMP/futverse-android-diagnostics/SHA256.txt"
+          echo "FUTVERSE_APK=$RUNNER_TEMP/futverse-android-diagnostics/Futverse-1.0-Alpha.apk" >> "$GITHUB_ENV"
+      - name: Upload Futverse 1.0 Alpha APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-1.0-Alpha-APK
+          path: ${{ runner.temp }}/futverse-android-diagnostics/Futverse-1.0-Alpha.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -e /dev/kvm
+          sudo chmod 666 /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+      - name: Initialize ADB server before emulator boot
+        shell: bash
+        run: |
+          set -euo pipefail
+          adb kill-server || true
+          adb start-server
+          adb devices -l
+      - name: Install and launch APK on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader -no-snapshot-load -no-snapshot-save -noaudio -no-boot-anim -no-metrics
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: bash .github/scripts/verify-futverse-android.sh
+      - name: Upload Android startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-1.0-Alpha-Android-Diagnostics
+          path: ${{ runner.temp }}/futverse-android-diagnostics/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Export source archive
+        run: |
+          cd "$RUNNER_TEMP"
+          zip -qr Futverse-1.0-Alpha-Reconstruction-Source.zip futverse/Futverse-V16.1.1-Project
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-Reconstruction-Source
+          path: ${{ runner.temp }}/Futverse-1.0-Alpha-Reconstruction-Source.zip
+          retention-days: 7
+
+# Triggered again after locking persisted competition registrations.
+
+# Re-run after live-registry registration refresh fix.
+
+# Re-run after independent dynamic-potential v2 regression correction.
+
+# Re-run after correcting champion concentration counting across both pyramids.
+
+# Re-run after aligning the Compose compiler plugin with the Kotlin 2.4 patch release.
+
+# Re-run after fixing the generated Compose visual-polish anchors.
+
+# Re-run native Compose polish and animated navigation validation.
+
+# Re-run after tightening the generated native host animation wrapper.
