@@ -78,6 +78,8 @@ assert.deepEqual(actions.pop(), ['navigate', 'clubs']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'unknown'), false);
 
 assert.match(screen, /fun NativeCareerDashboardScreen/);
+assert.match(screen, /FutverseDesign\.background/);
+assert.match(screen, /FutverseDesign\.accent/);
 assert.match(screen, /CONTINUAR \/ AVANÇAR/);
 assert.match(screen, /GESTÃO DE TEMPORADA/);
 assert.match(screen, /COMPETIÇÕES/);
