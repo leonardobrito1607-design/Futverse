@@ -75,7 +75,7 @@ new_engine='''  function getSquadBreakdown(state, club) {
     const listB=lists.find(list=>String(list.id).toUpperCase()==='B')||lists[1];
     const maxA=Math.max(0,Math.min(limit,Number(listA?.maximum)||0));
     const maxB=Math.max(0,Math.min(limit-maxA,Number(listB?.maximum)||0));
-    const all=selectRegisteredPlayers(world,club,Math.max(11,Math.min(50,maxA+maxB)));
+    const all=registrationRoster(world,club);
     const a=selectRegisteredPlayers(world,club,Math.max(11,maxA)).slice(0,maxA);
     const used=new Set(a.map(player=>String(player.id)));
     const minimumBirthYear=Number(listB?.minimumBirthYear);
@@ -85,10 +85,13 @@ new_engine='''  function getSquadBreakdown(state, club) {
     const players=[...a,...b];
     return {players,listAssignments:Object.fromEntries([...a.map(p=>[String(p.id),String(listA?.id||'A')]),...b.map(p=>[String(p.id),String(listB?.id||'B')])])};
   }
-  function selectRegisteredPlayers(world, club, limit=25) {
+  function registrationRoster(world, club) {
     const rosterById=new Map(activeSquad(world,club).map(p=>[String(p.id),p]));
     for(const p of (world.players||[]))if(p.club===club&&p.status!=='free_agent'&&p.retired!==true&&p.inactive!==true&&p.id!=null)rosterById.set(String(p.id),p);
-    const roster=[...rosterById.values()];
+    return [...rosterById.values()];
+  }
+  function selectRegisteredPlayers(world, club, limit=25) {
+    const roster=registrationRoster(world,club);
     const cap=Math.max(11,Math.min(50,Number.isInteger(Number(limit))?Number(limit):25));
     if(roster.length<=cap)return roster;
     const goalkeeperQuota=cap>=18?2:1;
