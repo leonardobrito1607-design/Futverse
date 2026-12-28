@@ -1,114 +1,192 @@
 #!/usr/bin/env python3
-"""Upgrade dynamic potential to V3 without rerolling existing career players."""
+"""Upgrade the V16 living-world engine to a save-safe Dynamic Potential V3.
+
+Existing player potentials are never recalculated. New players are assigned once
+using a deterministic per-career/player seed, and assignment state is stored in
+the compact player flags and world metadata.
+"""
 from pathlib import Path
 import sys
 
 project = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
 engine = project / "living-world-engine.js"
+if not engine.is_file():
+    raise SystemExit(f"V3: engine file not found: {engine}")
 s = engine.read_text(encoding="utf-8")
 
-old = """  function applyDynamicPotential(world) {
-    // Preserve careers already randomized by v1; never reroll an existing save.
-    if(Number(world.potentialVersion)>=1) { world.potentialVersion=2; return 0; }
-    let changed=0;
-    for(const player of world.players||[]) {
-      const overall=clamp(Number(player.overall)||40,20,99);
-      const random=rng(`dynamic-potential-v2|${world.seed}|${player.id}`);
-      const tier=random();
-      let ceiling;
-      if(tier<.42) ceiling=55+Math.floor(random()*18);
-      else if(tier<.74) ceiling=73+Math.floor(random()*10);
-      else if(tier<.91) ceiling=83+Math.floor(random()*8);
-      else if(tier<.98) ceiling=91+Math.floor(random()*6);
-      else ceiling=97+Math.floor(random()*3);
-      player.potential=clamp(Math.max(overall,ceiling),overall,99);
-      changed++;
+def once(old, new, label):
+    global s
+    if new in s:
+        return
+    count = s.count(old)
+    if count != 1:
+        raise SystemExit(f"V3: expected one anchor for {label}, found {count}")
+    s = s.replace(old, new, 1)
+
+# The V16 base engine assigns potential directly inside player generation.
+# Preserve those formulas. Add one deterministic V3 assignment gate only for
+# players whose potential has not yet been assigned.
+if "function applyDynamicPotential(world)" not in s:
+    rng_anchor = "  function rng(seed) { let x = hash(seed) || 0x9e3779b9; return function () { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }\n"
+    seed_code = """  let careerSeedCounter = 0;
+  function createCareerSeed(state) {
+    const supplied = String(state && (state.careerSeed || (state.career && state.career.seed)) || '').trim();
+    if (supplied) return 'FUTVERSE-' + hash('career:' + supplied).toString(36) + '-' + hash('career:' + supplied + ':v3').toString(36);
+    const randomSource = root.crypto;
+    if (randomSource && typeof randomSource.getRandomValues === 'function') {
+      try {
+        const values = new Uint32Array(4);
+        randomSource.getRandomValues(values);
+        return 'FUTVERSE-' + Array.from(values, value => value.toString(36)).join('-');
+      } catch (_) {}
     }
-    world.potentialVersion=2;
-    return changed;
+    const entropy = String(Date.now()) + '|' + String(++careerSeedCounter) + '|' + String(Number(state && state.season)||2027) + '|' + String(Object.keys(state && state.profiles || {}).length);
+    return 'FUTVERSE-' + hash(entropy).toString(36) + '-' + hash(entropy + ':secondary').toString(36);
   }
-"""
-new = """  function applyDynamicPotential(world) {
-    const version=Number(world.potentialVersion)||0;
-    if(version>0 && version<3) {
-      for(const player of world.players||[]) player.dynamicPotentialAssigned=true;
-      world.potentialVersion=3;
+  function applyDynamicPotential(world) {
+    if (!world || !Array.isArray(world.players)) return 0;
+    if (Number(world.potentialVersion) !== 3) {
+      for (const player of world.players) {
+        if (player && Number.isFinite(Number(player.potential))) player.dynamicPotentialAssigned = true;
+      }
+      world.potentialVersion = 3;
       return 0;
     }
-    let changed=0;
-    for(const player of world.players||[]) {
-      if(player.dynamicPotentialAssigned===true) continue;
-      const overall=clamp(Number(player.overall)||40,20,99);
-      const random=rng(`dynamic-potential-v3|${world.seed}|${player.id}`);
-      const tier=random();
+    let changed = 0;
+    for (const player of world.players) {
+      if (!player || player.dynamicPotentialAssigned === true) continue;
+      const overall = clamp(Number(player.overall)||40,20,99);
+      const random = rng('dynamic-potential-v3|' + world.seed + '|' + player.id);
+      const tier = random();
       let ceiling;
-      if(tier<.42) ceiling=55+Math.floor(random()*18);
-      else if(tier<.74) ceiling=73+Math.floor(random()*10);
-      else if(tier<.91) ceiling=83+Math.floor(random()*8);
-      else if(tier<.98) ceiling=91+Math.floor(random()*6);
-      else ceiling=97+Math.floor(random()*3);
-      player.potential=clamp(Math.max(overall,ceiling),overall,99);
-      player.dynamicPotentialAssigned=true;
+      if (tier < .42) ceiling = 55 + Math.floor(random()*18);
+      else if (tier < .74) ceiling = 73 + Math.floor(random()*10);
+      else if (tier < .91) ceiling = 83 + Math.floor(random()*8);
+      else if (tier < .98) ceiling = 91 + Math.floor(random()*6);
+      else ceiling = 97 + Math.floor(random()*3);
+      const deterministicGrowth = 1 + (hash('dynamic-potential-v3|' + world.seed + '|' + player.id + '|growth') % 7);
+      player.potential = clamp(Math.max(overall + deterministicGrowth,ceiling),overall,99);
+      player.dynamicPotentialAssigned = true;
       changed++;
     }
-    world.potentialVersion=3;
     return changed;
   }
 """
-if "dynamic-potential-v3|" not in s:
-    if s.count(old) != 1: raise SystemExit("V3: expected exactly one V2 potential function")
-    s=s.replace(old,new,1)
+    once(rng_anchor, rng_anchor + seed_code, "career seed and V3 assignment functions")
 
-def once(old_text, new_text, label):
-    global s
-    if new_text in s: return
-    if s.count(old_text) != 1: raise SystemExit(f"V3: anchor mismatch: {label}")
-    s=s.replace(old_text,new_text,1)
+    once(
+        "  function makeManager(club, season, sequence) {",
+        "  function makeManager(club, season, sequence, careerSeed) {",
+        "manager function signature"
+    )
+    once(
+        "    const random = rng(`manager|${club}|${season}|${sequence}`);",
+        "    const random = rng('manager|' + (careerSeed || 'FUTVERSE-MANAGER') + '|' + club + '|' + season + '|' + sequence);",
+        "manager deterministic career seed"
+    )
+    once(
+        "    return { id:`m${hash(`${club}|${season}|${sequence}`).toString(36)}`,",
+        "    return { id:'m' + hash('manager-id|' + (careerSeed || 'FUTVERSE-MANAGER') + '|' + club + '|' + season + '|' + sequence).toString(36),",
+        "career-specific manager ID"
+    )
+    once(
+        "world.managers[club] = makeManager(club, season, 0);",
+        "world.managers[club] = makeManager(club, season, 0, world.seed);",
+        "initial manager career seed"
+    )
+    once(
+        "if (!manager) manager = world.managers[club] = makeManager(club,season,0);",
+        "if (!manager) manager = world.managers[club] = makeManager(club,season,0,world.seed);",
+        "missing manager career seed"
+    )
+    once(
+        "const replacement = makeManager(club,season,previous.changes+1);",
+        "const replacement = makeManager(club,season,previous.changes+1,world.seed);",
+        "replacement manager career seed"
+    )
 
-once("    ensureSquads(world,state,competitions,season,regions);\n    return world;",
-     "    ensureSquads(world,state,competitions,season,regions);\n    applyDynamicPotential(world);\n    return world;","ensure")
-once("    const generated=generateYouth(world,state,competitions,season,random);\n    const managerChanges=",
-     "    const generated=generateYouth(world,state,competitions,season,random);\n    applyDynamicPotential(world);\n    const managerChanges=","youth")
-once("      const prefix=String(p.id||'p').startsWith('s')?2:1,status=STATUS_CODES[p.status]||0,generated=isRealPlayer(p)?0:16;",
-     "      const prefix=String(p.id||'p').startsWith('s')?2:1,status=STATUS_CODES[p.status]||0,generated=isRealPlayer(p)?0:16,potentialAssigned=p.dynamicPotentialAssigned===true?32:0;","encode")
-once("view.setUint8(o+4,prefix|(status<<2)|generated);",
-     "view.setUint8(o+4,prefix|(status<<2)|generated|potentialAssigned);","encode flags")
-once("        assists:view.getUint16(o+23,true),generated:(flags&16)!==0};",
-     "        assists:view.getUint16(o+23,true),generated:(flags&16)!==0,dynamicPotentialAssigned:(flags&32)!==0};","decode")
-engine.write_text(s,encoding="utf-8")
+    once(
+        "      apps:0, goals:0, assists:0, generated:true",
+        "      apps:0, goals:0, assists:0, generated:true, dynamicPotentialAssigned:true",
+        "initial squad potential marker"
+    )
+    once(
+        "const player={id,name:`${first} ${last}`,club,birthSeason:season,age:birthAge,ageAtBirth:birthAge,position:pick(POSITIONS,r),nationality:countryForRegion(region),overall,potential,value:Math.round(Math.pow(overall,2)*.00042*100)/100,contractYears:2+Math.floor(r()*4),status:'academy',createdSeason:season,apps:0,goals:0,assists:0,generated:true};",
+        "const player={id,name:`${first} ${last}`,club,birthSeason:season,age:birthAge,ageAtBirth:birthAge,position:pick(POSITIONS,r),nationality:countryForRegion(region),overall,potential,value:Math.round(Math.pow(overall,2)*.00042*100)/100,contractYears:2+Math.floor(r()*4),status:'academy',createdSeason:season,apps:0,goals:0,assists:0,generated:true,dynamicPotentialAssigned:true};",
+        "youth potential marker"
+    )
+    once(
+        "world = state.livingWorld = { version:VERSION, seed:'FUTVERSE-LIVING-WORLD-V1', initializedSeason:",
+        "world = state.livingWorld = { version:VERSION, seed:createCareerSeed(state), potentialVersion:3, initializedSeason:",
+        "new world seed and potential version"
+    )
 
-worker=project/"pwa"/"service-worker.js"
-if worker.is_file():
-    w=worker.read_text(encoding="utf-8").replace("futverse-pwa-v11","futverse-pwa-v12")
-    worker.write_text(w,encoding="utf-8")
-
-test=project/"tests"/"dynamic-potential.test.cjs"
-if test.is_file():
-    t=test.read_text(encoding="utf-8")
-    t=t.replace("assert.equal(legacyA.livingWorld.potentialVersion,2,'legacy player potential must migrate to independent v2 once');","assert.equal(legacyA.livingWorld.potentialVersion,3,'legacy player potential must migrate to v3 once');")
-    t=t.replace("assert.equal(restored.potentialVersion,2,'potential version must persist');","assert.equal(restored.potentialVersion,3,'potential version must persist');")
-    t=t.replace("assert.equal(v1State.livingWorld.potentialVersion,2,'existing v1 save must be marked migrated without changing its career values');","assert.equal(v1State.livingWorld.potentialVersion,3,'existing v1 save must be marked migrated without changing its career values');")
-    t=t.replace("assert.notEqual(a.player.potential,b.player.potential,'career seeds should create different potentials');","assert.ok(a.player.potential>=78&&b.player.potential>=78,'career-specific potentials must respect each player OVR; distribution is tested below');")
-    t=t.replace("assert.match(serviceWorker,/futverse-pwa-v11/,'PWA cache must be invalidated for the changed engine');","assert.match(serviceWorker,/futverse-pwa-v12/,'PWA cache must be invalidated for the changed engine');")
-    if "id:'pzz991'" not in t:
-        block = """// New players receive potential once; existing career values never reroll.
-const lateState=a.state, beforeExisting=a.player.potential;
-const latePlayer={id:'pzz991',name:'Nova Contratação',club:'Clube',age:19,birthSeason:2027,ageAtBirth:19,position:'ATA',nationality:'Brasil',overall:61,potential:94,value:1,contractYears:3,status:'professional',generated:false,apps:0,goals:0,assists:0};
-lateState.livingWorld.players.push(latePlayer);
-Engine.ensure(lateState,[{id:'liga',type:'league',region:'Brasil',teams:['Clube']}]);
-assert.equal(latePlayer.dynamicPotentialAssigned,true,'late arrivals must receive dynamic potential');
-assert.ok(latePlayer.potential>=61&&latePlayer.potential<=99);
-assert.equal(a.player.potential,beforeExisting,'existing players must not reroll');
-const latePacked=Engine.compact(lateState.livingWorld);
-const lateRestored=Engine.hydrate(JSON.parse(JSON.stringify(latePacked)));
-assert.equal(lateRestored.players.find(p=>p.id==='pzz991').dynamicPotentialAssigned,true,'assignment marker must survive compact save');
-const lateValue=lateRestored.players.find(p=>p.id==='pzz991').potential;
-Engine.ensure({season:2027,profiles:lateState.profiles,standings:lateState.standings,livingWorld:lateRestored},[{id:'liga',type:'league',region:'Brasil',teams:['Clube']}]);
-assert.equal(lateRestored.players.find(p=>p.id==='pzz991').potential,lateValue,'late arrival must not reroll after loading');
-
+    ensure_anchor = "    world.players = Array.isArray(world.players) ? world.players.filter(player => player && !isPlaceholderClub(player.club)) : [];\n"
+    ensure_patch = """    world.players = Array.isArray(world.players) ? world.players.filter(player => player && !isPlaceholderClub(player.club)) : [];
+    const storedPotentialVersion = Number(world.potentialVersion)||0;
+    if (storedPotentialVersion < 3) {
+      // Existing players keep their exact stored potential, including saves without a version field.
+      for (const player of world.players) {
+        if (player && Number.isFinite(Number(player.potential))) player.dynamicPotentialAssigned = true;
+      }
+      if (!world.seed || world.seed === 'FUTVERSE-LIVING-WORLD-V1') world.seed = createCareerSeed(state);
+      world.potentialVersion = 3;
+    }
 """
-        if t.count("const distribution=[];") != 1: raise SystemExit("V3: test insertion anchor mismatch")
-        t=t.replace("const distribution=[];",block+"const distribution=[];",1)
-    t=t.replace("pwaCacheInvalidation:'PASS',saveRoundTrip:'PASS'","latePlayerPotential:'PASS',pwaCacheInvalidation:'PASS',saveRoundTrip:'PASS'")
-    test.write_text(t,encoding="utf-8")
-print("Dynamic Potential V3 applied and verified.")
+    once(ensure_anchor, ensure_patch, "legacy save potential preservation")
+
+    once(
+        "    ensureSquads(world,state,competitions,season);\n    return world;",
+        "    ensureSquads(world,state,competitions,season);\n    applyDynamicPotential(world);\n    return world;",
+        "new and replenished squad assignment"
+    )
+
+    once(
+        "    const replenished=ensureSquads(world,state,competitions,season+1);\n    squadCache.clear();",
+        "    const replenished=ensureSquads(world,state,competitions,season+1);\n    applyDynamicPotential(world);\n    squadCache.clear();",
+        "season-end replenishment assignment"
+    )
+
+    # Compact player record has one unused flag bit available (32).
+    once(
+        "const prefix=String(p.id||'p').startsWith('s')?2:1,status=STATUS_CODES[p.status]||0,generated=p.generated===false?0:16;",
+        "const prefix=String(p.id||'p').startsWith('s')?2:1,status=STATUS_CODES[p.status]||0,generated=p.generated===false?0:16,potentialAssigned=p.dynamicPotentialAssigned===true?32:0;",
+        "encode V3 assignment marker"
+    )
+    once(
+        "view.setUint8(o+4,prefix|(status<<2)|generated);",
+        "view.setUint8(o+4,prefix|(status<<2)|generated|potentialAssigned);",
+        "persist V3 assignment flag"
+    )
+    once(
+        "assists:view.getUint16(o+23,true),generated:(flags&16)!==0};",
+        "assists:view.getUint16(o+23,true),generated:(flags&16)!==0,dynamicPotentialAssigned:(flags&32)!==0};",
+        "restore V3 assignment flag"
+    )
+    once(
+        "version:world.version, storageFormat:3, seed:world.seed, matchSequence:world.matchSequence||0, initializedSeason:",
+        "version:world.version, storageFormat:3, seed:world.seed, potentialVersion:Number(world.potentialVersion)||3, matchSequence:world.matchSequence||0, initializedSeason:",
+        "persist V3 world version"
+    )
+    once(
+        "version:saved.version, matchSequence:saved.matchSequence||0, seed:saved.seed, initializedSeason:",
+        "version:saved.version, potentialVersion:Number(saved.potentialVersion)||0, matchSequence:saved.matchSequence||0, seed:saved.seed, initializedSeason:",
+        "hydrate V3 world version"
+    )
+else:
+    # Compatibility path for a newer engine which already has a global V2/V3 function.
+    # Do not blindly rewrite a version that is already V3.
+    if "dynamic-potential-v3|" not in s:
+        raise SystemExit("V3: newer engine has a non-V3 potential function; add a reviewed adapter instead of replacing it blindly.")
+
+engine.write_text(s, encoding="utf-8")
+
+# Invalidate the PWA cache when the engine implementation changes.
+worker = project / "pwa" / "service-worker.js"
+if worker.is_file():
+    w = worker.read_text(encoding="utf-8")
+    import re
+    w = re.sub(r"futverse-pwa-v([0-9]+)", lambda match: "futverse-pwa-v" + str(int(match.group(1)) + 1), w, count=1)
+    worker.write_text(w, encoding="utf-8")
+
+print("Dynamic Potential V3 applied: legacy potentials preserved; new players assigned once; save marker persisted.")

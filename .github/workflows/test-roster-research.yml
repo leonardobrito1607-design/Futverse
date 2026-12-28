@@ -1,0 +1,131 @@
+name: Futverse roster, potential and crest audit tests
+
+on:
+  push:
+    branches:
+      - research/official-roster-sources-2027
+    paths:
+      - "data/rosters/**"
+      - "docs/ROSTER-DATA-COVERAGE-RESEARCH-2027.md"
+      - "scripts/audit-crest-assets.cjs"
+      - "scripts/apply-dynamic-potential-v3.py"
+      - "tests/roster-source-registry.test.cjs"
+      - "tests/official-roster-snapshot.test.cjs"
+      - "scripts/validate-roster-snapshot-import.cjs"
+      - "tests/roster-snapshot-import-gate.test.cjs"
+      - "data/rosters/snapshots/**"
+      - "tests/crest-asset-audit.test.cjs"
+      - "tests/dynamic-potential.test.cjs"
+      - "tests/living-world-longevity.test.cjs"
+      - ".github/workflows/test-roster-research.yml"
+      - "Futverse-V16.1.1-Projeto-Android-PWA(2).zip"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-research-and-migrations:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate official source registry
+        run: node tests/roster-source-registry.test.cjs
+      - name: Validate observed official squad snapshots
+        run: node tests/official-roster-snapshot.test.cjs
+      - name: Validate provenance-gated roster import (no automatic import)
+        run: node tests/roster-snapshot-import-gate.test.cjs
+      - name: Unpack public base project
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/futverse-public"
+          unzip -q "Futverse-V16.1.1-Projeto-Android-PWA(2).zip" -d "$RUNNER_TEMP/futverse-public"
+          PWA_INDEX="$(find "$RUNNER_TEMP/futverse-public" -path '*/pwa/index.html' -type f -print -quit)"
+          if [[ -z "$PWA_INDEX" ]]; then
+            echo "PWA index not found in public base archive."
+            find "$RUNNER_TEMP/futverse-public" -maxdepth 4 -type f | head -80
+            exit 1
+          fi
+          PROJECT_ROOT="$(dirname "$(dirname "$PWA_INDEX")")"
+          CREST_ROOT="$RUNNER_TEMP/futverse-crest/Futverse-V16.1.1-Project"
+          mkdir -p "$(dirname "$CREST_ROOT")"
+          cp -a "$PROJECT_ROOT" "$CREST_ROOT"
+          echo "FUTVERSE_PROJECT_ROOT=$PROJECT_ROOT" >> "$GITHUB_ENV"
+          echo "FUTVERSE_CREST_ROOT=$CREST_ROOT" >> "$GITHUB_ENV"
+
+      - name: Reconstruct disposable crest-audit source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT="$FUTVERSE_CREST_ROOT"
+          PATCH_DIR="$GITHUB_WORKSPACE/patches/futverse-v16.1.2-rebuilt"
+          V17_PATCH_DIR="$GITHUB_WORKSPACE/patches/futverse-v17.0.0"
+          cat "$PATCH_DIR"/part-*.b64 > "$RUNNER_TEMP/v16-crest.patch.xz.b64"
+          base64 --decode "$RUNNER_TEMP/v16-crest.patch.xz.b64" > "$RUNNER_TEMP/v16-crest.patch.xz"
+          xz --test "$RUNNER_TEMP/v16-crest.patch.xz"
+          xz --decompress --stdout "$RUNNER_TEMP/v16-crest.patch.xz" > "$RUNNER_TEMP/v16-crest.patch"
+          (cd "$PROJECT" && patch -p1 --forward < "$RUNNER_TEMP/v16-crest.patch")
+          (cd "$PROJECT" && patch -p1 --forward < "$PATCH_DIR/fix-mainactivity-immersive.patch")
+          cat "$V17_PATCH_DIR"/part-*.b64 > "$RUNNER_TEMP/v17-crest.patch.xz.b64"
+          base64 --decode "$RUNNER_TEMP/v17-crest.patch.xz.b64" > "$RUNNER_TEMP/v17-crest.patch.xz"
+          xz --test "$RUNNER_TEMP/v17-crest.patch.xz"
+          xz --decompress --stdout "$RUNNER_TEMP/v17-crest.patch.xz" > "$RUNNER_TEMP/v17-crest.patch"
+          set +e
+          (cd "$PROJECT" && patch --batch -p1 --forward < "$RUNNER_TEMP/v17-crest.patch")
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            test -f "$PROJECT/LEIA-ME-PTBR.txt.rej"
+            test -f "$PROJECT/README.md.rej"
+            rm -f "$PROJECT/LEIA-ME-PTBR.txt.rej" "$PROJECT/README.md.rej"
+          fi
+          test -s "$PROJECT/pwa/local-fallback-art-registry.json"
+          test -s "$PROJECT/scripts/generate-local-fallback-pngs.cjs"
+          node "$PROJECT/scripts/generate-local-fallback-pngs.cjs"
+          echo "DISPOSABLE_CREST_SOURCE_RECONSTRUCTED=true"
+      - name: Inspect base engine potential migration anchor
+        run: |
+          set -euo pipefail
+          ENGINE="$FUTVERSE_PROJECT_ROOT/living-world-engine.js"
+          test -f "$ENGINE"
+          echo "BASE_ENGINE_BYTES=$(wc -c < "$ENGINE")"
+          cp "$ENGINE" "$RUNNER_TEMP/living-world-engine-before-patch.js"
+          grep -n -A65 -B5 -E "applyDynamicPotential|potentialVersion" "$ENGINE" | head -120 || true
+      - name: Apply safe dynamic-potential V3 migration
+        run: |
+          python scripts/apply-dynamic-potential-v3.py "$FUTVERSE_PROJECT_ROOT"
+          mkdir -p "$FUTVERSE_PROJECT_ROOT/tests"
+          cp tests/dynamic-potential.test.cjs "$FUTVERSE_PROJECT_ROOT/tests/"
+          cp tests/living-world-longevity.test.cjs "$FUTVERSE_PROJECT_ROOT/tests/"
+      - name: Verify potential preservation, save round-trip and 200-season longevity
+        run: |
+          node "$FUTVERSE_PROJECT_ROOT/tests/dynamic-potential.test.cjs"
+          node "$FUTVERSE_PROJECT_ROOT/tests/living-world-longevity.test.cjs"
+      - name: Audit crest and emblem mappings without network access
+        run: |
+          node scripts/audit-crest-assets.cjs --project-root "$FUTVERSE_CREST_ROOT" --out "$RUNNER_TEMP/crest-assets-audit.json"
+          node tests/crest-asset-audit.test.cjs "$RUNNER_TEMP/crest-assets-audit.json"
+      - name: Upload public base engine for migration debugging
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-Base-Engine-Public-Debug
+          path: ${{ runner.temp }}/living-world-engine-before-patch.js
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Upload public crest audit manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: Futverse-Crest-Asset-Audit
+          path: ${{ runner.temp }}/crest-assets-audit.json
+          retention-days: 14
