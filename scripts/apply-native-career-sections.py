@@ -158,24 +158,21 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
         source = source.replace("action:(action,value)=>{","action:(action,value,entity)=>{")
     old = "    if(['calendar','competitions','clubs','strength','news','statistics','save'].includes(value)){navigate(value);return true;}return false;"
     legacy_old = "    if(['calendar','competitions','clubs','strength','save'].includes(value)){navigate(value);return true;}return false;"
-    new = """    if(action==='navigate'&&['home','integrity'].includes(value)){navigate(value);return true;}\n    if(action==='open-detail'&&['competitions','clubs','strength'].includes(value)&&entity){
+    new = """    if(action==='navigate'&&value==='home'){
+      if(global.FutverseAndroid?.onCareerDashboardSnapshot){try{global.FutverseAndroid.onCareerDashboardSnapshot(JSON.stringify(nativeCareerDashboardSnapshot()));}catch(error){console.warn('Native dashboard sync deferred.',error);}}
+      return true;
+    }
+    if(action==='navigate'&&['calendar','competitions','clubs','strength','news','statistics'].includes(value)){
+      if(global.FutverseAndroid?.onCareerSectionSnapshot){try{global.FutverseAndroid.onCareerSectionSnapshot(value,JSON.stringify(nativeCareerSectionSnapshot(value)));}catch(error){console.warn('Native section sync deferred.',error);}}
+      return true;
+    }
+    if(action==='open-detail'&&['competitions','clubs','strength'].includes(value)&&entity){
       const route=value==='competitions'?'competition-detail':'club-detail';
-      if(global.FutverseAndroid?.onCareerSectionSnapshot){
-        try{global.FutverseAndroid.onCareerSectionSnapshot(route,JSON.stringify(nativeCareerSectionSnapshot(route,'',entity,value)));}catch(error){console.warn('Native detail sync deferred.',error);}
-      }
+      if(global.FutverseAndroid?.onCareerSectionSnapshot){try{global.FutverseAndroid.onCareerSectionSnapshot(route,JSON.stringify(nativeCareerSectionSnapshot(route,'',entity,value)));}catch(error){console.warn('Native detail sync deferred.',error);}}
       return true;
     }
-    if(['calendar','competitions','clubs','strength','news','statistics','save'].includes(value)){
-      navigate(value);
-      if(value!=='save'&&global.FutverseAndroid?.onCareerSectionSnapshot){
-        try{global.FutverseAndroid.onCareerSectionSnapshot(value,JSON.stringify(nativeCareerSectionSnapshot(value)));}catch(error){console.warn('Native section sync deferred.',error);}
-      }
-      return true;
-    }
-    if(action==='search-section'&&['clubs','competitions','strength','calendar'].includes(currentView)){
-      if(global.FutverseAndroid?.onCareerSectionSnapshot){
-        try{global.FutverseAndroid.onCareerSectionSnapshot(currentView,JSON.stringify(nativeCareerSectionSnapshot(currentView,value)));}catch(error){console.warn('Native section search deferred.',error);}
-      }
+    if(action==='search-section'&&['clubs','competitions','strength','calendar'].includes(value)){
+      if(global.FutverseAndroid?.onCareerSectionSnapshot){try{global.FutverseAndroid.onCareerSectionSnapshot(value,JSON.stringify(nativeCareerSectionSnapshot(value,entity||'')));}catch(error){console.warn('Native section search deferred.',error);}}
       return true;
     }
     return false;"""
@@ -357,7 +354,7 @@ if '"career-section" ->' not in h:
                         if (section != null) NativeCareerSectionScreen(
                             section,
                             onBack = { actions.onCareerDashboardAction("navigate", section.parentRoute) },
-                            onSearch = { query -> actions.onCareerDashboardAction("search-section", query) },
+                            onSearch = { query -> actions.onCareerDashboardAction("search-section", section.route + "|" + query) },
                             onOpen = { parent, id -> actions.onCareerDashboardAction("open-detail", parent + "|" + id) },
                             onNavigate = { route -> actions.onCareerDashboardAction("navigate", route) }
                         )
@@ -368,7 +365,7 @@ if '"career-section" ->' not in h:
 if "fun showCareerSection(route: String, json: String)" not in h:
     anchor = "    fun showCareerDashboard(json: String) {\n"
     method = '''    fun showCareerSection(route: String, json: String) {
-        if (route !in setOf("competitions", "calendar", "clubs", "strength", "news", "competition-detail", "club-detail")) return
+        if (route !in setOf("competitions", "calendar", "clubs", "strength", "news", "statistics", "competition-detail", "club-detail")) return
         try {
             careerSection = CareerSectionUi.fromJson(route, json)
             screen = "career-section"
@@ -435,16 +432,17 @@ replacement = '''    private void runNativeCareerDashboardAction(String action, 
             });
             return;
         }
-        if ("navigate".equals(action) && value != null) {
-            if ("save".equals(value) || "integrity".equals(value)) {
-                if (nativeShell != null) nativeShell.setVisibility(View.GONE);
-                current.setAlpha(1f);
-            }
+        if ("navigate".equals(action) && value != null && value.length() <= 32) {
+            if (!("home".equals(value)||"calendar".equals(value)||"competitions".equals(value)||"clubs".equals(value)||"strength".equals(value)||"news".equals(value)||"statistics".equals(value))) return;
             current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;return api.action('navigate'," + org.json.JSONObject.quote(value) + ");})()", null);
             return;
         }
-        if ("search-section".equals(action) && value != null && value.length() <= 80) {
-            current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;return api.action('search-section'," + org.json.JSONObject.quote(value) + ");})()", null);
+        if ("search-section".equals(action) && value != null && value.length() <= 100) {
+            int split=value.indexOf('|');
+            if(split<1)return;
+            String route=value.substring(0,split),query=value.substring(split+1);
+            if(!("clubs".equals(route)||"competitions".equals(route)||"strength".equals(route)||"calendar".equals(route))||query.length()>80)return;
+            current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;return api.action('search-section'," + org.json.JSONObject.quote(route) + "," + org.json.JSONObject.quote(query) + ");})()", null);
             return;
         }
         if ("open-detail".equals(action) && value != null) {
