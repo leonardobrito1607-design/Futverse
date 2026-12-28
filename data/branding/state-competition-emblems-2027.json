@@ -367,10 +367,12 @@
       "season": 2027,
       "federation": "Federação Alagoana de Futebol",
       "federationLogo": {
-        "status": "not_separately_audited",
+        "status": "official_institutional_logo_download_link_published",
         "assetUrl": null,
-        "sourceUrl": null,
-        "licenseStatus": "unknown"
+        "sourceUrl": "https://www.fafalagoas.com.br/post/faf-novalogo-novosite",
+        "assetFolderUrl": "https://drive.google.com/drive/mobile/folders/1ZrGYVy_o9xSJWPdQFCfblrGpoZiEjpgR",
+        "licenseStatus": "unknown",
+        "notes": "A FAF publicou a nova marca institucional e um link oficial para download nas versões principal, branca e preta. Esta identidade é da federação, não deve substituir automaticamente o emblema do Campeonato Alagoano."
       },
       "competitionEmblem": {
         "status": "official_2027_visual_identity_announced_candidate_asset_unverified",
@@ -385,7 +387,7 @@
         "sourceFormatHint": "png",
         "evidenceUrl": "https://www.fafalagoas.com.br/campeonato/alagoano-seria-a-2027",
         "publisher": "Federação Alagoana de Futebol",
-        "notes": "A FAF confirma oficialmente nova identidade visual do Alagoano 2027 e mantém página oficial da competição. A URL Wikimedia existente continua apenas candidata: arquivo, correspondência visual e licença precisam ser conferidos antes de uso."
+        "notes": "A FAF confirma oficialmente que o Campeonato Alagoano 2027 terá nova identidade visual. A URL Wikimedia é somente candidata e ainda não foi comparada com o material oficial da competição; não integrar até confirmar correspondência e direitos."
       },
       "verificationStatus": "pending_primary_source_and_visual_review",
       "accessedAt": "2026-12-28",
@@ -490,7 +492,7 @@
       "state": "PB",
       "division": "1ª Divisão",
       "season": 2027,
-      "federation": null,
+      "federation": "Federação Paraibana de Futebol",
       "federationLogo": {
         "status": "not_separately_audited",
         "assetUrl": null,
@@ -498,18 +500,19 @@
         "licenseStatus": "unknown"
       },
       "competitionEmblem": {
-        "status": "official_png_2027_commons_pd_textlogo",
+        "status": "third_party_candidate_2027_artwork_unverified",
         "assetUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Logo_do_Campeonato_Paraibano_%282027-%29.png",
         "sourceUrl": null,
         "format": "unverified",
         "visuallyVerified": false,
-        "currentFor2027": true,
+        "currentFor2027": false,
         "licenseStatus": "unknown",
         "sha256": null,
-        "seasonValidity": "2027",
+        "seasonValidity": "unknown",
         "sourceFormatHint": "png",
-        "evidenceUrl": null,
-        "publisher": null
+        "evidenceUrl": "https://federacaopbfutebol.com.br/",
+        "publisher": "Federação Paraibana de Futebol",
+        "notes": "O site oficial da FPF-PB divulga o regulamento e a tabela básica do Campeonato Paraibano 2027, mas a arte Wikimedia ainda não tem correspondência visual nem licença confirmadas pela federação. O candidato não é aprovado como emblema oficial."
       },
       "verificationStatus": "pending_primary_source_and_visual_review",
       "accessedAt": "2026-12-28",
