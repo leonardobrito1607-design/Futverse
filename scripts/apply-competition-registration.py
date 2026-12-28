@@ -179,6 +179,12 @@ replacements=[
 ('const second=playMatch(higher,lower);playoffRecord(compId,higher,lower,second.home,second.away,`${label} • volta`);','const second=playMatch(higher,lower,true,compId);playoffRecord(compId,higher,lower,second.home,second.away,`${label} • volta`);','second leg routing')]
 for old,new,label in replacements:
     html=replace_once(html,old,new,label)[0]
+
+# CBF Série A 2027: registration is split into List A (30) and List B (20 U23).
+# The engine uses the aggregate cap; list-level enforcement is covered separately.
+old_bra='{"id":"brA","name":"Campeonato Brasileiro • Série A","region":"Brasil","type":"league","icon":"🇧🇷","teams":'
+new_bra='{"id":"brA","name":"Campeonato Brasileiro • Série A","region":"Brasil","type":"league","icon":"🇧🇷","registrationLimit":50,"registrationLists":[{"id":"A","maximum":30},{"id":"B","maximum":20,"minimumBirthYear":2004}],"teams":'
+html=replace_once(html,old_bra,new_bra,'CBF Série A 2027 registration metadata')[0]
 test_path=root/'tests/core-regression.test.cjs'
 changed_regression=False
 if test_path.exists():
