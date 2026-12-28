@@ -2,7 +2,7 @@ name: Futverse — export reconstruction source
 
 on:
   push:
-    branches: [rebuild/second-major-native-mobile]
+    branches: [rebuild/second-major-native-mobile, design/futverse-interface-rebuild-native]
     paths:
       - '.github/workflows/export-rebuild-source.yml'
       - '.github/scripts/verify-futverse-android.sh'
