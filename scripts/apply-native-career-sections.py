@@ -475,16 +475,14 @@ start = a.find("    private void showNativeCareerMenu()")
 end = a.find("    private void runLegacyShellAction(", start)
 if start < 0 or end < 0: raise SystemExit("Unknown native career menu method")
 menu = '''    private void showNativeCareerMenu() {
+        if (nativeShell == null) return;
         WebView current = webView;
-        if (current == null || !pageReady) return;
-        // The dashboard is a native Compose surface layered over the WebView.
-        // Returning to the launcher must switch the visible Compose route too;
-        // changing only the hidden WebView route leaves the dashboard on screen.
-        if (nativeShell != null) {
-            nativeShell.showLauncher();
-            nativeShell.bringToFront();
-        }
-        current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;return api.action('navigate','home');})()", null);
+        if (current != null) current.setAlpha(0f);
+        // Keep the hidden WebView route untouched. Navigating it here can emit
+        // another career snapshot and immediately cover the launcher again.
+        nativeShell.showLauncher();
+        nativeShell.setVisibility(View.VISIBLE);
+        nativeShell.bringToFront();
         android.util.Log.i("FUTVERSE_NAV", "FUTVERSE_CAREER_MENU_RETURNED_TO_LAUNCHER");
     }
 
