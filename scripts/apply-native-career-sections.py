@@ -341,6 +341,15 @@ fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(Str
 }
 ''', encoding="utf-8")
 
+# Reuse the shared semantic palette across every career section.
+section_source = screen.read_text(encoding="utf-8")
+section_source = section_source.replace("val bg=Color(0xFF06110D)", "val bg=FutverseDesign.background")
+section_source = section_source.replace("val panel=Color(0xFF10251B)", "val panel=FutverseDesign.surface")
+section_source = section_source.replace("val lime=Color(0xFFC8F36A)", "val lime=FutverseDesign.accent")
+section_source = section_source.replace("Color(0xFF9BB1A1)", "FutverseDesign.textSecondary")
+section_source = section_source.replace("Color(0xFF779486)", "FutverseDesign.textMuted")
+screen.write_text(section_source, encoding="utf-8")
+
 host = presentation / "NativeShellHostView.kt"
 h = host.read_text(encoding="utf-8")
 if "private var careerSection" not in h:
