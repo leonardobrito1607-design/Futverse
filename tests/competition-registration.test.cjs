@@ -6,7 +6,7 @@ const competitions=[
  {id:'default_25',name:'Liga Padrão',teams:clubs},
  {id:'custom_18',name:'Copa Especial',teams:clubs,registrationLimit:18},
  {id:'nested_22',name:'Torneio Regional',teams:clubs,rules:{registrationLimit:22}},
- {id:'cbf_50',name:'Campeonato Brasileiro Série A 2027',teams:clubs,registrationLimit:50}
+ {id:'cbf_50',name:'Campeonato Brasileiro Série A 2027',teams:clubs,registrationLimit:50,registrationLists:[{id:'A',maximum:30},{id:'B',maximum:20,minimumBirthYear:2004}] }
 ];
 const state={season:2027,profiles:{},standings:{},livingWorld:null};
 for(const club of clubs)state.profiles[club]={strength:70,finance:70,management:65,infrastructure:60,academy:65,cash:80,debt:5,crisisLevel:0};
@@ -22,6 +22,9 @@ for(const club of clubs){
   index++;roster.push(world.players[world.players.length-1]);
  }
 }
+for(let i=0;i<70;i++){
+ world.players.push({id:`youth-${i}`,name:`Sub-23 ${i}`,club:clubs[0],age:22,birthYear:2005,position:positions[i%positions.length],nationality:'Brasil',overall:76,potential:88,value:10,contractYears:2,status:'professional',generated:true,apps:0,goals:0});
+}
 const a=Engine.competitionRegistration(state,clubs[0],'default_25',competitions);
 const b=Engine.competitionRegistration(state,clubs[0],'custom_18',competitions);
 const c=Engine.competitionRegistration(state,clubs[0],'nested_22',competitions);
@@ -30,6 +33,12 @@ assert.equal(a.limit,25);assert.equal(a.count,25);
 assert.equal(b.limit,18);assert.equal(b.count,18);
 assert.equal(c.limit,22);assert.equal(c.count,22);
 assert.equal(d.limit,50);assert.equal(d.count,50);
+const cbfListA=d.players.filter(p=>d.listAssignments[String(p.id)]==='A');
+const cbfListB=d.players.filter(p=>d.listAssignments[String(p.id)]==='B');
+assert.equal(cbfListA.length,30,'CBF List A must contain at most 30 players');
+assert.equal(cbfListB.length,20,'CBF List B must contain at most 20 eligible players');
+assert.ok(cbfListB.every(p=>(Number(p.birthYear)||0)>=2004),'CBF List B must enforce the 2004 birth-year threshold');
+assert.equal(new Set([...cbfListA,...cbfListB].map(p=>p.id)).size,50,'CBF registration lists must not duplicate players');
 for(const entry of [a,b,c,d]){
  assert.equal(new Set(entry.players.map(p=>p.id)).size,entry.count,'registration must not duplicate players');
  const count=positions=>entry.players.filter(p=>positions.includes(p.position)).length;
@@ -64,4 +73,4 @@ const unregisteredApps=world.players.filter(p=>p.club===clubs[0]&&!selectedIds.h
 assert.equal(registeredApps,11,'only registered starters may receive match appearances');
 assert.equal(unregisteredApps,0,'unregistered players must not appear in competition match stats');
 assert.equal(Engine.getSquad(state,clubs[0]).length,clubRosterBefore,'registration must not shrink the club squad');
-console.log(JSON.stringify({ok:true,defaultLimit:a.limit,defaultRegistered:a.count,customLimit:b.limit,customRegistered:b.count,nestedLimit:c.limit,nestedRegistered:c.count,clubSquadSize:clubRosterBefore,lateSigningLockedUntilRefresh:true,registrationSurvivesSerialization:true,registeredStartersWithApps:registeredApps,unregisteredPlayersWithApps:unregisteredApps},null,2));
+console.log(JSON.stringify({ok:true,defaultLimit:a.limit,defaultRegistered:a.count,customLimit:b.limit,customRegistered:b.count,nestedLimit:c.limit,nestedRegistered:c.count,cbfListA:cbfListA.length,cbfListB:cbfListB.length,cbfListBBirthYearEnforced:true,clubSquadSize:clubRosterBefore,lateSigningLockedUntilRefresh:true,registrationSurvivesSerialization:true,registeredStartersWithApps:registeredApps,unregisteredPlayersWithApps:unregisteredApps},null,2));
