@@ -196,6 +196,32 @@ jobs:
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/android/app/src/main/assets/v18-ui.css"
           echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
+      - name: Integrate pinned official roster research and crest audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          RESEARCH_SHA='2daae29d34737a74344ce12a396bce4b01b94f23'
+          RESEARCH_ROOT="$RUNNER_TEMP/futverse-roster-research"
+          mkdir -p "$RESEARCH_ROOT"
+          git fetch --no-tags origin "$RESEARCH_SHA"
+          git archive "$RESEARCH_SHA" data/rosters scripts/validate-roster-snapshot-import.cjs scripts/audit-crest-assets.cjs tests/roster-source-registry.test.cjs tests/official-roster-snapshot.test.cjs tests/roster-snapshot-import-gate.test.cjs tests/crest-asset-audit.test.cjs docs/FINAL-RELEASE-AUDIT-2027-1.0-ALPHA.md docs/REAL-ROSTERS-RESEARCH-2026-12.md docs/ROSTER-DATA-COVERAGE-RESEARCH-2027.md | tar -x -C "$RESEARCH_ROOT"
+          node "$RESEARCH_ROOT/tests/roster-source-registry.test.cjs"
+          node "$RESEARCH_ROOT/tests/official-roster-snapshot.test.cjs"
+          node "$RESEARCH_ROOT/tests/roster-snapshot-import-gate.test.cjs"
+          node "$RESEARCH_ROOT/scripts/validate-roster-snapshot-import.cjs" --project-root "$RESEARCH_ROOT" --out "$RUNNER_TEMP/roster-import-validation.json"
+          node "$RESEARCH_ROOT/scripts/audit-crest-assets.cjs" --project-root "$PROJECT" --out "$RUNNER_TEMP/crest-assets-audit.json"
+          node "$RESEARCH_ROOT/tests/crest-asset-audit.test.cjs" "$RUNNER_TEMP/crest-assets-audit.json"
+          cp -a "$RESEARCH_ROOT/data" "$PROJECT/"
+          mkdir -p "$PROJECT/scripts" "$PROJECT/tests" "$PROJECT/docs"
+          cp "$RESEARCH_ROOT/scripts/validate-roster-snapshot-import.cjs" "$PROJECT/scripts/"
+          cp "$RESEARCH_ROOT/scripts/audit-crest-assets.cjs" "$PROJECT/scripts/"
+          cp "$RESEARCH_ROOT/tests/roster-source-registry.test.cjs" "$PROJECT/tests/"
+          cp "$RESEARCH_ROOT/tests/official-roster-snapshot.test.cjs" "$PROJECT/tests/"
+          cp "$RESEARCH_ROOT/tests/roster-snapshot-import-gate.test.cjs" "$PROJECT/tests/"
+          cp "$RESEARCH_ROOT/tests/crest-asset-audit.test.cjs" "$PROJECT/tests/"
+          cp "$RESEARCH_ROOT"/docs/*.md "$PROJECT/docs/"
+          cp "$RUNNER_TEMP/roster-import-validation.json" "$PROJECT/data/rosters/"
+          echo "FUTVERSE_ROSTER_RESEARCH_ROOT=$RESEARCH_ROOT" >> "$GITHUB_ENV"
       - name: Final reconstructed-source regression suite
         shell: bash
         run: |
