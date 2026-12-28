@@ -76,12 +76,14 @@ new_engine='''  function getSquadBreakdown(state, club) {
     const maxA=Math.max(0,Math.min(limit,Number(listA?.maximum)||0));
     const maxB=Math.max(0,Math.min(limit-maxA,Number(listB?.maximum)||0));
     const all=registrationRoster(world,club);
-    const a=selectRegisteredPlayers(world,club,Math.max(11,maxA)).slice(0,maxA);
-    const used=new Set(a.map(player=>String(player.id)));
     const minimumBirthYear=Number(listB?.minimumBirthYear);
-    const eligibleB=all.filter(player=>!used.has(String(player.id))&&Number.isFinite(minimumBirthYear)&&playerBirthYear(player,season)>=minimumBirthYear);
     const byQuality=(x,y)=>(Number(y.overall)||0)-(Number(x.overall)||0)||playerSort(x,y);
-    const b=eligibleB.sort(byQuality).slice(0,maxB);
+    // List B is an additional eligible pool. Allocate it first so List A cannot
+    // consume those slots and leave eligible youth players unregistered.
+    const b=all.filter(player=>Number.isFinite(minimumBirthYear)&&playerBirthYear(player,season)>=minimumBirthYear)
+      .sort(byQuality).slice(0,maxB);
+    const used=new Set(b.map(player=>String(player.id)));
+    const a=selectRegisteredPlayers(world,club,Math.max(11,maxA),used).slice(0,maxA);
     const players=[...a,...b];
     return {players,listAssignments:Object.fromEntries([...a.map(p=>[String(p.id),String(listA?.id||'A')]),...b.map(p=>[String(p.id),String(listB?.id||'B')])])};
   }
@@ -90,8 +92,8 @@ new_engine='''  function getSquadBreakdown(state, club) {
     for(const p of (world.players||[]))if(p.club===club&&p.status!=='free_agent'&&p.retired!==true&&p.inactive!==true&&p.id!=null)rosterById.set(String(p.id),p);
     return [...rosterById.values()];
   }
-  function selectRegisteredPlayers(world, club, limit=25) {
-    const roster=registrationRoster(world,club);
+  function selectRegisteredPlayers(world, club, limit=25, excludedIds=new Set()) {
+    const roster=registrationRoster(world,club).filter(player=>!excludedIds.has(String(player.id)));
     const cap=Math.max(11,Math.min(50,Number.isInteger(Number(limit))?Number(limit):25));
     if(roster.length<=cap)return roster;
     const goalkeeperQuota=cap>=18?2:1;
