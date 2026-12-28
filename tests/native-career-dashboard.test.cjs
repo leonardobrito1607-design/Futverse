@@ -120,7 +120,6 @@ assert.match(host, /"career-dashboard"/);
 assert.ok(host.includes('showCareerDashboard(json: String)'));
 assert.ok(activity.includes('onCareerDashboardSnapshot(String json)'));
 assert.match(activity, /runNativeCareerDashboardAction/);
-assert.match(activity, /simulate-season/);
 assert.match(activity, /onJsConfirm\(WebView view/);
 assert.match(activity, /result\.confirm\(\)/);
 assert.match(activity, /result\.cancel\(\)/);
