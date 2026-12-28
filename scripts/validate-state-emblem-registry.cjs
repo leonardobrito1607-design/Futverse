@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const file = path.resolve(__dirname, '../data/branding/state-competition-emblems-2027.json');
 const registry = JSON.parse(fs.readFileSync(file, 'utf8'));
 const items = registry.competitions;
+// Federation identity and tournament identity are audited independently.
 
 assert.equal(registry.schemaVersion, 1, 'unsupported registry schema');
 assert.equal(registry.season, 2027, 'registry season must be 2027');
