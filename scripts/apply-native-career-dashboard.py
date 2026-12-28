@@ -322,10 +322,9 @@ if "onCareerDashboardAction(String action" not in s:
 '''
     if s.count(anchor)!=1: raise SystemExit("Unknown legacy action insertion point")
     s=s.replace(anchor,methods+anchor)
-boot_anchor = 'else { nativeShell.setVisibility(View.GONE); view.setAlpha(1f); }'
-boot_replacement = 'else { nativeShell.setVisibility(View.GONE); view.setAlpha(1f); view.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(api&&document.body.classList.contains(\\"career-active\\"))window.FutverseAndroid.onCareerDashboardSnapshot(JSON.stringify(api.snapshot()));})()", null); }'
-if "api.snapshot()" not in s:
-    if s.count(boot_anchor) != 1: raise SystemExit("Unknown JavaScript-ready career branch")
-    s = s.replace(boot_anchor, boot_replacement)
+# The Compose shell is the only visible UI. The WebView is an engine/data runtime,
+# so this patch must never reintroduce the old career screen during page readiness.
+if "nativeShell.setVisibility(View.GONE)" in s or "view.setAlpha(1f)" in s:
+    raise SystemExit("Legacy UI visibility transition detected in native dashboard integration.")
 activity.write_text(s,encoding="utf-8")
 print("Native career dashboard patch applied.")
