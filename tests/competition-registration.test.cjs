@@ -12,10 +12,10 @@ const state={season:2027,profiles:{},standings:{},livingWorld:null};
 for(const club of clubs)state.profiles[club]={strength:70,finance:70,management:65,infrastructure:60,academy:65,cash:80,debt:5,crisisLevel:0};
 for(const comp of competitions)state.standings[comp.id]=comp.teams.map(name=>({name,p:0,pts:0,gf:0,ga:0}));
 const world=Engine.ensure(state,competitions);
+const positions=['GOL','ZAG','LAT','VOL','MC','MEI','PE','PD','ATA','ATA','PE','PD','GOL','ZAG','LAT','VOL'];
 for(const club of clubs){
  const roster=world.players.filter(p=>p.club===club&&p.status!=='free_agent');
  let index=0;
- const positions=['GOL','ZAG','LAT','VOL','MC','MEI','PE','PD','ATA','ATA','PE','PD','GOL','ZAG','LAT','VOL'];
  while(roster.length<70){
   const position=positions[index%positions.length];
   world.players.push({id:`extra-${club.replace(/\W/g,'')}-${index}`,name:`Reserva ${index}`,club,age:20+(index%10),birthSeason:2000,ageAtBirth:20,position,nationality:'Brasil',overall:45+(index%40),potential:70,value:10,contractYears:2,status:'professional',generated:true,apps:0,goals:0});
@@ -39,6 +39,19 @@ assert.equal(cbfListA.length,30,'CBF List A must contain at most 30 players');
 assert.equal(cbfListB.length,20,'CBF List B must contain at most 20 eligible players');
 assert.ok(cbfListB.every(p=>(Number(p.birthYear)||0)>=2004),'CBF List B must enforce the 2004 birth-year threshold');
 assert.equal(new Set([...cbfListA,...cbfListB].map(p=>p.id)).size,50,'CBF registration lists must not duplicate players');
+// A short List B must not consume List A capacity: 10 eligible U23 + 30 older players = 40 registrations.
+const splitClub='Teste Lista A/B';
+for(let i=0;i<40;i++){
+ const isYouth=i>=30;
+ world.players.push({id:`split-${i}`,name:`Jogador ${i}`,club:splitClub,age:isYouth?22:29,birthYear:isYouth?2005:1998,position:positions[i%positions.length],nationality:'Brasil',overall:90-i,potential:90,value:10,contractYears:2,status:'professional',generated:true,apps:0,goals:0});
+}
+const split=Engine.refreshCompetitionRegistration(state,splitClub,'cbf_50',competitions);
+const splitA=split.players.filter(p=>split.listAssignments[String(p.id)]==='A');
+const splitB=split.players.filter(p=>split.listAssignments[String(p.id)]==='B');
+assert.equal(splitA.length,30,'List A must fill its 30 slots when enough non-List-B players exist');
+assert.equal(splitB.length,10,'List B must include all 10 eligible U23 players');
+assert.equal(split.count,40,'the combined lists must retain all available eligible slots');
+assert.ok(splitB.every(p=>p.birthYear>=2004),'List B must exclude players born before 2004');
 delete state.competitionRegistrations[d.registrationKey].listAssignments;
 const migratedCbf=Engine.competitionRegistration(state,clubs[0],'cbf_50',competitions);
 assert.equal(Object.keys(migratedCbf.listAssignments).length,50,'legacy registrations must migrate to explicit competition list assignments');
