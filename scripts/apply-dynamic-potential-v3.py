@@ -89,7 +89,7 @@ if test.is_file():
     t=t.replace("assert.equal(restored.potentialVersion,2,'potential version must persist');","assert.equal(restored.potentialVersion,3,'potential version must persist');")
     t=t.replace("assert.equal(v1State.livingWorld.potentialVersion,2,'existing v1 save must be marked migrated without changing its career values');","assert.equal(v1State.livingWorld.potentialVersion,3,'existing v1 save must be marked migrated without changing its career values');")
     t=t.replace("assert.notEqual(a.player.potential,b.player.potential,'career seeds should create different potentials');","assert.ok(a.player.potential>=78&&b.player.potential>=78,'career-specific potentials must respect each player OVR; distribution is tested below');")
-    t=t.replace("assert.match(serviceWorker,/futverse-pwa-v11/,'PWA cache must be invalidated for the changed engine');","assert.match(serviceWorker,/futverse-pwa-v12/,'PWA cache must be invalidated for the changed engine');")
+    t=t.replace("assert.match(serviceWorker,/futverse-pwa-v11/,'PWA cache must be invalidated for the changed engine');","assert.match(serviceWorker,/futverse-pwa-v14/,'PWA cache must be invalidated for the changed engine');")
     if "id:'pzz991'" not in t:
         block = """// New players receive potential once; existing career values never reroll.
 const lateState=a.state, beforeExisting=a.player.potential;
