@@ -59,7 +59,7 @@ new_engine='''  function getSquadBreakdown(state, club) {
     const explicit=Number(player?.birthYear ?? player?.yearOfBirth);
     if(Number.isInteger(explicit)&&explicit>=1900&&explicit<=season)return explicit;
     const date=String(player?.dateOfBirth ?? player?.birthDate ?? player?.dob ?? '');
-    const match=date.match(/^(\\d{4})[-/]/);
+    const match=date.match(/^(\d{4})[-/]/);
     if(match)return Number(match[1]);
     const age=Number(player?.age);
     return Number.isFinite(age)&&age>=0&&age<=60?season-Math.floor(age):null;
