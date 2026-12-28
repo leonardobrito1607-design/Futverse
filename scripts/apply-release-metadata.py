@@ -79,11 +79,12 @@ O Futverse é um simulador de gestão de futebol. Esta distribuição usa um hos
 
 **Identidades:** o inventário de 1.645 nomes não equivale a 1.645 IDs canônicos já reconciliados. O tratamento de aliases e a conferência visual de distintivos continuam necessários. Nenhum escudo deve ser promovido como oficial apenas porque há uma URL ou um arquivo com extensão .png.
 
-## Inscrições e regras
+## Limite global de elenco
 
-- O limite de 25 jogadores é apenas o padrão para competições sem configuração específica.
-- A configuração de referência do Brasileirão Série A 2027 prevê 50 vagas, sendo Lista A com até 30 e Lista B com até 20 atletas nascidos a partir de 2004. A elegibilidade da Lista B usa ano de nascimento, não o ano em que o registro do atleta foi criado no mundo simulado.
-- As listas são persistidas por temporada, competição e clube. Uma saída não promove automaticamente outro atleta para uma lista bloqueada; a lista é recalculada na próxima temporada. Regras completas de janela, BID, substituições e limites por súmula ainda exigem validação por competição.
+- Cada clube do mundo simulado tem no máximo **26 jogadores seniores ativos** no elenco principal.
+- A geração e reposição de elencos, renovações e transferências respeitam o mesmo teto global de 26 jogadores.
+- Quando um elenco ultrapassa o limite, o motor libera excedentes de forma determinística para a condição de agente livre; os registros dos jogadores não são apagados da base mundial.
+- O Futverse usa esse limite interno uniforme e não depende de pesquisar ou reproduzir listas de inscrição específicas de cada campeonato.
 
 ## Simulação e validação
 
@@ -126,12 +127,11 @@ COBERTURA E LIMITAÇÕES CONHECIDAS
 - Estádios: 1.391 nomes identificados e 254 pendentes.
 - Pesquisa de atletas: 172 observações em cinco clubes; nenhuma aprovada para importação automática pelo gate de identidade/proveniência. Os elencos simulados continuam sendo gerados proceduralmente e não são plantéis reais atualizados.
 
-INSCRIÇÕES
-- 25 jogadores é apenas o padrão quando o regulamento da competição não define outro limite.
-- Brasileirão Série A 2027: configuração de 50 vagas (Lista A até 30; Lista B até 20, para jogadores nascidos a partir de 2004).
-- A Lista B utiliza o ano de nascimento derivado dos campos corretos do jogador. O ano de criação do registro não é o nascimento.
-- A inscrição fica bloqueada por temporada/competição/clube; transferências não preenchem vagas automaticamente em listas já fechadas. A próxima temporada gera nova lista.
-- Janelas, BID, substituições e limites por súmula continuam exigindo validação específica de cada competição.
+ELENCOS DOS CLUBES
+- Limite mundial uniforme: 26 jogadores seniores ativos por clube.
+- Formação, reposição, renovações e transferências obedecem ao teto de 26.
+- Excedentes passam a agentes livres; nenhum registro de jogador é apagado do banco mundial.
+- Não há dependência de limites pesquisados de inscrição específicos de cada campeonato.
 
 COMPILAÇÃO
 O workflow reproduzível da branch é .github/workflows/export-rebuild-source.yml. Usa JDK 17 e Android SDK Platform 36 / Build Tools 36.0.0. A saída debug é android/app/build/outputs/apk/debug/app-debug.apk. APK debug não equivale a pacote de produção assinado.
