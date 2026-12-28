@@ -56,7 +56,7 @@ new_engine='''  function getSquadBreakdown(state, club) {
     return (competitions||[]).find(item=>item?.id===competitionId)||null;
   }
   function playerBirthYear(player, season) {
-    const explicit=Number(player?.birthYear ?? player?.yearOfBirth);
+    const explicit=Number(player?.birthYear ?? player?.yearOfBirth ?? player?.birthSeason);
     if(Number.isInteger(explicit)&&explicit>=1900&&explicit<=season)return explicit;
     const date=String(player?.dateOfBirth ?? player?.birthDate ?? player?.dob ?? '');
     const match=date.match(/^(\d{4})[-/]/);
