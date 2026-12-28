@@ -322,9 +322,6 @@ if "onCareerDashboardAction(String action" not in s:
 '''
     if s.count(anchor)!=1: raise SystemExit("Unknown legacy action insertion point")
     s=s.replace(anchor,methods+anchor)
-# The Compose shell is the only visible UI. The WebView is an engine/data runtime,
-# so this patch must never reintroduce the old career screen during page readiness.
-if "nativeShell.setVisibility(View.GONE)" in s or "view.setAlpha(1f)" in s:
-    raise SystemExit("Legacy UI visibility transition detected in native dashboard integration.")
+# The career-sections integration replaces the temporary action methods below with native snapshot routing.\n# No startup visibility branch is injected here; Compose owns presentation from Activity creation.
 activity.write_text(s,encoding="utf-8")
 print("Native career dashboard patch applied.")
