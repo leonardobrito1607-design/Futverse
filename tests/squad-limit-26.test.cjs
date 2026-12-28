@@ -20,7 +20,7 @@ for(let i=0;i<12;i++)world.players.push({id:'real-over-cap-'+i,name:'Listed seni
 Engine.ensure(state,competitions);
 assert.equal(Engine.getSquad(state,clubs[1]).length,26,'real and generated senior players together must respect the ceiling');
 assert.equal(world.players.filter(p=>p.id.startsWith('real-over-cap-')).length,12,'the database must not delete surplus player records');
-assert.equal(world.players.filter(p=>p.id.startsWith('real-over-cap-')&&p.status==='free_agent').length,4,'surplus real players remain in the world as free agents');
+assert.equal(world.players.filter(p=>p.club===clubs[1]&&p.status==='free_agent').length,4,'the four excess senior places must be released to free agency');
 for(let season=0;season<30;season++){
  const report=Engine.processSeasonEnd(state,competitions,[]);
  assert.ok(report&&report.ok&&!report.skipped,'season '+state.season+' must complete');
