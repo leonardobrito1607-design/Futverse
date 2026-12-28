@@ -120,16 +120,16 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
         Spacer(Modifier.height(12.dp))
         Column(Modifier.fillMaxWidth().weight(1f),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth().weight(.9f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                CareerTile("GESTÃO DE TEMPORADA","Decisões e visão geral da temporada","PAINEL DA TEMPORADA","⚙",lime,Modifier.weight(.95f)){onAction("navigate","management")}
-                CareerTile("CALENDÁRIO",data.upcoming.firstOrNull()?.title ?: "Agenda e próximos compromissos","PRÓXIMOS COMPROMISSOS","▦",lime,Modifier.weight(1.05f)){onAction("navigate","calendar")}
+                CareerTile("GESTÃO DE TEMPORADA","Decisões e visão geral da temporada","PAINEL DA TEMPORADA","⚙",lime,Modifier.weight(.95f),compact=true){onAction("navigate","management")}
+                CareerTile("CALENDÁRIO","Agenda e próximos compromissos","PRÓXIMOS COMPROMISSOS","▦",lime,Modifier.weight(1.05f),compact=true){onAction("navigate","calendar")}
             }
             Row(Modifier.fillMaxWidth().weight(2.2f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.weight(.95f).fillMaxHeight()){CareerCompetitionPanel(data,lime,{onAction("open-detail","competitions|"+data.lastCompetitionId)},{onAction("navigate","competitions")})}
                 CareerTile("NOTÍCIAS",data.newsPreview,"GIRO DO FUTEBOL","▤",lime,Modifier.weight(1.05f)){onAction("navigate","news")}
             }
             Row(Modifier.fillMaxWidth().weight(.9f),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                CareerTile("ESTATÍSTICAS",data.matches.toString()+" partidas • "+data.players+" jogadores","DADOS DA CARREIRA","▥",lime,Modifier.weight(.95f)){onAction("navigate","statistics")}
-                CareerTile("FORÇA / CLASSIFICAÇÃO","Ranking esportivo dos "+data.clubs+" clubes cadastrados","RANKING GLOBAL","★",lime,Modifier.weight(1.05f)){onAction("navigate","strength")}
+                CareerTile("ESTATÍSTICAS","Dados de partidas e jogadores da carreira","DADOS DA CARREIRA","▥",lime,Modifier.weight(.95f),compact=true){onAction("navigate","statistics")}
+                CareerTile("CLASSIFICAÇÃO DE CLUBES","Ranking esportivo dos "+data.clubs+" clubes cadastrados","RANKING GLOBAL","★",lime,Modifier.weight(1.05f),compact=true){onAction("navigate","strength")}
             }
         }
     }
@@ -158,23 +158,33 @@ private fun CareerCompetitionPanel(data:CareerDashboardUi,lime:Color,onOpenLast:
 }
 
 @Composable
-private fun CareerTile(title:String,subtitle:String,eyebrow:String,glyph:String,accent:Color,modifier:Modifier=Modifier,onClick:()->Unit) {
+private fun CareerTile(title:String,subtitle:String,eyebrow:String,glyph:String,accent:Color,modifier:Modifier=Modifier,compact:Boolean=false,onClick:()->Unit) {
     val shape=RoundedCornerShape(17.dp)
-    Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,Color(0xFF31563A),shape).clickable(onClick=onClick).padding(17.dp)) {
-        Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.SpaceBetween) {
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.Top) {
-                Box(Modifier.size(38.dp).background(accent.copy(alpha=.14f),RoundedCornerShape(11.dp)).border(1.dp,accent.copy(alpha=.38f),RoundedCornerShape(11.dp)),contentAlignment=Alignment.Center) {
-                    Text(glyph,color=accent,fontSize=20.sp,fontWeight=FontWeight.Bold)
+    Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,Color(0xFF31563A),shape).clickable(onClick=onClick).padding(if(compact) 10.dp else 17.dp)) {
+        if(compact) {
+            Row(Modifier.fillMaxSize(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(34.dp).background(accent.copy(alpha=.14f),RoundedCornerShape(10.dp)).border(1.dp,accent.copy(alpha=.38f),RoundedCornerShape(10.dp)),contentAlignment=Alignment.Center) {
+                    Text(glyph,color=accent,fontSize=18.sp,fontWeight=FontWeight.Bold)
                 }
-                Text("↗",color=Color(0xFF8294A3),fontSize=17.sp,fontWeight=FontWeight.Bold)
+                Text(title,color=Color(0xFFF4F7FA),fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=.15.sp,lineHeight=13.sp,maxLines=2,modifier=Modifier.weight(1f))
+                Text("↗",color=Color(0xFF8294A3),fontSize=15.sp,fontWeight=FontWeight.Bold)
             }
-            Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                Text(eyebrow,color=accent.copy(alpha=.92f),fontSize=8.sp,fontWeight=FontWeight.Bold,letterSpacing=1.25.sp)
-                Text(title,color=Color(0xFFF4F7FA),fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=.25.sp,lineHeight=17.sp)
-                Text(subtitle,color=Color(0xFF9EADBA),fontSize=9.sp,lineHeight=13.sp)
-            }
-            Box(Modifier.fillMaxWidth().height(3.dp).background(Color(0xFF263542),RoundedCornerShape(3.dp))) {
-                Box(Modifier.fillMaxWidth(.28f).height(3.dp).background(accent,RoundedCornerShape(3.dp)))
+        } else {
+            Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.SpaceBetween) {
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.Top) {
+                    Box(Modifier.size(38.dp).background(accent.copy(alpha=.14f),RoundedCornerShape(11.dp)).border(1.dp,accent.copy(alpha=.38f),RoundedCornerShape(11.dp)),contentAlignment=Alignment.Center) {
+                        Text(glyph,color=accent,fontSize=20.sp,fontWeight=FontWeight.Bold)
+                    }
+                    Text("↗",color=Color(0xFF8294A3),fontSize=17.sp,fontWeight=FontWeight.Bold)
+                }
+                Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                    Text(eyebrow,color=accent.copy(alpha=.92f),fontSize=8.sp,fontWeight=FontWeight.Bold,letterSpacing=1.25.sp)
+                    Text(title,color=Color(0xFFF4F7FA),fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=.25.sp,lineHeight=17.sp,maxLines=2)
+                    Text(subtitle,color=Color(0xFF9EADBA),fontSize=9.sp,lineHeight=13.sp,maxLines=2)
+                }
+                Box(Modifier.fillMaxWidth().height(3.dp).background(Color(0xFF263542),RoundedCornerShape(3.dp))) {
+                    Box(Modifier.fillMaxWidth(.28f).height(3.dp).background(accent,RoundedCornerShape(3.dp)))
+                }
             }
         }
     }
