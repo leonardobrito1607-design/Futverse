@@ -126,6 +126,8 @@ assert.match(activity, /showNativeCareerMenu/);
 const backMenuMethod = activity.slice(activity.indexOf('private void showNativeCareerMenu()'), activity.indexOf('private void runLegacyShellAction(', activity.indexOf('private void showNativeCareerMenu()')));
 assert.match(backMenuMethod, /nativeShell\.showLauncher\(\)/, 'Back from the native dashboard must switch the visible Compose screen to the launcher');
 assert.match(backMenuMethod, /nativeShell\.bringToFront\(\)/, 'Launcher must be brought above the hidden WebView');
+assert.match(backMenuMethod, /current\\.setAlpha\\(0f\\)/, 'The WebView must remain hidden behind the native launcher');
+assert.doesNotMatch(backMenuMethod, /evaluateJavascript/, 'Back must not navigate the hidden WebView and re-open the career dashboard');
 
 assert.match(activity, /OnBackPressedDispatcher/);
 assert.match(activity, /import androidx\.activity\.OnBackPressedCallback;/);
