@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "dataset": "Official CBF Campeonato Brasileiro Série A 2027 participants",
+  "researchedAt": "2026-12-27",
+  "sourceId": "cbf-brasileirao-a-2027-participating-clubs",
+  "sourceUrl": "https://www.cbf.com.br/futebol-brasileiro/times/campeonato-brasileiro/serie-a/2027",
+  "sourceType": "official_participant_club_list",
+  "count": 20,
+  "note": "Official name and UF as listed by CBF. Canonical Futverse IDs are intentionally null pending safe reconciliation. This dataset is about competition participation, not player rosters or current club branding.",
+  "participants": [
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Athletico Paranaense",
+      "stateFederationCode": "PR",
+      "positionInOfficialList": 1,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Atlético Mineiro",
+      "stateFederationCode": "MG",
+      "positionInOfficialList": 2,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Bahia",
+      "stateFederationCode": "BA",
+      "positionInOfficialList": 3,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Corinthians",
+      "stateFederationCode": "SP",
+      "positionInOfficialList": 4,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Coritiba SAF",
+      "stateFederationCode": "PR",
+      "positionInOfficialList": 5,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Cruzeiro",
+      "stateFederationCode": "MG",
+      "positionInOfficialList": 6,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Flamengo",
+      "stateFederationCode": "RJ",
+      "positionInOfficialList": 7,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Fluminense",
+      "stateFederationCode": "RJ",
+      "positionInOfficialList": 8,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Fortaleza SAF",
+      "stateFederationCode": "CE",
+      "positionInOfficialList": 9,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Grêmio",
+      "stateFederationCode": "RS",
+      "positionInOfficialList": 10,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Juventude",
+      "stateFederationCode": "RS",
+      "positionInOfficialList": 11,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Mirassol",
+      "stateFederationCode": "SP",
+      "positionInOfficialList": 12,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Novorizontino",
+      "stateFederationCode": "SP",
+      "positionInOfficialList": 13,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Palmeiras",
+      "stateFederationCode": "SP",
+      "positionInOfficialList": 14,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Red Bull Bragantino",
+      "stateFederationCode": "SP",
+      "positionInOfficialList": 15,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Santos FC",
+      "stateFederationCode": "SP",
+      "positionInOfficialList": 16,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "São Paulo",
+      "stateFederationCode": "SP",
+      "positionInOfficialList": 17,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Vasco da Gama SAF",
+      "stateFederationCode": "RJ",
+      "positionInOfficialList": 18,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Vila Nova",
+      "stateFederationCode": "GO",
+      "positionInOfficialList": 19,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    },
+    {
+      "competitionId": "brasileirao-serie-a-2027",
+      "season": 2027,
+      "officialName": "Vitória",
+      "stateFederationCode": "BA",
+      "positionInOfficialList": 20,
+      "canonicalClubId": null,
+      "mappingStatus": "pending_canonical_id_reconciliation",
+      "sourceId": "cbf-brasileirao-a-2027-participating-clubs"
+    }
+  ]
+}
