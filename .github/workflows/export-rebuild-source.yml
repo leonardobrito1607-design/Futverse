@@ -12,6 +12,7 @@ on:
       - 'scripts/apply-native-compose-foundation.py'
       - 'patches/native-design-system/NativeDesignSystem.kt'
       - 'tests/native-design-system.test.cjs'
+      - 'tests/native-presentation-boundary.test.cjs'
       - 'scripts/apply-native-save-inventory-ui.py'
       - 'tests/native-save-inventory-ui.test.cjs'
       - 'scripts/apply-native-shell-integration.py'
@@ -180,6 +181,8 @@ jobs:
           node "$PROJECT/tests/native-competition-table.test.cjs" "$PROJECT"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-game-ui-polish.py"
           python3 "$GITHUB_WORKSPACE/scripts/apply-native-game-ui-polish.py" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/native-presentation-boundary.test.cjs" "$PROJECT/tests/native-presentation-boundary.test.cjs"
+          node "$PROJECT/tests/native-presentation-boundary.test.cjs" "$PROJECT"
           cp "$GITHUB_WORKSPACE/tests/native-game-ui-polish.test.cjs" "$PROJECT/tests/native-game-ui-polish.test.cjs"
           node "$PROJECT/tests/native-game-ui-polish.test.cjs" "$PROJECT"
           cp "$GITHUB_WORKSPACE/tests/android-platform-validation.test.cjs" "$PROJECT/tests/android-platform-validation.test.cjs"
