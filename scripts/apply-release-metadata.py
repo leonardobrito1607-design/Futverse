@@ -140,7 +140,16 @@ replace_once(root / "tests" / "core-regression.test.cjs",
              "assert.equal(api.getInterfaceDiagnostics().appVersion,'1.5.0');",
              "assert.equal(api.getInterfaceDiagnostics().appVersion,'1.0 Alpha');",
              "core regression appVersion expectation")
-replace_once(root / "pwa" / "service-worker.js", "const CACHE_NAME = 'futverse-pwa-v12';",
-             "const CACHE_NAME = 'futverse-pwa-v13';", "PWA service-worker cache version")
+service_worker = root / "pwa" / "service-worker.js"
+service_source = service_worker.read_text(encoding="utf-8")
+import re
+cache_match = re.search(r"const CACHE_NAME = 'futverse-pwa-v(\\d+)';", service_source)
+if not cache_match:
+    raise SystemExit("PWA service-worker cache name is missing or malformed")
+current_cache = int(cache_match.group(1))
+target_cache = max(current_cache, 14)
+if target_cache != current_cache:
+    service_source = service_source[:cache_match.start(1)] + str(target_cache) + service_source[cache_match.end(1):]
+    service_worker.write_text(service_source, encoding="utf-8")
 
 print("Release metadata synchronized: engine V17.0.0, Android package 1.0 Alpha/code 10, save format 19.")
