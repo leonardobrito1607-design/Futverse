@@ -15,6 +15,7 @@ function audit(label){
  for(const club of clubs){
   const roster=world.players.filter(p=>p.club===club&&p.status!=='free_agent'&&Number(p.age)<=35);
   minSquad=Math.min(minSquad,roster.length);maxSquad=Math.max(maxSquad,roster.length);
+  assert.ok(roster.length<=26,label+': every club must respect the global 26-player squad ceiling');
   for(const [position,target] of Object.entries(required)){
    const count=roster.filter(p=>p.position===position).length;
    if(count<target) failures.push({club,position,expectedAtLeast:target,actual:count});
@@ -32,6 +33,7 @@ for(let season=0;season<200;season++){
  if((season+1)%25===0) audit('after '+(season+1)+' seasons');
 }
 const finalAudit=audit('after 200 seasons');
+assert.equal(Engine.diagnostics(state,competitions).clubsOverSquadLimit,0,'diagnostics must report no club above the global squad limit');
 assert.equal(world.clubs.length,120);
 assert.equal(Object.keys(world.managers).length,120);
 assert.equal(Engine.diagnostics(state,competitions).squadCoveragePercent,100);
@@ -39,4 +41,4 @@ assert.equal(new Set(world.players.map(p=>p.id)).size,world.players.length);
 const packed=Engine.compact(world),restored=Engine.hydrate(JSON.parse(JSON.stringify(packed)));
 assert.equal(restored.players.length,world.players.length);
 assert.deepEqual(restored.players[0],world.players[0]);
-console.log(JSON.stringify({ok:true,clubs:120,seasons:200,positionalCoverage:'100%',squadCoverage:'100%',minSquad:finalAudit.minSquad,maxSquad:finalAudit.maxSquad,players:world.players.length,transfers:world.totals.transfers,retirements:world.totals.retirements,saveRoundTrip:'PASS'},null,2));
+console.log(JSON.stringify({ok:true,clubs:120,seasons:200,positionalCoverage:'100%',globalSquadLimit:26,squadCeiling:'PASS',squadCoverage:'100%',minSquad:finalAudit.minSquad,maxSquad:finalAudit.maxSquad,players:world.players.length,transfers:world.totals.transfers,retirements:world.totals.retirements,saveRoundTrip:'PASS'},null,2));
