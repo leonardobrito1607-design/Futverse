@@ -16,7 +16,13 @@ for (const item of items) {
   assert.ok(item.competitionId && item.competitionName && item.state && item.division, 'required competition identity missing');
   assert.equal(item.season, 2027, item.competitionId + ': wrong season');
   assert.ok(item.federationLogo && item.competitionEmblem, item.competitionId + ': logo fields missing');
-  assert.equal(item.federationLogo.status, 'not_separately_audited', item.competitionId + ': federation identity must not be silently treated as a tournament emblem');
+  if (item.federationLogo.status === 'not_separately_audited') {
+    assert.equal(item.federationLogo.assetUrl, null, item.competitionId + ': unaudited federation logo cannot have an approved asset');
+  } else {
+    assert.ok(item.federationLogo.sourceUrl, item.competitionId + ': federation logo needs an official source');
+    assert.ok(item.federationLogo.assetFolderUrl || item.federationLogo.assetUrl, item.competitionId + ': federation logo source needs a published asset location');
+  }
+  assert.notEqual(item.federationLogo.assetUrl, item.competitionEmblem.assetUrl, item.competitionId + ': federation logo cannot be reused as competition emblem without explicit proof');
   assert.equal(item.competitionEmblem.visuallyVerified, false, item.competitionId + ': unreviewed asset cannot be marked visually verified');
   assert.equal(item.competitionEmblem.licenseStatus, 'unknown', item.competitionId + ': rights must remain unknown until reviewed');
   assert.equal(item.competitionEmblem.sha256, null, item.competitionId + ': checksum must remain null until the exact asset is downloaded and hashed');
