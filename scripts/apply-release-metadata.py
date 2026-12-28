@@ -155,6 +155,10 @@ html.write_text(source, encoding="utf-8")
 
 replace_once(root / "pwa" / "manifest.webmanifest", '"version": "1.5.0"',
              '"version": "1.0.0-alpha"', "PWA manifest version")
+native_manifest = root / "android" / "app" / "src" / "main" / "assets" / "manifest.webmanifest"
+if native_manifest.is_file():
+    replace_once(native_manifest, '"version": "1.5.0"',
+                 '"version": "1.0.0-alpha"', "Android embedded PWA manifest version")
 replace_once(root / "tests" / "core-regression.test.cjs",
              "assert.equal(api.getInterfaceDiagnostics().appVersion,'1.5.0');",
              "assert.equal(api.getInterfaceDiagnostics().appVersion,'1.0 Alpha');",
