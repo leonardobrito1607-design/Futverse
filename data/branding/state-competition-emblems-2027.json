@@ -117,7 +117,7 @@
       "state": "RS",
       "division": "Série A",
       "season": 2027,
-      "federation": null,
+      "federation": "Federação Gaúcha de Futebol",
       "federationLogo": {
         "status": "not_separately_audited",
         "assetUrl": null,
@@ -125,18 +125,20 @@
         "licenseStatus": "unknown"
       },
       "competitionEmblem": {
-        "status": "official_asset_zip_not_png",
+        "status": "official_2027_identity_in_fgf_download_portal_and_rec_pdf",
         "assetUrl": null,
-        "sourceUrl": null,
+        "sourceUrl": "https://www.fgf.com.br/marcas/",
         "format": "unverified",
         "visuallyVerified": false,
-        "currentFor2027": false,
+        "currentFor2027": true,
         "licenseStatus": "unknown",
         "sha256": null,
-        "seasonValidity": "unknown",
+        "seasonValidity": "2027",
         "sourceFormatHint": "zip",
-        "evidenceUrl": null,
-        "publisher": null
+        "evidenceUrl": "https://public.fgf.com.br/drive/f/bfa237a23e118cb0e27e67b789c1668952cd65f2a08aa3946ab400846dccb726/Gaucha-o-2027---Regulamento-Especi-fico-REC-.pdf",
+        "publisher": "Federação Gaúcha de Futebol",
+        "assetPackageUrl": "https://www.fgf.com.br/marcas/download?arquivo=GAUCHAO-2027-LOGO-VETOR-E-PNG.zip",
+        "notes": "A página oficial Marcas da FGF disponibiliza o pacote 'Gauchão' em ZIP (4,0 MB); o REC oficial 2027 mostra a marca Gauchão na capa. A FGF anunciou o naming Gauchão Sicredi para 2027. O pacote ainda não foi baixado e inspecionado; arquivo interno, correspondência visual exata e direitos de redistribuição permanecem sem validação."
       },
       "verificationStatus": "pending_primary_source_and_visual_review",
       "accessedAt": "2026-12-28",
@@ -148,7 +150,7 @@
       "state": "PR",
       "division": "1ª Divisão",
       "season": 2027,
-      "federation": null,
+      "federation": "Federação Paranaense de Futebol",
       "federationLogo": {
         "status": "not_separately_audited",
         "assetUrl": null,
@@ -156,18 +158,19 @@
         "licenseStatus": "unknown"
       },
       "competitionEmblem": {
-        "status": "no_official_png_confirmed",
+        "status": "official_2027_competition_document_cover_only_no_separate_emblem_confirmed",
         "assetUrl": null,
-        "sourceUrl": null,
+        "sourceUrl": "https://federacaopr.sfo3.digitaloceanspaces.com/wp-content/uploads/2026/11/24204044/REC_Paranaense_2027-1.pdf",
         "format": "unverified",
         "visuallyVerified": false,
-        "currentFor2027": false,
+        "currentFor2027": true,
         "licenseStatus": "unknown",
         "sha256": null,
-        "seasonValidity": "unknown",
-        "sourceFormatHint": "unknown",
-        "evidenceUrl": null,
-        "publisher": null
+        "seasonValidity": "2027",
+        "sourceFormatHint": "pdf",
+        "evidenceUrl": "https://federacaopr.com.br/competicoes/documentos/",
+        "publisher": "Federação Paranaense de Futebol",
+        "notes": "O REC oficial 2027 apresenta capa da competição com o brasão institucional da FPF e o título PARANAENSE 2027. Isso comprova a identidade oficial do documento/temporada, mas não demonstra a existência de um emblema autônomo da competição; o brasão FPF não deve ser usado automaticamente como escudo do torneio."
       },
       "verificationStatus": "pending_primary_source_and_visual_review",
       "accessedAt": "2026-12-28",
