@@ -41,6 +41,12 @@ if "private FrameLayout appRoot;" not in source:
 
 old_content = "            setContentView(next);\n            applyImmersiveMode();"
 new_content = """            appRoot = new FrameLayout(this);
+            // Keep the legacy WebView alive only as a hidden engine/data bridge.
+            // The native Compose shell is the sole visible presentation from the first frame.
+            next.setAlpha(0f);
+            next.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            next.setFocusable(false);
+            next.setClickable(false);
             appRoot.addView(next, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             nativeShell = new NativeShellHostView(this, new NativeShellActions() {
                 @Override public void onPlay() { inspectLegacySaves((inventory, error) -> {
@@ -56,7 +62,8 @@ new_content = """            appRoot = new FrameLayout(this);
                 @Override public void onOpenSave(String id) { runLegacyShellAction("openSave", id); }
                 @Override public void onCreateCareer() { runLegacyShellAction("createCareer", null); }
             });
-            nativeShell.setVisibility(View.GONE);
+            nativeShell.setVisibility(View.VISIBLE);
+            nativeShell.showLauncher();
             appRoot.addView(nativeShell, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             setContentView(appRoot);
             applyImmersiveMode();"""
@@ -68,10 +75,14 @@ if "view.setAlpha(0f); nativeShell.showLauncher();" not in source:
     anchor = '                        Log.i(TAG, "FUTVERSE_WEB_READY: launcher/simulator DOM rendered successfully.");'
     ready = anchor + """
                         if (nativeShell != null && appRoot != null) {
+                            // Never reveal the legacy document during startup. It may still
+                            // execute the simulation and publish snapshots to the native UI.
+                            view.setAlpha(0f);
+                            view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+                            nativeShell.setVisibility(View.VISIBLE);
                             view.evaluateJavascript("document.body.classList.contains('launcher-active')", launcherStateResult -> {
                                 if (nativeShell == null || appRoot == null || view != webView) return;
-                                if ("true".equals(launcherStateResult)) { view.setAlpha(0f); nativeShell.showLauncher(); }
-                                else { nativeShell.setVisibility(View.GONE); view.setAlpha(1f); }
+                                if ("true".equals(launcherStateResult)) nativeShell.showLauncher();
                             });
                         }"""
     if source.count(anchor) != 1: raise SystemExit("Unrecognized JavaScript-ready callback")
@@ -88,8 +99,8 @@ if "private void runLegacyShellAction(" not in source:
     methods = r'''    private void runLegacyShellAction(String action, String id) {
         WebView current = webView;
         if (current == null || !pageReady) return;
-        if (nativeShell != null) nativeShell.setVisibility(View.GONE);
-        current.setAlpha(1f);
+        if (nativeShell != null) nativeShell.setVisibility(View.VISIBLE);
+        current.setAlpha(0f);
         String argument = id == null ? "" : org.json.JSONObject.quote(id);
         current.evaluateJavascript("(function(){var s=window.FutverseShell;if(!s||typeof s[" + org.json.JSONObject.quote(action) + "]!=='function')return false;return s[" + org.json.JSONObject.quote(action) + "](" + argument + ");})()", result -> {
             if ("false".equals(result)) Toast.makeText(this, "Não foi possível abrir essa carreira.", Toast.LENGTH_LONG).show();
@@ -99,8 +110,8 @@ if "private void runLegacyShellAction(" not in source:
     private void showLegacyMenuAction(String action) {
         WebView current = webView;
         if (current == null || !pageReady) return;
-        if (nativeShell != null) nativeShell.setVisibility(View.GONE);
-        current.setAlpha(1f);
+        if (nativeShell != null) nativeShell.setVisibility(View.VISIBLE);
+        current.setAlpha(0f);
         current.evaluateJavascript("(function(){var b=document.querySelector('[data-fv=\\\"" + action + "\\\"]');if(b)b.click();})()", null);
     }
 
