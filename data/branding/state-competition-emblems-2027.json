@@ -1,0 +1,831 @@
+{
+  "schemaVersion": 1,
+  "registryId": "futverse.state-competition-emblems",
+  "season": 2027,
+  "generatedFrom": {
+    "source": "reconstructed V16.1.1 project",
+    "auditScript": "scripts/audit-crest-assets.cjs",
+    "auditRun": "GitHub Actions run 52314050716",
+    "auditedAt": "2026-12-28",
+    "scope": "Static configuration inventory only; no remote image was downloaded or visually verified."
+  },
+  "policy": {
+    "federationLogoIsNotCompetitionEmblem": true,
+    "configuredUrlDoesNotProveVisualMatch": true,
+    "publicUrlDoesNotGrantRedistributionRights": true,
+    "placeholdersAreOfficial": false,
+    "unknownsMustRemainNull": true
+  },
+  "competitions": [
+    {
+      "competitionId": "state_sp",
+      "competitionName": "Campeonato Paulista Série A1",
+      "state": "SP",
+      "division": "A1",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_png_2027_restricted_use",
+        "assetUrl": "https://upload.wikimedia.org/wikipedia/pt/6/6b/Paulist%C3%A3o_Sil.png",
+        "sourceUrl": null,
+        "format": "png_suffix_unverified",
+        "visuallyVerified": false,
+        "currentFor2027": true,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Rights/reuse restrictions require permission review before bundling."
+    },
+    {
+      "competitionId": "state_rj",
+      "competitionName": "Campeonato Carioca",
+      "state": "RJ",
+      "division": "A1",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_logo_pdf_not_png",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_mg",
+      "competitionName": "Campeonato Mineiro Módulo I",
+      "state": "MG",
+      "division": "Módulo I",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_png_2025_user_supplied",
+        "assetUrl": "https://upload.wikimedia.org/wikipedia/pt/0/0d/Mineiro_2025_logo.png",
+        "sourceUrl": null,
+        "format": "png_suffix_unverified",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Configured reference is from an earlier season; do not label as the 2027 identity."
+    },
+    {
+      "competitionId": "state_rs",
+      "competitionName": "Campeonato Gaúcho",
+      "state": "RS",
+      "division": "Série A",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_asset_zip_not_png",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_pr",
+      "competitionName": "Campeonato Paranaense",
+      "state": "PR",
+      "division": "1ª Divisão",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "no_official_png_confirmed",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_sc",
+      "competitionName": "Campeonato Catarinense Série A",
+      "state": "SC",
+      "division": "Série A",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_asset_not_png",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_ba",
+      "competitionName": "Campeonato Baiano",
+      "state": "BA",
+      "division": "Série A",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_mark_inside_pdf_not_png",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_go",
+      "competitionName": "Campeonato Goiano",
+      "state": "GO",
+      "division": "1ª Divisão",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_artwork_not_verified_as_logo",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_ce",
+      "competitionName": "Campeonato Cearense",
+      "state": "CE",
+      "division": "Série A",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "png_with_unwanted_sponsor_branding",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Candidate artwork includes sponsor branding and is not accepted as a clean competition emblem."
+    },
+    {
+      "competitionId": "state_pe",
+      "competitionName": "Campeonato Pernambucano",
+      "state": "PE",
+      "division": "Série A1",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_logo_pdf_not_png",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_pa",
+      "competitionName": "Campeonato Paraense",
+      "state": "PA",
+      "division": "Série A",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_asset_not_png",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_al",
+      "competitionName": "Campeonato Alagoano",
+      "state": "AL",
+      "division": "Série A",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_png_2027_cc_by_sa",
+        "assetUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Alagoano2027.png",
+        "sourceUrl": null,
+        "format": "png_suffix_unverified",
+        "visuallyVerified": false,
+        "currentFor2027": true,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_mt",
+      "competitionName": "Campeonato Mato-Grossense",
+      "state": "MT",
+      "division": "1ª Divisão",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "no_official_png_confirmed",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_am",
+      "competitionName": "Campeonato Amazonense",
+      "state": "AM",
+      "division": "Série A",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_asset_not_png",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_se",
+      "competitionName": "Campeonato Sergipano",
+      "state": "SE",
+      "division": "Série A1",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "no_official_png_confirmed",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_pb",
+      "competitionName": "Campeonato Paraibano",
+      "state": "PB",
+      "division": "1ª Divisão",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_png_2027_commons_pd_textlogo",
+        "assetUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Logo_do_Campeonato_Paraibano_%282027-%29.png",
+        "sourceUrl": null,
+        "format": "png_suffix_unverified",
+        "visuallyVerified": false,
+        "currentFor2027": true,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_ma",
+      "competitionName": "Campeonato Maranhense",
+      "state": "MA",
+      "division": "Série A",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "no_official_png_confirmed",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_rn",
+      "competitionName": "Campeonato Potiguar",
+      "state": "RN",
+      "division": "1ª Divisão",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_logo_in_pdf_not_png",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_df",
+      "competitionName": "Campeonato Brasiliense",
+      "state": "DF",
+      "division": "1ª Divisão",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_asset_not_png",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_pi",
+      "competitionName": "Campeonato Piauiense",
+      "state": "PI",
+      "division": "Série A",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_artwork_not_logo_png",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_es",
+      "competitionName": "Campeonato Capixaba",
+      "state": "ES",
+      "division": "Série A",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_png_2025_fes",
+        "assetUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Logotipo_Capixab%C3%A3o.png",
+        "sourceUrl": null,
+        "format": "png_suffix_unverified",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Configured reference is from an earlier season; do not label as the 2027 identity."
+    },
+    {
+      "competitionId": "state_ac",
+      "competitionName": "Campeonato Acreano",
+      "state": "AC",
+      "division": "1ª Divisão",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "no_official_png_confirmed",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_to",
+      "competitionName": "Campeonato Tocantinense",
+      "state": "TO",
+      "division": "1ª Divisão",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_asset_webp_not_png",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_ro",
+      "competitionName": "Campeonato Rondoniense",
+      "state": "RO",
+      "division": "1ª Divisão",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "no_official_png_confirmed",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_rr",
+      "competitionName": "Campeonato Roraimense",
+      "state": "RR",
+      "division": "1ª Divisão",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "federation_logo_not_competition",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Existing reference concerns the federation identity, not a verified tournament emblem."
+    },
+    {
+      "competitionId": "state_ms",
+      "competitionName": "Campeonato Sul-Mato-Grossense",
+      "state": "MS",
+      "division": "Série A",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "official_png_2026_cc0",
+        "assetUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Logomarca_S%C3%A9rie_A_2026.png",
+        "sourceUrl": null,
+        "format": "png_suffix_unverified",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Configured reference is from an earlier season; do not label as the 2027 identity."
+    },
+    {
+      "competitionId": "state_ap",
+      "competitionName": "Campeonato Amapaense",
+      "state": "AP",
+      "division": "1ª Divisão",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "federation_logo_not_competition",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Existing reference concerns the federation identity, not a verified tournament emblem."
+    },
+    {
+      "competitionId": "state_sp2",
+      "competitionName": "Campeonato Paulista Série A2 2027",
+      "state": "SP",
+      "division": "A2",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "no_separate_png_confirmed",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_sp3",
+      "competitionName": "Campeonato Paulista Série A3 2027",
+      "state": "SP",
+      "division": "A3",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "no_separate_png_confirmed",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    },
+    {
+      "competitionId": "state_sp4",
+      "competitionName": "Campeonato Paulista Série A4 2027",
+      "state": "SP",
+      "division": "A4",
+      "season": 2027,
+      "federation": null,
+      "federationLogo": {
+        "status": "not_separately_audited",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "licenseStatus": "unknown"
+      },
+      "competitionEmblem": {
+        "status": "no_separate_png_confirmed",
+        "assetUrl": null,
+        "sourceUrl": null,
+        "format": "not_confirmed",
+        "visuallyVerified": false,
+        "currentFor2027": false,
+        "licenseStatus": "unknown",
+        "sha256": null
+      },
+      "verificationStatus": "pending_primary_source_and_visual_review",
+      "accessedAt": "2026-12-28",
+      "notes": "Static audit status only; verify primary source, actual file, visual match and rights before integration."
+    }
+  ]
+}
