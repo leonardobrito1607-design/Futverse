@@ -71,3 +71,33 @@ No personal career save, private account data, token or secret was read or used.
 - Automated test suite run against generated Android source: **not yet**.
 - APK rebuilt or installed: **not yet**.
 - Full UI migration: **not complete**.
+
+
+## 8. Shared native design-system foundation added
+
+A reusable Compose design-system source was added at
+`patches/native-design-system/NativeDesignSystem.kt` and is copied into the
+reconstructed Android project by the CI workflow after the Compose foundation
+is installed.
+
+The foundation defines semantic colors for backgrounds, surfaces, borders,
+primary/secondary text, accent, positive, warning, negative, informational and
+disabled states. It also centralizes landscape page spacing, component gaps,
+radii, touch-target minimums and type sizes.
+
+Reusable primitives currently included:
+- `FutversePageSurface`
+- `FutverseSectionHeading`
+- `FutversePanel`
+- `FutverseStatusTag`
+- `FutverseMetric`
+- `FutversePrimaryButton`
+
+A source-contract test verifies that the tokens and reusable primitives are
+present, that the primary button respects the minimum touch target, and that
+text components provide bounded overflow behavior. This is a foundation, not
+a claim that every existing screen has already been migrated to the tokens.
+
+The workflow now installs the design-system source and runs its focused test
+during reconstruction. The change is isolated to
+`design/futverse-interface-rebuild-native`; no release branch is modified.
