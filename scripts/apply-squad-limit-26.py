@@ -102,7 +102,7 @@ new_ensure = """  function ensureSquads(world, state, competitions, season, regi
     return added;
   }
 """
-s=s.slice(0,start)+new_ensure+s.slice(end);
+s=s[:start]+new_ensure+s[end:];
 once("""  function activeSquad(world, club) {
     if (!world || typeof world !== 'object') return [];
     let index=squadIndexCache.get(world);
