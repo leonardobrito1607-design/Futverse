@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),root=process.argv[2]||'.';
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const version=read('VERSION.txt'),readme=read('README.md'),leia=read('LEIA-ME-PTBR.txt');
-const html=read('pwa/index.html'),manifest=JSON.parse(read('pwa/manifest.webmanifest'));
+const html=read('pwa/index.html'),manifest=JSON.parse(read('pwa/manifest.webmanifest')),nativeManifest=JSON.parse(read('android/app/src/main/assets/manifest.webmanifest'));
 const gradle=read('android/app/build.gradle.kts'),core=read('tests/core-regression.test.cjs');
 const sw=read('pwa/service-worker.js');
 const checks=[
@@ -10,7 +10,7 @@ const checks=[
  ['save format retained',version.includes('Save format 19')],
  ['visible package label synchronized',html.includes('APP 1.0 ALPHA</div>')&&!html.includes('APP 1.5.0</div>')],
  ['diagnostic package version synchronized',html.includes("appVersion:'1.0 Alpha'")&&core.includes("getInterfaceDiagnostics().appVersion,'1.0 Alpha'")],
- ['PWA manifest version synchronized',manifest.version==='1.0.0-alpha'],
+ ['PWA manifest version synchronized',manifest.version==='1.0.0-alpha'&&nativeManifest.version==='1.0.0-alpha'],
  ['PWA cache key advanced',sw.includes("const CACHE_NAME = 'futverse-pwa-v14';")],
  ['README describes mixed Compose/WebView architecture',readme.includes('Jetpack Compose')&&readme.includes('WebView/PWA')&&readme.includes('migração integral')],
  ['README avoids offline guarantee',readme.includes('não foi certificado')&&!/PWA offline\./i.test(readme.slice(0,400))],
