@@ -24,6 +24,25 @@ def replace_once(path: Path, old: str, new: str, label: str):
     encoding="utf-8"
 )
 
+# Preserve the pre-existing technical documentation as a historical reference
+# before replacing current release instructions. Never overwrite an existing archive.
+history = root / "docs" / "historical"
+history.mkdir(parents=True, exist_ok=True)
+for source_name, archive_name in [
+    ("README.md", "README-V16.1.1-HISTORICAL.md"),
+    ("LEIA-ME-PTBR.txt", "LEIA-ME-V16.1.1-HISTORICAL.txt"),
+]:
+    source_path = root / source_name
+    archive_path = history / archive_name
+    if not archive_path.exists():
+        original = source_path.read_text(encoding="utf-8")
+        archive_path.write_text(
+            "HISTORICAL REFERENCE — NOT CURRENT RELEASE INSTRUCTIONS. "
+            "Some version and coverage statements below were superseded by the current README.\n\n"
+            + original,
+            encoding="utf-8"
+        )
+
 readme = """# Futverse V17.0.0 — candidato Android
 
 **Identidade do pacote:** com.futverse.app · 1.0 Alpha · versionCode 10  
