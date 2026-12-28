@@ -112,6 +112,6 @@ assert.match(activity, /onJsConfirm\(WebView view/);
 assert.match(activity, /result\.confirm\(\)/);
 assert.match(activity, /result\.cancel\(\)/);
 assert.match(activity, /showNativeCareerMenu/);
-assert.ok(activity.includes('api.snapshot()'));
+assert.ok(activity.includes("api.action('simulate-all',null)"), 'native dashboard action must reach the simulator command API');
 assert.match(activity, /FutverseNativeCareer/);
 console.log('Native career dashboard contract, live-data mapping and action integration tests passed.');
