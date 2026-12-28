@@ -130,8 +130,9 @@ new_engine='''  function getSquadBreakdown(state, club) {
     if(!state.competitionRegistrations || typeof state.competitionRegistrations!=='object' || Number(state.competitionRegistrations.__season)!==(Number(state.season)||0))state.competitionRegistrations={__season:Number(state.season)||0};
     const key=JSON.stringify([Number(state.season)||0,String(competitionId),String(club)]);
     let entry=state.competitionRegistrations[key];
-    if(!entry || !Array.isArray(entry.playerIds)){
-      const competition=registrationCompetition(competitions,competitionId);
+    const competition=registrationCompetition(competitions,competitionId);
+    const needsListMigration=Array.isArray(competition?.registrationLists)&&(!entry?.listAssignments||Object.keys(entry.listAssignments).length!==(entry.playerIds||[]).length);
+    if(!entry || !Array.isArray(entry.playerIds) || needsListMigration){
       const selected=selectCompetitionRegistration(world,club,competition,Number(state.season)||0);
       const players=selected.players;
       entry={season:Number(state.season)||0,competitionId:String(competitionId),club:String(club),limit,playerIds:players.map(p=>String(p.id)),listAssignments:selected.listAssignments,registeredAtMatchSequence:Number(world.matchSequence)||0};
