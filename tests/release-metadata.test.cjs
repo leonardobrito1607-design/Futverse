@@ -17,7 +17,9 @@ const checks=[
  ['real roster coverage accurately disclosed',readme.includes('172 observações')&&readme.includes('não há cobertura global de elencos reais verificada')],
  ['club inventory aliases explicitly disclosed',readme.includes('1.645 nomes')&&readme.includes('1.643')&&readme.includes('2 grupos de aliases')],
  ['PT-BR readme warns about debug signing and backup',leia.includes('assinaturas diferentes')&&leia.includes('backup JSON')],
- ['native package and data lineage are not conflated',readme.includes('V17.0.0')&&readme.includes('1.0 Alpha')&&leia.includes('versionCode: 10')]
+ ['native package and data lineage are not conflated',readme.includes('V17.0.0')&&readme.includes('1.0 Alpha')&&leia.includes('versionCode: 10')],
+ ['old README preserved as historical reference',fs.existsSync(path.join(root,'docs/historical/README-V16.1.1-HISTORICAL.md'))&&read('docs/historical/README-V16.1.1-HISTORICAL.md').includes('127/128')&&read('docs/historical/README-V16.1.1-HISTORICAL.md').includes('5 MiB')],
+ ['old PT-BR readme preserved as historical reference',fs.existsSync(path.join(root,'docs/historical/LEIA-ME-V16.1.1-HISTORICAL.txt'))&&read('docs/historical/LEIA-ME-V16.1.1-HISTORICAL.txt').includes('V16.1.1')&&read('docs/historical/LEIA-ME-V16.1.1-HISTORICAL.txt').includes('1.4.2')]
 ];
 let failed=0;
 for(const [label,ok] of checks){console.log((ok?'PASS ':'FAIL ')+label);if(!ok)failed++;}
