@@ -5,7 +5,8 @@ const clubs=['Aurora FC','Atlântico FC'];
 const competitions=[
  {id:'default_25',name:'Liga Padrão',teams:clubs},
  {id:'custom_18',name:'Copa Especial',teams:clubs,registrationLimit:18},
- {id:'nested_22',name:'Torneio Regional',teams:clubs,rules:{registrationLimit:22}}
+ {id:'nested_22',name:'Torneio Regional',teams:clubs,rules:{registrationLimit:22}},
+ {id:'cbf_50',name:'Campeonato Brasileiro Série A 2027',teams:clubs,registrationLimit:50}
 ];
 const state={season:2027,profiles:{},standings:{},livingWorld:null};
 for(const club of clubs)state.profiles[club]={strength:70,finance:70,management:65,infrastructure:60,academy:65,cash:80,debt:5,crisisLevel:0};
@@ -15,7 +16,7 @@ for(const club of clubs){
  const roster=world.players.filter(p=>p.club===club&&p.status!=='free_agent');
  let index=0;
  const positions=['GOL','ZAG','LAT','VOL','MC','MEI','PE','PD','ATA','ATA','PE','PD','GOL','ZAG','LAT','VOL'];
- while(roster.length<34){
+ while(roster.length<70){
   const position=positions[index%positions.length];
   world.players.push({id:`extra-${club.replace(/\W/g,'')}-${index}`,name:`Reserva ${index}`,club,age:20+(index%10),birthSeason:2000,ageAtBirth:20,position,nationality:'Brasil',overall:45+(index%40),potential:70,value:10,contractYears:2,status:'professional',generated:true,apps:0,goals:0});
   index++;roster.push(world.players[world.players.length-1]);
@@ -24,10 +25,12 @@ for(const club of clubs){
 const a=Engine.competitionRegistration(state,clubs[0],'default_25',competitions);
 const b=Engine.competitionRegistration(state,clubs[0],'custom_18',competitions);
 const c=Engine.competitionRegistration(state,clubs[0],'nested_22',competitions);
+const d=Engine.competitionRegistration(state,clubs[0],'cbf_50',competitions);
 assert.equal(a.limit,25);assert.equal(a.count,25);
 assert.equal(b.limit,18);assert.equal(b.count,18);
 assert.equal(c.limit,22);assert.equal(c.count,22);
-for(const entry of [a,b,c]){
+assert.equal(d.limit,50);assert.equal(d.count,50);
+for(const entry of [a,b,c,d]){
  assert.equal(new Set(entry.players.map(p=>p.id)).size,entry.count,'registration must not duplicate players');
  const count=positions=>entry.players.filter(p=>positions.includes(p.position)).length;
  assert.ok(count(['GOL'])>=1,'registration must preserve goalkeeper coverage');
