@@ -95,7 +95,7 @@ assert.equal(context.FutverseNativeCareer.action('navigate', 'unknown'), false);
 
 assert.match(screen, /fun NativeCareerDashboardScreen/);
 assert.match(screen, /CONTINUAR \/ AVANÇAR/);
-for (const panel of ['GESTÃO DE TEMPORADA','CALENDÁRIO','COMPETIÇÕES','NOTÍCIAS','ESTATÍSTICAS','FORÇA \/ CLASSIFICAÇÃO']) assert.ok(screen.includes(panel), 'missing '+panel);
+for (const panel of ['GESTÃO DE TEMPORADA','CALENDÁRIO','COMPETIÇÕES','NOTÍCIAS','ESTATÍSTICAS','CLASSIFICAÇÃO DE CLUBES']) assert.ok(screen.includes(panel), 'missing '+panel);
 assert.match(screen,/CareerCompetitionPanel/);
 assert.match(screen,/data\.newsPreview/);
 assert.match(screen,/open-detail/);
@@ -108,6 +108,8 @@ assert.match(screen,/data\.competitionPreview/);
 assert.match(screen,/Color\(0xFF25C45A\)/);
 assert.match(screen,/Brush\.linearGradient/);
 assert.match(screen,/RoundedCornerShape\(17\.dp\)/);
+assert.ok(screen.includes('compact=true'),'short panels must use a compact horizontal layout so every label remains visible');
+assert.match(screen,/maxLines=2/);
 assert.ok(screen.includes('weight(.9f)'),'top and bottom panels must be shorter');
 assert.ok(screen.includes('weight(2.2f)'),'middle panels must be taller');
 assert.match(screen,/Button\(onClick=\{onAction\("simulate-all",null\)\}/);
