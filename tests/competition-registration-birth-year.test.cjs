@@ -23,7 +23,7 @@ assert.ok(!listBIds.has(ineligibleOlder.id),'generated player born in 2003 must 
 const birthYear=p=>p.birthYear!=null?Number(p.birthYear):p.yearOfBirth!=null?Number(p.yearOfBirth):(p.dateOfBirth||p.birthDate||p.dob)?Number(String(p.dateOfBirth||p.birthDate||p.dob).slice(0,4)):p.birthSeason!=null&&p.ageAtBirth!=null?Number(p.birthSeason)-Number(p.ageAtBirth):2027-Number(p.age);
 for(const p of cbf.players.filter(x=>cbf.listAssignments[String(x.id)]==='B'))assert.ok(birthYear(p)>=2004,`List B contains ineligible player ${p.id}`);
 const original=Engine.competitionRegistration(state,clubs[0],'default_25',competitions);
-assert.equal(original.count,25);
+assert.equal(original.count,25);\nassert.ok(cbf.count<=26,'competition registrations cannot exceed the 26-player club squad ceiling');
 const departing=original.players[0];
 const lateArrival=makePlayer('late-arrival-next-season',clubs[0],20,99.95,{birthYear:2007});
 world.players.push(lateArrival);
