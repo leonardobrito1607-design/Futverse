@@ -408,7 +408,7 @@ if "onCareerSectionSnapshot(String route" not in a:
         public void onCareerSectionSnapshot(String route, String json) {
             if (route == null || json == null || json.length() > 250000) return;
             if (!("competitions".equals(route) || "calendar".equals(route) || "clubs".equals(route) || "strength".equals(route) || "news".equals(route)
-                    || "competition-detail".equals(route) || "club-detail".equals(route))) return;
+                    || "competition-detail".equals(route) || "club-detail".equals(route) || "statistics".equals(route))) return;
             runOnUiThread(() -> {
                 if (nativeShell == null || webView == null || !pageReady) return;
                 webView.setAlpha(0f);
