@@ -15,7 +15,7 @@ const restore = section('function restoreSaveData(data){', 'function loadStoredD
 const importer = section('function importSaveFile(file){', 'function resetAll(){');
 assert.match(html, /const FORMAT_VERSION\s*=\s*19\s*;/, 'Legacy save format must remain V19');
 assert.match(html, /return \{formatVersion:FORMAT_VERSION,state:snapshot,competitions:clone\(competitions\),savedAt:/, 'Save envelope contract changed');
-assert.match(persist, /if\(preserveExistingSave\)[\s\S]*?return false/, 'Recovery lock must block overwrites');
+assert.match(persist, /if\(preserveExistingSave(?:\|\|global\.__FUTVERSE_STORAGE_WRITE_LOCKED__===true\|\|global\.__FUTVERSE_STORAGE_RESTORE_IN_PROGRESS__===true)?\)\{storageAvailable=false;return false;\}/, 'Recovery and restore locks must block overwrites');
 assert.match(persist, /localStorage\.setItem\(STORAGE_KEY,JSON\.stringify\(serializeSave\(\)\)\)/, 'Persistence must write serialized save');
 assert.match(persist, /catch\(error\)\{storageAvailable=false;return false;\}[\s\S]*?try\{global\.FutverseShell\?\.syncCurrentSave\?\.\(state\);\}[\s\S]*?catch\(error\)\{console\.warn/, 'Metadata failure must not be reported as a failed data commit');
 assert.match(restore, /const previous=\{state,competitions,globalClubDirectoryCache,migrationMessage,storageAvailable\}/, 'Restore must retain rollback references');
