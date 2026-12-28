@@ -44,6 +44,9 @@ on:
       - 'scripts/apply-dynamic-potential.py'
       - 'scripts/apply-dynamic-potential-v3.py'
       - 'tests/dynamic-potential.test.cjs'
+      - 'scripts/apply-season-idempotency-guard.py'
+      - 'tests/living-world-longevity.test.cjs'
+      - 'tests/save-import-safety.test.cjs'
       - 'tests/competitive-balance-calibration.test.cjs'
       - 'tests/competitive-balance-longevity.test.cjs'
   workflow_dispatch:
@@ -132,7 +135,10 @@ jobs:
           cp "$GITHUB_WORKSPACE/tests/dynamic-potential.test.cjs" "$PROJECT/tests/dynamic-potential.test.cjs"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-dynamic-potential-v3.py"
           python3 "$GITHUB_WORKSPACE/scripts/apply-dynamic-potential-v3.py" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-season-idempotency-guard.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-season-idempotency-guard.py" "$PROJECT/living-world-engine.js"
           node "$PROJECT/tests/dynamic-potential.test.cjs"
+          node "$PROJECT/tests/living-world-longevity.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/competitive-balance-calibration.test.cjs" "$PROJECT/tests/competitive-balance-calibration.test.cjs"
           node "$PROJECT/tests/competitive-balance-calibration.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/competitive-balance-longevity.test.cjs" "$PROJECT/tests/competitive-balance-longevity.test.cjs"
@@ -189,6 +195,26 @@ jobs:
           mkdir -p "$PROJECT/pwa" "$PROJECT/android/app/src/main/assets"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/android/app/src/main/assets/v18-ui.css"
+      - name: Final reconstructed-source regression suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          node "$PROJECT/tests/core-regression.test.cjs"
+          node "$PROJECT/tests/living-world-longevity.test.cjs"
+          node "$PROJECT/tests/dynamic-potential.test.cjs"
+          node "$PROJECT/tests/competition-registration.test.cjs"
+          node "$PROJECT/tests/league-match-atomicity.test.cjs" "$PROJECT"
+          node "$PROJECT/tests/save-import-safety.test.cjs"
+          node "$PROJECT/tests/legacy-save-inventory.test.cjs" "$PROJECT/pwa/index.html"
+          node "$PROJECT/tests/native-career-dashboard.test.cjs" "$PROJECT"
+          node "$PROJECT/tests/native-career-sections.test.cjs" "$PROJECT"
+          node "$PROJECT/tests/native-competition-table.test.cjs" "$PROJECT"
+          node "$PROJECT/tests/native-snapshot-restore.test.cjs" "$PROJECT"
+          node "$PROJECT/tests/android-platform-validation.test.cjs" "$PROJECT"
+          node "$PROJECT/tests/native-info-screens.test.cjs" "$PROJECT"
+          node "$PROJECT/tests/native-save-export.test.cjs" "$PROJECT"
+          node "$PROJECT/tests/native-shell-integration.test.cjs" "$PROJECT"
+          echo "FUTVERSE_FINAL_SOURCE_REGRESSION_SUITE_PASSED"
           echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
       - name: Large-world 1,645-club × 20-season stress (120-club × 200-season longevity is tested separately)
         timeout-minutes: 10
