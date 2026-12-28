@@ -50,13 +50,13 @@ new_engine='''  function getSquadBreakdown(state, club) {
     const comp=(competitions||[]).find(item=>item?.id===competitionId);
     const raw=comp?.registrationLimit ?? comp?.maxRegisteredPlayers ?? comp?.rules?.registrationLimit;
     const value=Number(raw);
-    return Number.isInteger(value)&&value>=11&&value<=40?value:25;
+    return Number.isInteger(value)&&value>=11&&value<=50?value:25;
   }
   function selectRegisteredPlayers(world, club, limit=25) {
     const rosterById=new Map(activeSquad(world,club).map(p=>[String(p.id),p]));
     for(const p of (world.players||[]))if(p.club===club&&p.status!=='free_agent'&&p.retired!==true&&p.inactive!==true&&p.id!=null)rosterById.set(String(p.id),p);
     const roster=[...rosterById.values()];
-    const cap=Math.max(11,Math.min(40,Number.isInteger(Number(limit))?Number(limit):25));
+    const cap=Math.max(11,Math.min(50,Number.isInteger(Number(limit))?Number(limit):25));
     if(roster.length<=cap)return roster;
     const goalkeeperQuota=cap>=18?2:1;
     const defenderQuota=Math.max(4,Math.round(cap*.28));
