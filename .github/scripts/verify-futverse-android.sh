@@ -52,6 +52,25 @@ sleep 10
 
 # Capture the real launcher. WebView accessibility dumps are unstable on this
 # low-memory emulator, so navigation is verified with screenshots and process state.
+# A fresh Pixel 6 AVD can surface an Android system ANR dialog for the
+# background Pixel Launcher while Futverse is already visible and responsive.
+# That system dialog intercepts all taps, producing identical screenshots even
+# though the Futverse process remains resumed. Dismiss it with "Wait" before
+# testing the Futverse controls; never close Futverse.
+for attempt in 1 2 3; do
+  if adb shell dumpsys window windows | grep -q 'Application Not Responding: com.google.android.apps.nexuslauncher'; then
+    adb shell input tap 860 670
+    sleep 3
+  else
+    break
+  fi
+done
+adb shell dumpsys window windows > "$DIAG_DIR/windows-before-navigation.txt" 2>&1 || true
+if grep -q 'Application Not Responding: com.google.android.apps.nexuslauncher' "$DIAG_DIR/windows-before-navigation.txt"; then
+  echo "Pixel Launcher ANR dialog remained visible and would intercept Futverse navigation taps."
+  exit 1
+fi
+
 adb shell screencap -p /sdcard/futverse-launcher-clear.png
 adb pull /sdcard/futverse-launcher-clear.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-launcher-clear.png"
