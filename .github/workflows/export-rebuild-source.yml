@@ -200,6 +200,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          PROJECT="${FUTVERSE_PROJECT:?FUTVERSE_PROJECT was not exported by reconstruction step}"
           RESEARCH_SHA='2daae29d34737a74344ce12a396bce4b01b94f23'
           RESEARCH_ROOT="$RUNNER_TEMP/futverse-roster-research"
           mkdir -p "$RESEARCH_ROOT"
