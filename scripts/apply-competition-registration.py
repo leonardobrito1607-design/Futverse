@@ -52,6 +52,39 @@ new_engine='''  function getSquadBreakdown(state, club) {
     const value=Number(raw);
     return Number.isInteger(value)&&value>=11&&value<=50?value:25;
   }
+  function registrationCompetition(competitions, competitionId) {
+    return (competitions||[]).find(item=>item?.id===competitionId)||null;
+  }
+  function playerBirthYear(player, season) {
+    const explicit=Number(player?.birthYear ?? player?.yearOfBirth);
+    if(Number.isInteger(explicit)&&explicit>=1900&&explicit<=season)return explicit;
+    const date=String(player?.dateOfBirth ?? player?.birthDate ?? player?.dob ?? '');
+    const match=date.match(/^(\\d{4})[-/]/);
+    if(match)return Number(match[1]);
+    const age=Number(player?.age);
+    return Number.isFinite(age)&&age>=0&&age<=60?season-Math.floor(age):null;
+  }
+  function selectCompetitionRegistration(world, club, competition, season) {
+    const limit=registrationLimit([competition],competition?.id);
+    const lists=Array.isArray(competition?.registrationLists)?competition.registrationLists:[];
+    if(!lists.length){
+      const players=selectRegisteredPlayers(world,club,limit);
+      return {players,listAssignments:Object.fromEntries(players.map(p=>[String(p.id),'A']))};
+    }
+    const listA=lists.find(list=>String(list.id).toUpperCase()==='A')||lists[0];
+    const listB=lists.find(list=>String(list.id).toUpperCase()==='B')||lists[1];
+    const maxA=Math.max(0,Math.min(limit,Number(listA?.maximum)||0));
+    const maxB=Math.max(0,Math.min(limit-maxA,Number(listB?.maximum)||0));
+    const all=selectRegisteredPlayers(world,club,Math.max(11,Math.min(50,maxA+maxB)));
+    const a=selectRegisteredPlayers(world,club,Math.max(11,maxA)).slice(0,maxA);
+    const used=new Set(a.map(player=>String(player.id)));
+    const minimumBirthYear=Number(listB?.minimumBirthYear);
+    const eligibleB=all.filter(player=>!used.has(String(player.id))&&Number.isFinite(minimumBirthYear)&&playerBirthYear(player,season)>=minimumBirthYear);
+    const byQuality=(x,y)=>(Number(y.overall)||0)-(Number(x.overall)||0)||playerSort(x,y);
+    const b=eligibleB.sort(byQuality).slice(0,maxB);
+    const players=[...a,...b];
+    return {players,listAssignments:Object.fromEntries([...a.map(p=>[String(p.id),String(listA?.id||'A')]),...b.map(p=>[String(p.id),String(listB?.id||'B')])])};
+  }
   function selectRegisteredPlayers(world, club, limit=25) {
     const rosterById=new Map(activeSquad(world,club).map(p=>[String(p.id),p]));
     for(const p of (world.players||[]))if(p.club===club&&p.status!=='free_agent'&&p.retired!==true&&p.inactive!==true&&p.id!=null)rosterById.set(String(p.id),p);
@@ -95,22 +128,26 @@ new_engine='''  function getSquadBreakdown(state, club) {
     const key=JSON.stringify([Number(state.season)||0,String(competitionId),String(club)]);
     let entry=state.competitionRegistrations[key];
     if(!entry || !Array.isArray(entry.playerIds)){
-      const players=selectRegisteredPlayers(world,club,limit);
-      entry={season:Number(state.season)||0,competitionId:String(competitionId),club:String(club),limit,playerIds:players.map(p=>String(p.id)),registeredAtMatchSequence:Number(world.matchSequence)||0};
+      const competition=registrationCompetition(competitions,competitionId);
+      const selected=selectCompetitionRegistration(world,club,competition,Number(state.season)||0);
+      const players=selected.players;
+      entry={season:Number(state.season)||0,competitionId:String(competitionId),club:String(club),limit,playerIds:players.map(p=>String(p.id)),listAssignments:selected.listAssignments,registeredAtMatchSequence:Number(world.matchSequence)||0};
       state.competitionRegistrations[key]=entry;
     }
     const current=new Map((world.players||[]).filter(p=>p.club===club&&p.status!=='free_agent'&&p.retired!==true&&p.inactive!==true&&p.id!=null).map(p=>[String(p.id),p]));
     const players=entry.playerIds.map(id=>current.get(String(id))).filter(Boolean);
-    return {competitionId,club,limit:Number(entry.limit)||limit,players,count:players.length,registered:true,registrationKey:key};
+    return {competitionId,club,limit:Number(entry.limit)||limit,players,count:players.length,listAssignments:entry.listAssignments||{},lists:Object.entries(entry.listAssignments||{}).reduce((out,[id,list])=>{(out[list]||(out[list]=[])).push(id);return out;},{}),registered:true,registrationKey:key};
   }
   function refreshCompetitionRegistration(state, club, competitionId, competitions) {
     if(!state?.livingWorld)return {competitionId,club,limit:registrationLimit(competitions,competitionId),players:[],count:0,registered:false};
     if(!state.competitionRegistrations || typeof state.competitionRegistrations!=='object' || Number(state.competitionRegistrations.__season)!==(Number(state.season)||0))state.competitionRegistrations={__season:Number(state.season)||0};
     const limit=registrationLimit(competitions,competitionId);
-    const players=selectRegisteredPlayers(state.livingWorld,club,limit);
+    const competition=registrationCompetition(competitions,competitionId);
+    const selected=selectCompetitionRegistration(state.livingWorld,club,competition,Number(state.season)||0);
+    const players=selected.players;
     const key=JSON.stringify([Number(state.season)||0,String(competitionId),String(club)]);
-    state.competitionRegistrations[key]={season:Number(state.season)||0,competitionId:String(competitionId),club:String(club),limit,playerIds:players.map(p=>String(p.id)),registeredAtMatchSequence:Number(state.livingWorld.matchSequence)||0};
-    return {competitionId,club,limit,players,count:players.length,registered:true,registrationKey:key};
+    state.competitionRegistrations[key]={season:Number(state.season)||0,competitionId:String(competitionId),club:String(club),limit,playerIds:players.map(p=>String(p.id)),listAssignments:selected.listAssignments,registeredAtMatchSequence:Number(state.livingWorld.matchSequence)||0};
+    return {competitionId,club,limit,players,count:players.length,listAssignments:selected.listAssignments,registered:true,registrationKey:key};
   }
   function competitionTeamRating(state, club, competitionId, competitions) {
     const registration=competitionRegistration(state,club,competitionId,competitions);
@@ -181,7 +218,7 @@ for old,new,label in replacements:
     html=replace_once(html,old,new,label)[0]
 
 # CBF Série A 2027: registration is split into List A (30) and List B (20 U23).
-# The engine uses the aggregate cap; list-level enforcement is covered separately.
+# List A and List B are selected separately, with the List B birth-year condition enforced.
 old_bra='{"id":"brA","name":"Campeonato Brasileiro • Série A","region":"Brasil","type":"league","icon":"🇧🇷","teams":'
 new_bra='{"id":"brA","name":"Campeonato Brasileiro • Série A","region":"Brasil","type":"league","icon":"🇧🇷","registrationLimit":50,"registrationLists":[{"id":"A","maximum":30},{"id":"B","maximum":20,"minimumBirthYear":2004}],"teams":'
 html=replace_once(html,old_bra,new_bra,'CBF Série A 2027 registration metadata')[0]
