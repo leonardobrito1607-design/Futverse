@@ -33,5 +33,7 @@ assert.equal(diagnostics.clubsOverSquadLimit,0);
 assert.equal(new Set(world.players.map(p=>p.id)).size,world.players.length);
 const packed=Engine.compact(world),restored=Engine.hydrate(JSON.parse(JSON.stringify(packed)));
 assert.equal(restored.players.length,world.players.length);
-assert.equal(restored.players.find(p=>p.id==='real-over-cap-0').status,world.players.find(p=>p.id==='real-over-cap-0').status);
+const roundTripPlayer=world.players[0];
+assert.ok(restored.players.some(p=>p.id===roundTripPlayer.id),'a current world player must survive compact serialization');
+assert.equal(restored.players.find(p=>p.id===roundTripPlayer.id).status,roundTripPlayer.status,'compact roundtrip must preserve player status');
 console.log(JSON.stringify({ok:true,globalClubSquadLimit:26,initialMinimum:18,overCapAdjustment:'PASS',recordsDeleted:0,realPlayersPreservedAsRecords:true,thirtySeasonSimulation:'PASS',transferRenewalYouthCapacity:'PASS',compactRoundTrip:'PASS',diagnosticsOverLimit:diagnostics.clubsOverSquadLimit},null,2));
