@@ -11,7 +11,7 @@ const checks=[
  ['visible package label synchronized',html.includes('APP 1.0 ALPHA</div>')&&!html.includes('APP 1.5.0</div>')],
  ['diagnostic package version synchronized',html.includes("appVersion:'1.0 Alpha'")&&core.includes("getInterfaceDiagnostics().appVersion,'1.0 Alpha'")],
  ['PWA manifest version synchronized',manifest.version==='1.0.0-alpha'],
- ['PWA cache key advanced',sw.includes("const CACHE_NAME = 'futverse-pwa-v13';")],
+ ['PWA cache key advanced',sw.includes("const CACHE_NAME = 'futverse-pwa-v14';")],
  ['README describes mixed Compose/WebView architecture',readme.includes('Jetpack Compose')&&readme.includes('WebView/PWA')&&readme.includes('migração integral')],
  ['README avoids offline guarantee',readme.includes('não foi certificado')&&!/PWA offline\./i.test(readme.slice(0,400))],
  ['real roster coverage accurately disclosed',readme.includes('172 observações')&&readme.includes('não há cobertura global de elencos reais verificada')],
