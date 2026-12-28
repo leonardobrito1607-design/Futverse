@@ -143,7 +143,7 @@ replace_once(root / "tests" / "core-regression.test.cjs",
 service_worker = root / "pwa" / "service-worker.js"
 service_source = service_worker.read_text(encoding="utf-8")
 import re
-cache_match = re.search(r"const CACHE_NAME = 'futverse-pwa-v(\\d+)';", service_source)
+cache_match = re.search(r"futverse-pwa-v([0-9]+)", service_source)
 if not cache_match:
     raise SystemExit("PWA service-worker cache name is missing or malformed")
 current_cache = int(cache_match.group(1))
