@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "dataset": "Futverse official coaching staff snapshots",
+  "researchedAt": "2026-12-27",
+  "snapshots": [
+    {
+      "clubOfficialName": "Clube de Regatas do Flamengo",
+      "clubCanonicalId": null,
+      "country": "Brasil",
+      "state": "RJ",
+      "season": 2027,
+      "snapshotDate": "2026-12-27",
+      "sourceId": "flamengo-2027-head-coach-and-staff-arrival",
+      "sourceUrl": "https://www.flamengo.com.br/noticias/futebol/joaquin-papa-e-comissao-tecnica-chegam-ao-rio-para-seguir-com-trabalhos-no-flamengo",
+      "headCoach": {
+        "name": "Joaquín Papa",
+        "role": "head_coach",
+        "status": "officially_announced_for_2027",
+        "canonicalStaffId": null
+      },
+      "technicalCoordinator": {
+        "name": "Eduardo Barroca",
+        "role": "technical_coordinator",
+        "status": "officially_announced_for_2027",
+        "canonicalStaffId": null
+      },
+      "staffMembers": [
+        {
+          "name": "Ignacio Risso",
+          "role": null,
+          "group": "technical_staff",
+          "canonicalStaffId": null
+        },
+        {
+          "name": "Adrián Magallanes",
+          "role": null,
+          "group": "technical_staff",
+          "canonicalStaffId": null
+        },
+        {
+          "name": "Ignacio Barboza",
+          "role": null,
+          "group": "technical_staff",
+          "canonicalStaffId": null
+        },
+        {
+          "name": "Juan Giuffra",
+          "role": null,
+          "group": "technical_staff",
+          "canonicalStaffId": null
+        }
+      ],
+      "sourceLimitations": [
+        "The article confirms arrival/role of head coach and coordinator; roles of four other members are not separately specified.",
+        "The article is a dated announcement and will need revalidation on 2027-01-04 squad presentation.",
+        "No coach record has been inserted into a career save or simulation roster."
+      ]
+    }
+  ]
+}
