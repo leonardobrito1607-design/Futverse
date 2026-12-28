@@ -1,0 +1,48 @@
+name: Validate official roster snapshots
+
+on:
+  push:
+    paths:
+      - "data/rosters/**"
+      - "scripts/validate-roster-snapshot-import.cjs"
+      - "tests/official-roster-snapshot.test.cjs"
+      - "tests/roster-source-registry.test.cjs"
+      - "tests/roster-snapshot-import-gate.test.cjs"
+      - ".github/workflows/validate-roster-snapshots.yml"
+  pull_request:
+    paths:
+      - "data/rosters/**"
+      - "scripts/validate-roster-snapshot-import.cjs"
+      - "tests/official-roster-snapshot.test.cjs"
+      - "tests/roster-source-registry.test.cjs"
+      - "tests/roster-snapshot-import-gate.test.cjs"
+      - ".github/workflows/validate-roster-snapshots.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate official roster observations
+        run: node tests/official-roster-snapshot.test.cjs
+
+      - name: Validate source registry and competition rules
+        run: node tests/roster-source-registry.test.cjs
+
+      - name: Validate safe import gate
+        run: node tests/roster-snapshot-import-gate.test.cjs
+
+      - name: Generate privacy-safe import audit
+        run: node scripts/validate-roster-snapshot-import.cjs --out "$RUNNER_TEMP/roster-import-validation.json"
