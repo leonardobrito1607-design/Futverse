@@ -39,6 +39,11 @@ assert.equal(cbfListA.length,30,'CBF List A must contain at most 30 players');
 assert.equal(cbfListB.length,20,'CBF List B must contain at most 20 eligible players');
 assert.ok(cbfListB.every(p=>(Number(p.birthYear)||0)>=2004),'CBF List B must enforce the 2004 birth-year threshold');
 assert.equal(new Set([...cbfListA,...cbfListB].map(p=>p.id)).size,50,'CBF registration lists must not duplicate players');
+delete state.competitionRegistrations[d.registrationKey].listAssignments;
+const migratedCbf=Engine.competitionRegistration(state,clubs[0],'cbf_50',competitions);
+assert.equal(Object.keys(migratedCbf.listAssignments).length,50,'legacy registrations must migrate to explicit competition list assignments');
+assert.equal(migratedCbf.players.filter(p=>migratedCbf.listAssignments[String(p.id)]==='A').length,30,'migration must restore the List A cap');
+assert.equal(migratedCbf.players.filter(p=>migratedCbf.listAssignments[String(p.id)]==='B').length,20,'migration must restore the List B cap');
 for(const entry of [a,b,c,d]){
  assert.equal(new Set(entry.players.map(p=>p.id)).size,entry.count,'registration must not duplicate players');
  const count=positions=>entry.players.filter(p=>positions.includes(p.position)).length;
