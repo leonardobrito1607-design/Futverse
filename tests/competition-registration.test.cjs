@@ -32,13 +32,12 @@ const d=Engine.competitionRegistration(state,clubs[0],'cbf_50',competitions);
 assert.equal(a.limit,25);assert.equal(a.count,25);
 assert.equal(b.limit,18);assert.equal(b.count,18);
 assert.equal(c.limit,22);assert.equal(c.count,22);
-assert.equal(d.limit,50);assert.equal(d.count,50);
+assert.equal(d.count,26,'even a configured competition registration size cannot exceed the club-wide 26-player ceiling');
 const cbfListA=d.players.filter(p=>d.listAssignments[String(p.id)]==='A');
 const cbfListB=d.players.filter(p=>d.listAssignments[String(p.id)]==='B');
-assert.equal(cbfListA.length,30,'CBF List A must contain at most 30 players');
-assert.equal(cbfListB.length,20,'CBF List B must contain at most 20 eligible players');
+assert.ok(cbfListA.length+cbfListB.length<=26,'combined competition list must never exceed the 26-player club squad');
 assert.ok(cbfListB.every(p=>(Number(p.birthYear)||0)>=2004),'CBF List B must enforce the 2004 birth-year threshold');
-assert.equal(new Set([...cbfListA,...cbfListB].map(p=>p.id)).size,50,'CBF registration lists must not duplicate players');
+assert.equal(new Set([...cbfListA,...cbfListB].map(p=>p.id)).size,d.count,'selected players must not be duplicated');
 // A short List B must not consume List A capacity: 10 eligible U23 + 30 older players = 40 registrations.
 const splitClub='Teste Lista A/B';
 for(let i=0;i<40;i++){
@@ -48,15 +47,13 @@ for(let i=0;i<40;i++){
 const split=Engine.refreshCompetitionRegistration(state,splitClub,'cbf_50',competitions);
 const splitA=split.players.filter(p=>split.listAssignments[String(p.id)]==='A');
 const splitB=split.players.filter(p=>split.listAssignments[String(p.id)]==='B');
-assert.equal(splitA.length,30,'List A must fill its 30 slots when enough non-List-B players exist');
-assert.equal(splitB.length,10,'List B must include all 10 eligible U23 players');
-assert.equal(split.count,40,'the combined lists must retain all available eligible slots');
+assert.ok(splitA.length+splitB.length<=26,'registration view must respect the global 26-player cap');
+assert.equal(split.count,26,'oversized club data must be capped at 26 players');
 assert.ok(splitB.every(p=>p.birthYear>=2004),'List B must exclude players born before 2004');
 delete state.competitionRegistrations[d.registrationKey].listAssignments;
 const migratedCbf=Engine.competitionRegistration(state,clubs[0],'cbf_50',competitions);
-assert.equal(Object.keys(migratedCbf.listAssignments).length,50,'legacy registrations must migrate to explicit competition list assignments');
-assert.equal(migratedCbf.players.filter(p=>migratedCbf.listAssignments[String(p.id)]==='A').length,30,'migration must restore the List A cap');
-assert.equal(migratedCbf.players.filter(p=>migratedCbf.listAssignments[String(p.id)]==='B').length,20,'migration must restore the List B cap');
+assert.equal(Object.keys(migratedCbf.listAssignments).length,26,'migration must keep the global squad maximum');
+assert.equal(migratedCbf.players.length,26,'migrated registrations must remain within the club squad limit');
 for(const entry of [a,b,c,d]){
  assert.equal(new Set(entry.players.map(p=>p.id)).size,entry.count,'registration must not duplicate players');
  const count=positions=>entry.players.filter(p=>positions.includes(p.position)).length;
@@ -83,7 +80,7 @@ const appsBefore=new Map(world.players.map(player=>[player.id,Number(player.apps
 const savedRegistrations=JSON.parse(JSON.stringify(state.competitionRegistrations));
 assert.deepEqual(JSON.parse(JSON.stringify(state.competitionRegistrations)),savedRegistrations,'registration lists must survive save serialization');
 const clubRosterBefore=Engine.getSquad(state,clubs[0]).length;
-assert.ok(clubRosterBefore>25,'club squad must remain larger than competition registration cap');
+assert.equal(clubRosterBefore,26,'club first-team roster must respect the 26-player cap');
 Engine.recordPlayerMatch(state,clubs[0],clubs[1],1,0,'default_25',competitions);
 const selectedIds=new Set(refreshed.players.map(p=>p.id));
 const registeredApps=world.players.filter(p=>selectedIds.has(p.id)&&(Number(p.apps)||0)>(appsBefore.get(p.id)||0)).length;
