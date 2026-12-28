@@ -22,6 +22,11 @@ fi
 
 adb install -r "$FUTVERSE_APK"
 adb shell am force-stop com.futverse.app || true
+# Suppress dialogs from background ANRs on the stock Pixel launcher. The
+# launcher can stall during first-boot indexing on this hosted AVD; its dialog
+# otherwise overlays Futverse and steals the scripted touch events.
+adb shell settings put global anr_show_background 0
+adb shell am force-stop com.google.android.apps.nexuslauncher || true
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell monkey -p com.futverse.app 1
