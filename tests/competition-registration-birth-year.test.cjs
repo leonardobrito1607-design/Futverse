@@ -14,6 +14,8 @@ const makePlayer=(id,club,ageAtBirth,overall,extra={})=>({id,name:id,club,birthS
 const eligibleU23=makePlayer('generated-born-2004',clubs[0],23,99.9);
 const ineligibleOlder=makePlayer('generated-born-2003',clubs[0],24,99.8);
 world.players.push(eligibleU23,ineligibleOlder);
+for(let i=0;i<20;i++)world.players.push(makePlayer(`registration-depth-${i}`,clubs[0],27,65+(i%10),{birthYear:2000}));
+Engine.ensure(state,competitions);
 const cbf=Engine.competitionRegistration(state,clubs[0],'cbf_50',competitions);
 const listBIds=new Set(cbf.players.filter(p=>cbf.listAssignments[String(p.id)]==='B').map(p=>p.id));
 assert.ok(listBIds.has(eligibleU23.id),'generated player born in 2004 must qualify for List B');
