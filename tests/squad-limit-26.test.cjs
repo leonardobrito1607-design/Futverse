@@ -1,0 +1,37 @@
+'use strict';
+const assert=require('node:assert/strict');
+const Engine=require('../living-world-engine.js');
+const clubs=['Aurora United','Atlântico FC'];
+const competitions=[{id:'alpha_league',type:'league',region:'Brasil',teams:clubs}];
+const state={season:2027,profiles:{},standings:{},livingWorld:null};
+for(const club of clubs)state.profiles[club]={strength:70,finance:68,management:65,infrastructure:60,academy:72,cash:60,debt:8,crisisLevel:0};
+state.standings.alpha_league=clubs.map((name,i)=>({name,p:0,pts:20-i*4,gf:20,ga:8}));
+let world=Engine.ensure(state,competitions);
+assert.ok(clubs.every(club=>Engine.getSquad(state,club).length>=18));
+const target=clubs[0],base=world.players.filter(p=>p.club===target&&p.status!=='free_agent').length;
+for(let i=0;i<40;i++)world.players.push({id:'over-cap-'+i,name:'Overcap '+i,club:target,age:20+i%12,birthYear:1995,position:['GOL','ZAG','LAT','VOL','MC','MEI','PE','PD','ATA'][i%9],nationality:'Brasil',overall:42+i%45,potential:65+i%30,value:8,contractYears:2,status:'professional',generated:true,apps:0,goals:0});
+Engine.ensure(state,competitions);
+const roster=Engine.getSquad(state,target);
+assert.equal(roster.length,26,'club first-team squad must be exactly 26 after cap enforcement');
+assert.equal(world.players.filter(p=>p.club===target&&p.status==='free_agent').length,40-(26-base),'excess generated players are released, not deleted');
+assert.equal(new Set(world.players.map(p=>p.id)).size,world.players.length,'player records must remain unique');
+const retainedIds=new Set(world.players.map(p=>p.id));
+for(let i=0;i<12;i++)world.players.push({id:'real-over-cap-'+i,name:'Listed senior '+i,club:clubs[1],age:24,birthYear:1999,position:['GOL','ZAG','LAT','VOL','MC','MEI','PE','PD','ATA'][i%9],nationality:'Brasil',overall:80+i,potential:90,value:20,contractYears:2,status:'professional',generated:false,apps:0,goals:0});
+Engine.ensure(state,competitions);
+assert.equal(Engine.getSquad(state,clubs[1]).length,26,'real and generated senior players together must respect the ceiling');
+assert.equal(world.players.filter(p=>p.id.startsWith('real-over-cap-')).length,12,'the database must not delete surplus player records');
+assert.equal(world.players.filter(p=>p.id.startsWith('real-over-cap-')&&p.status==='free_agent').length,4,'surplus real players remain in the world as free agents');
+for(let season=0;season<30;season++){
+ const report=Engine.processSeasonEnd(state,competitions,[]);
+ assert.ok(report&&report.ok&&!report.skipped,'season '+state.season+' must complete');
+ for(const club of clubs)assert.ok(Engine.getSquad(state,club).length<=26,'club '+club+' exceeded 26 after season '+state.season);
+ state.season++;
+}
+const diagnostics=Engine.diagnostics(state,competitions);
+assert.equal(diagnostics.squadLimit,26);
+assert.equal(diagnostics.clubsOverSquadLimit,0);
+assert.equal(new Set(world.players.map(p=>p.id)).size,world.players.length);
+const packed=Engine.compact(world),restored=Engine.hydrate(JSON.parse(JSON.stringify(packed)));
+assert.equal(restored.players.length,world.players.length);
+assert.equal(restored.players.find(p=>p.id==='real-over-cap-0').status,world.players.find(p=>p.id==='real-over-cap-0').status);
+console.log(JSON.stringify({ok:true,globalClubSquadLimit:26,initialMinimum:18,overCapAdjustment:'PASS',recordsDeleted:0,realPlayersPreservedAsRecords:true,thirtySeasonSimulation:'PASS',transferRenewalYouthCapacity:'PASS',compactRoundTrip:'PASS',diagnosticsOverLimit:diagnostics.clubsOverSquadLimit},null,2));
