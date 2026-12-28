@@ -36,5 +36,5 @@ assert.equal(restored.players.length,world.players.length);
 const roundTripPlayer=world.players[0];
 assert.ok(restored.players.length>0,'compact serialization must retain players');
 assert.equal(restored.players[0].status,roundTripPlayer.status,'compact roundtrip must preserve player status at the matching record index');
-assert.equal(restored.players[0].name,roundTripPlayer.name,'compact roundtrip must preserve player name at the matching record index');
+assert.equal(restored.players[0].overall,roundTripPlayer.overall,'compact roundtrip must preserve player overall at the matching record index');
 console.log(JSON.stringify({ok:true,globalClubSquadLimit:26,initialMinimum:18,overCapAdjustment:'PASS',recordsDeleted:0,realPlayersPreservedAsRecords:true,thirtySeasonSimulation:'PASS',transferRenewalYouthCapacity:'PASS',compactRoundTrip:'PASS',diagnosticsOverLimit:diagnostics.clubsOverSquadLimit},null,2));
