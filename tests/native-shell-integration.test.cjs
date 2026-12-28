@@ -5,4 +5,14 @@ for(const [ok,msg] of [[a.includes('new NativeShellHostView(this, new NativeShel
 const p=fs.readFileSync(path.join(root,'pwa/index.html'),'utf8'),x=fs.readFileSync(path.join(root,'android/app/src/main/assets/index.html'),'utf8');
 for(const s of [p,x]) if(!s.includes('inspectStorageReadOnly,exportStorageSnapshot,exportSaveRaw,openSave,createCareer')) throw Error('Shell API missing validated actions');
 if(!a.includes('nativeShell.showLauncher()')) throw Error('Launcher ready hook missing');
+
+for (const [ok,msg] of [
+  [a.includes("next.setAlpha(0f);"),"Legacy WebView must be transparent before the first frame"],
+  [a.includes("next.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);"),"Hidden WebView must not expose duplicate accessibility nodes"],
+  [a.includes("nativeShell.showLauncher();"),"Native shell must be shown before the legacy document is ready"],
+  [a.includes("current.setAlpha(0f);"),"Legacy engine actions must execute behind the native shell"],
+  [!a.includes("nativeShell.setVisibility(View.GONE)"),"Legacy actions must never hide the native shell"],
+  [!a.includes("current.setAlpha(1f)"),"Legacy actions must never reveal the legacy UI"]
+]) if(!ok) throw Error(msg);
+
 console.log('PASS: native Compose launcher, real read-only save inventory and validated career actions are wired.');
