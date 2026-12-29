@@ -280,6 +280,16 @@ if ! grep -q "NACIONAIS" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "INTER
   echo "Could not reopen the native competition hub with its category tabs."
   exit 1
 fi
+tap_native_text "Brasil"
+sleep 3
+dump_native_ui
+if ! grep -q "LIGAS E COPAS" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "ESTADUAIS" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Brazil competition categories were not displayed."
+  exit 1
+fi
+tap_native_text "LIGAS E COPAS"
+sleep 2
+dump_native_ui
 LEAGUE_BOUNDS=$(python3 - "$DIAG_DIR/futverse-current-ui.xml" <<'PY'
 import sys, re, xml.etree.ElementTree as ET
 root=ET.parse(sys.argv[1]).getroot()
@@ -359,8 +369,8 @@ fi
 adb shell input keyevent 4
 sleep 3
 dump_native_ui
-if ! grep -q "COMPETIÇÕES NACIONAIS" "$DIAG_DIR/futverse-current-ui.xml"; then
-  echo "Competition-table back navigation did not return to the competition hub."
+if ! grep -q "TODOS OS PAÍSES" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Competition-table back navigation did not return to the selected country hub."
   exit 1
 fi
 adb shell input keyevent 4
