@@ -79,8 +79,7 @@ assert.deepEqual(actions.pop(), ['legacy', 'simulate-all']);
 assert.equal(context.FutverseNativeCareer.action('simulate-season', null), true);
 assert.deepEqual(actions.pop(), ['legacy', 'finish-season']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'clubs'), true);
-// A section handoff is accepted; the Android bridge is absent in this isolated unit test.
-assert.equal(actions.length, 0);
+assert.deepEqual(actions.pop(), ['navigate', 'clubs']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'unknown'), false);
 
 assert.match(screen, /fun NativeCareerDashboardScreen/);
