@@ -43,6 +43,7 @@ const context = {
   currentView: 'home',
   nativeCareerDashboardSnapshot: () => ({}),
   progressFor: comp => ({ label: comp.id === 'brA' ? '8/38 rodadas' : '0/38 rodadas' }),
+  divisionGroupFor: comp => ({ country: 'Brasil', ids: ['brA','brB','brC','brD'] }),
   competitionDisplayName: comp => comp.name,
   nextFixturesPreview: () => [
     { comp: { id: 'brA', name: 'Brasileirão Série A' }, round: 9, a: 'Santos', b: 'Flamengo', group: '' },
@@ -124,6 +125,11 @@ assert.equal(api.action('navigate', 'unknown'), false);
 
 const leagueDetail = vm.runInContext('nativeCareerSectionSnapshot("competition-detail","","brA")', context);
 assert.equal(leagueDetail.parentRoute, 'competitions');
+assert.equal(leagueDetail.divisionCountry, 'Brasil');
+assert.equal(leagueDetail.divisionIndex, 0);
+assert.equal(leagueDetail.divisionTotal, 4);
+assert.equal(leagueDetail.divisionPrevious, '');
+assert.equal(leagueDetail.divisionNext, 'brB');
 assert.equal(leagueDetail.items[0].title, '1. Santos');
 assert.equal(leagueDetail.items[0].tag, '22 pts');
 assert.match(leagueDetail.items[0].subtitle, /7 V/);
@@ -185,6 +191,9 @@ assert.ok(screen.includes('Text(category,color=Color.White'), "news filter must 
 assert.ok(!screen.includes('MERCADO'), "news filter must not relabel MUNDO VIVO as MERCADO");
 
 assert.match(screen, /onOpen:\(String,String\)->Unit/);
+assert.match(screen, /if\(data\.divisionTotal>1\)/);
+assert.match(screen, /onOpen\("competitions",data\.previousCompetitionId\)/);
+assert.match(screen, /onOpen\("competitions",data\.nextCompetitionId\)/);
 assert.match(screen, /Modifier.clickable/);
 assert.match(host, /onOpen = \{ parent, id/);
 assert.match(activity, /open-detail/);
