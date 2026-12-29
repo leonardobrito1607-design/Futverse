@@ -280,6 +280,20 @@ if ! grep -q "NACIONAIS" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "INTER
   echo "Could not reopen the native competition hub with its category tabs."
   exit 1
 fi
+# The registered country directory is scrollable; Brazil is below the first alphabetic entries.
+for attempt in 1 2 3 4; do
+  dump_native_ui
+  if grep -q 'text="Brasil"' "$DIAG_DIR/futverse-current-ui.xml"; then
+    break
+  fi
+  adb shell input swipe 1200 920 1200 650 400
+  sleep 1
+done
+dump_native_ui
+if ! grep -q 'text="Brasil"' "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Brazil is missing from the registered country selector after scrolling."
+  exit 1
+fi
 tap_native_text "Brasil"
 sleep 3
 dump_native_ui
