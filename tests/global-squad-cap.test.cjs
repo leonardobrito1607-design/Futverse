@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('node:assert/strict'),Engine=require('../living-world-engine.js');
+const clubs=['Aurora FC','Atlântico FC'],competitions=[{id:'league',type:'league',teams:clubs,region:'Brasil'}];
+const state={season:2027,profiles:{},standings:{},livingWorld:null};
+for(const c of clubs)state.profiles[c]={strength:70,finance:70,management:65,infrastructure:60,academy:65,cash:80,debt:5,crisisLevel:0};
+state.standings.league=clubs.map(name=>({name,p:0,pts:0,gf:0,ga:0}));
+const world=Engine.ensure(state,competitions),club=clubs[0],original=[];
+for(let i=0;i<20;i++){const p={id:'cap-extra-'+i,name:'Extra '+i,club,age:20+i%10,birthSeason:2000,ageAtBirth:20,position:['GOL','ZAG','LAT','VOL','MC','MEI','PE','PD','ATA'][i%9],nationality:'Brasil',overall:40+i,potential:70,value:10,contractYears:2,status:'professional',generated:true};world.players.push(p);original.push(p.id);}
+const academy={id:'academy-outside-cap',club,status:'academy',age:17,overall:55,position:'ATA'},freeAgent={id:'free-agent-outside-cap',club,status:'free_agent',age:25,overall:60,position:'MC'};
+world.players.push(academy,freeAgent);original.push(academy.id,freeAgent.id);
+const allIds=new Set(world.players.filter(p=>p.club===club).map(p=>p.id));Engine.ensure(state,competitions);
+assert.equal(Engine.getSquad(state,club).length,26);assert.ok(world.players.filter(p=>p.club===club&&p.squadStatus==='excess').length>0);
+assert.deepEqual(new Set(world.players.filter(p=>p.club===club).map(p=>p.id)),allIds,'overflow player records must not be deleted');
+assert.ok(!Engine.getSquad(state,club).some(p=>p.id===academy.id||p.id===freeAgent.id));
+const packed=Engine.compact(world),restored=Engine.hydrate(packed);
+assert.equal(packed.storageFormat,3);assert.equal(restored.players.filter(p=>p.club===club&&p.squadStatus==='excess').length,world.players.filter(p=>p.club===club&&p.squadStatus==='excess').length);
+const restoredState={...state,livingWorld:restored};Engine.ensure(restoredState,competitions);
+assert.equal(Engine.getSquad(restoredState,club).length,26);
+const excess=restored.players.find(p=>p.club===club&&p.squadStatus==='excess'),vacancy=restored.players.find(p=>p.club===club&&p.status==='professional'&&p.squadStatus!=='excess');
+vacancy.status='free_agent';Engine.ensure(restoredState,competitions);
+assert.equal(Engine.getSquad(restoredState,club).length,26);assert.ok(restored.players.some(p=>p.id===excess.id));
+const diag=Engine.diagnostics(restoredState,competitions);assert.equal(diag.seniorSquadLimit,26);
+console.log(JSON.stringify({ok:true,seniorLimit:26,activeRoster:26,excessRetained:true,academyExcluded:true,freeAgentExcluded:true,compactRoundTrip:true,vacancyRefilled:true},null,2));
