@@ -176,6 +176,36 @@ if cmp -s "$DIAG_DIR/futverse-save-selection.png" "$DIAG_DIR/futverse-native-car
   echo "Career creation did not visibly leave the save selection screen."
   exit 1
 fi
+
+# Exercise every dashboard destination through the native Compose host and return.
+verify_native_section() {
+  local x="$1" y="$2" expected="$3" slug="$4"
+  adb shell input tap "$x" "$y"
+  sleep 4
+  dump_native_ui
+  if ! grep -q "$expected" "$DIAG_DIR/futverse-current-ui.xml"; then
+    adb shell screencap -p "/sdcard/futverse-section-$slug-failed.png" || true
+    adb pull "/sdcard/futverse-section-$slug-failed.png" "$DIAG_DIR/" || true
+    echo "Dashboard destination did not open its native section: $slug"
+    exit 1
+  fi
+  adb shell input keyevent 4
+  sleep 3
+  dump_native_ui
+  if ! grep -q "Central da carreira" "$DIAG_DIR/futverse-current-ui.xml"; then
+    echo "Native section back navigation did not return to the career dashboard: $slug"
+    exit 1
+  fi
+}
+
+verify_native_section 1200 383 "CENTRAL DE COMPETIÇÕES" "competitions"
+verify_native_section 470 383 "GESTÃO DE TEMPORADA" "calendar"
+verify_native_section 1930 383 "UNIVERSO DE CLUBES" "clubs"
+verify_native_section 470 613 "ESTATÍSTICAS" "statistics"
+verify_native_section 1200 613 "CENTRAL DE NOTÍCIAS" "news"
+verify_native_section 1930 613 "RANKING GLOBAL" "strength"
+
+echo "FUTVERSE_ANDROID_NATIVE_DASHBOARD_SECTIONS_VERIFIED"
 adb logcat -d -b crash -v time > "$DIAG_DIR/crash-buffer-after-career.png.txt" || true
 if grep -Eq "FATAL EXCEPTION|Fatal signal|ANR in com\\.futverse\\.app" "$DIAG_DIR/crash-buffer-after-career.png.txt"; then
   echo "Fatal Android error detected while creating a career."
