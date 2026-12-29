@@ -202,11 +202,11 @@ if newrow not in html:
   if "position:" not in block:
    detail_line=block.rfind("detail:")
    if detail_line<0: raise SystemExit("Unknown league standings snapshot row: detail field missing")
-   line_end=html.find("\\n",detail_line)
+   line_end=html.find("\n",detail_line)
    if line_end<0 or line_end>block_end: line_end=block_end
    line=html[detail_line:line_end].rstrip()
    if not line.endswith(","): html=html[:line_end]+","+html[line_end:]
-   insert="\\n          position:index+1,played:row.p,wins:row.w,draws:row.d,losses:row.l,\\n          goalsFor:row.gf,goalsAgainst:row.ga,points:row.pts,zone:zoneForPosition(comp,index+1,row.name),region:comp.region"
+   insert="\n          position:index+1,played:row.p,wins:row.w,draws:row.d,losses:row.l,\n          goalsFor:row.gf,goalsAgainst:row.ga,points:row.pts,zone:zoneForPosition(comp,index+1,row.name),region:comp.region"
    html=html[:line_end+ (0 if line.endswith(",") else 1)]+insert+html[line_end+(0 if line.endswith(",") else 1):]
 pwa.write_text(html,encoding="utf-8")
 print("Competition experience updated.")
@@ -347,9 +347,9 @@ if modern_scope_new not in html:
   rows_anchor="const rows=competitions.map(c=>{"
   if rows_anchor not in block: raise SystemExit("Unknown competition snapshot row: competition collection mapper missing")
   if "const registeredCountries=" not in block:
-   block=block.replace(rows_anchor,"const registeredCountries=new Set(globalClubDirectory().map(club=>String(club.country||'').trim()).filter(Boolean));\\n      "+rows_anchor,1)
+   block=block.replace(rows_anchor,"const registeredCountries=new Set(globalClubDirectory().map(club=>String(club.country||'').trim()).filter(Boolean));\n      "+rows_anchor,1)
   if "const inferredScope=" not in block:
-   block=block.replace(rows_anchor,rows_anchor+"\\n        const region=String(c.region||'').trim();\\n        const inferredScope=c.kind==='state'?'state':(registeredCountries.has(region)?'national':(/intercontinental|world|fifa/i.test(region+' '+String(c.name||''))?'intercontinental':'international'));",1)
+   block=block.replace(rows_anchor,rows_anchor+"\n        const region=String(c.region||'').trim();\n        const inferredScope=c.kind==='state'?'state':(registeredCountries.has(region)?'national':(/intercontinental|world|fifa/i.test(region+' '+String(c.name||''))?'intercontinental':'international'));",1)
   if "scope:inferredScope" not in block and "scope,region:c.region" not in block:
    if "detail:progress" not in block: raise SystemExit("Unknown competition snapshot row: progress field missing")
    block=block.replace("detail:progress","detail:progress,scope:inferredScope,region,competitionType:c.type",1)
