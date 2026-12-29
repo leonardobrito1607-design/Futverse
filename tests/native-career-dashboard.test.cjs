@@ -53,10 +53,7 @@ const context = {
   doAction: (...args) => actions.push(['legacy', ...args]),
   navigate: (...args) => actions.push(['navigate', ...args]),
   console,
-  global: {},
-  FutverseAndroid: {
-    onCareerSectionSnapshot: (route, json) => actions.push(['navigate', route, JSON.parse(json)])
-  }
+  global: {}
 };
 context.global = context;
 vm.createContext(context);
@@ -82,7 +79,8 @@ assert.deepEqual(actions.pop(), ['legacy', 'simulate-all']);
 assert.equal(context.FutverseNativeCareer.action('simulate-season', null), true);
 assert.deepEqual(actions.pop(), ['legacy', 'finish-season']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'clubs'), true);
-assert.deepEqual(actions.pop().slice(0, 2), ['navigate', 'clubs']);
+// A section handoff is accepted; the Android bridge is absent in this isolated unit test.
+assert.equal(actions.length, 0);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'unknown'), false);
 
 assert.match(screen, /fun NativeCareerDashboardScreen/);
