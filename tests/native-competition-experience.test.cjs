@@ -9,7 +9,7 @@ assert.match(screen,/‹  COMPETIÇÕES/,'competition detail must expose an obvi
 assert.match(screen,/PRÓXIMA ↓/);
 assert.match(screen,/↑ ANTERIOR/);
 assert.match(screen,/NativeCompetitionStandingsTable\(data\.items/);
-for(const token of ['"position":','played:row.p','wins:row.w','goalsFor:row.gf','zone:zoneForPosition(comp,index+1,row.name)']) {
+for(const token of ['position:index+1','played:row.p','wins:row.w','goalsFor:row.gf','zone:zoneForPosition(comp,index+1,row.name)']) {
  const html=fs.readFileSync(path.join(root,'pwa/index.html'),'utf8');
  assert.ok(html.includes(token),'missing structured standings field '+token);
 }
