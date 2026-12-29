@@ -22,12 +22,6 @@ new='''CareerSectionRowUi(item.optString("id"),item.optString("title"),item.optS
 if new not in source:
  if source.count(old)!=1: raise SystemExit("Unknown CareerSectionRowUi JSON mapper")
  source=source.replace(old,new)
-if "import androidx.activity.compose.BackHandler" not in source:
- source=source.replace("import androidx.compose.animation.animateContentSize","import androidx.activity.compose.BackHandler\nimport androidx.compose.animation.animateContentSize",1)
-anchor='fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(String)->Unit,onOpen:(String,String)->Unit,onNavigate:(String)->Unit) {\n'
-if "BackHandler(enabled = true, onBack = onBack)" not in source:
- if source.count(anchor)!=1: raise SystemExit("Unknown section screen entry")
- source=source.replace(anchor,anchor+"    BackHandler(enabled = true, onBack = onBack)\n",1)
 start=source.index("@Composable\nprivate fun NativeCompetitionTable(")
 end=source.index("@Composable\nprivate fun NativeSeasonManagementPage(",start)
 source=source[:start]+r'''@Composable
@@ -139,7 +133,7 @@ fun NativeCompetitionStandingsTable(rows:List<CareerSectionRowUi>,modifier:Modif
    Text("PONTOS",color=TableLime,fontSize=9.sp,fontWeight=FontWeight.Black)
   }
   Row(Modifier.fillMaxWidth().background(Color(0xFF0D2116)).padding(horizontal=10.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically){
-   Head("#",36.dp);Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart){Text("CLUBE",color=TableMuted,fontSize=8.sp,fontWeight=FontWeight.Black)};Head("PJ",48.dp);Head("V",42.dp);Head("E",42.dp);Head("D",42.dp);Head("GP",48.dp);Head("GC",48.dp);Head("SG",48.dp);Head("PTS",58.dp,Alignment.Center,TableLime)
+   Head("#",36.dp);Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart){Text("CLUBE",color=TableMuted,fontSize=8.sp,fontWeight=FontWeight.Black)};Head("PJ",48.dp);Head("V",42.dp);Head("E",42.dp);Head("D",42.dp);Head("GP",48.dp);Head("GC",48.dp);Head("SG",48.dp);Head("PTS",58.dp,Alignment.CenterHorizontally,TableLime)
   }
   LazyColumn(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(2.dp),contentPadding=PaddingValues(horizontal=6.dp,vertical=5.dp)){
    items(ordered,key={it.id}){item->
@@ -160,7 +154,7 @@ fun NativeCompetitionStandingsTable(rows:List<CareerSectionRowUi>,modifier:Modif
    Text("ZONAS DA COMPETIÇÃO",color=TableMuted,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){
     zones.forEach{zone->Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)){
-     Surface(color=zoneColor(zone),shape=RoundedCornerShape(3.dp),modifier=Modifier.size(8.dp));Text(zoneLabel(zone,competitionRegion),color=TableMuted,fontSize=8.sp)
+     Box(Modifier.size(8.dp).background(zoneColor(zone),RoundedCornerShape(3.dp)));Text(zoneLabel(zone,competitionRegion),color=TableMuted,fontSize=8.sp)
     }}
    }
   }
@@ -198,9 +192,9 @@ hub_end=source.index("private fun regionFlag(",hub_start)
 hub=r'''@Composable
 private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onSearch:(String)->Unit,onOpen:(String,String)->Unit) {
  val tabs=listOf("NACIONAIS","INTERNACIONAIS","INTERCONTINENTAIS")
- var selectedTab by NativeCompetitionNavigationState.activeTab
- var selectedCountry by NativeCompetitionNavigationState.selectedCountry
- var category by NativeCompetitionNavigationState.category
+ var selectedTab by remember { mutableStateOf(NativeCompetitionNavigationState.activeTab) }
+ var selectedCountry by remember { mutableStateOf(NativeCompetitionNavigationState.selectedCountry) }
+ var category by remember { mutableStateOf(NativeCompetitionNavigationState.category) }
  val national=data.items.filter{it.scope=="national"||it.scope=="state"}
  val countries=national.map{it.region}.filter{it.isNotBlank()}.distinct().sorted()
  val currentRows=when(selectedTab){
@@ -219,7 +213,7 @@ private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onSearch:(
   }
   Spacer(Modifier.height(14.dp))
   Row(Modifier.fillMaxWidth().background(Color(0xFF0C1D14),RoundedCornerShape(12.dp)).padding(5.dp),horizontalArrangement=Arrangement.spacedBy(4.dp)){
-   tabs.forEach{tab->Surface(color=if(selectedTab==tab)FutverseDesign.accent else Color.Transparent,shape=RoundedCornerShape(8.dp),modifier=Modifier.weight(1f).clickable{selectedTab=tab;if(tab!="NACIONAIS")selectedCountry=null}){
+   tabs.forEach{tab->Surface(color=if(selectedTab==tab)FutverseDesign.accent else Color.Transparent,shape=RoundedCornerShape(8.dp),modifier=Modifier.weight(1f).clickable{selectedTab=tab;NativeCompetitionNavigationState.activeTab=tab;if(tab!="NACIONAIS"){selectedCountry=null;NativeCompetitionNavigationState.selectedCountry=null}}){
     Box(Modifier.padding(vertical=11.dp),contentAlignment=Alignment.Center){Text(tab,color=if(selectedTab==tab)Color(0xFF07130A)else FutverseDesign.textSecondary,fontSize=9.sp,fontWeight=FontWeight.Black)}
    }}
   }
@@ -233,7 +227,7 @@ private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onSearch:(
      val leagues=rows.count{it.scope=="national"&&it.competitionType=="league"}
      val cups=rows.count{it.scope=="national"&&it.competitionType=="cup"}
      val states=rows.count{it.scope=="state"}
-     Row(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF1B432C),Color(0xFF10251B))),RoundedCornerShape(12.dp)).border(1.dp,Color(0xFF294735),RoundedCornerShape(12.dp)).clickable{selectedCountry=country;category="LIGAS"}.padding(15.dp),verticalAlignment=Alignment.CenterVertically){
+     Row(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF1B432C),Color(0xFF10251B))),RoundedCornerShape(12.dp)).border(1.dp,Color(0xFF294735),RoundedCornerShape(12.dp)).clickable{selectedCountry=country;NativeCompetitionNavigationState.selectedCountry=country;category="LIGAS";NativeCompetitionNavigationState.category="LIGAS"}.padding(15.dp),verticalAlignment=Alignment.CenterVertically){
       Text(regionFlag(country),fontSize=27.sp);Spacer(Modifier.width(14.dp))
       Column(Modifier.weight(1f)){Text(country,color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Black);Text("$leagues ligas  •  $cups copas"+if(states>0)"  •  $states estaduais" else "",color=FutverseDesign.textSecondary,fontSize=10.sp)}
       Text("ABRIR  ›",color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Black)
@@ -242,12 +236,12 @@ private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onSearch:(
    }
   }else if(selectedTab=="NACIONAIS"&&selectedCountry!=null){
    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-    TextButton(onClick={selectedCountry=null}){Text("‹ TODOS OS PAÍSES",color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Black)}
+    TextButton(onClick={selectedCountry=null;NativeCompetitionNavigationState.selectedCountry=null}){Text("‹ TODOS OS PAÍSES",color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Black)}
     Spacer(Modifier.weight(1f));Text(regionFlag(selectedCountry!!)+"  "+selectedCountry!!.uppercase(),color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Black)
    }
    val categories=if(selectedCountry=="Brasil")listOf("LIGAS","COPAS","ESTADUAIS") else listOf("LIGAS","COPAS")
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)){
-    categories.forEach{item->Surface(color=if(category==item)FutverseDesign.accent else Color(0xFF173A25),shape=RoundedCornerShape(9.dp),modifier=Modifier.clickable{category=item}){
+    categories.forEach{item->Surface(color=if(category==item)FutverseDesign.accent else Color(0xFF173A25),shape=RoundedCornerShape(9.dp),modifier=Modifier.clickable{category=item;NativeCompetitionNavigationState.category=item}){
      Text(item,color=if(category==item)Color(0xFF07130A)else Color.White,fontSize=9.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(horizontal=13.dp,vertical=10.dp))
     }}
    }
