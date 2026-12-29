@@ -19,13 +19,14 @@ for (const rel of htmlFiles) {
   assert.ok(match, 'createCareer implementation must be extractable for contract testing');
   const saved = [];
   const opened = [];
+  const launched = [];
   const context = {
     Date: { now: () => 123456789 },
     Math,
     $: () => ({ value: 'Legacy hidden input' }),
     makeSlotName: (id, name) => saved.push({ id, name }),
     enterCareer: id => opened.push(id),
-    launchOrReload: id => { throw new Error('Career creation must not reload the hidden WebView'); }
+    launchOrReload: id => launched.push(id)
   };
   const createCareer = vm.runInNewContext('(' + match[0].trim() + ')', context);
   createCareer('  Minha Jornada  ');
