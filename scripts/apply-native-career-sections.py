@@ -36,7 +36,10 @@ api = r"""
         standingsFor(comp).forEach((row,index)=>rows.push({
           id:'table-'+row.name,title:(index+1)+'. '+row.name,
           subtitle:row.p+' J • '+row.w+' V • '+row.d+' E • '+row.l+' D',
-          tag:row.pts+' pts',detail:row.gf+' GP • '+row.ga+' GC'
+          tag:row.pts+' pts',detail:row.gf+' GP • '+row.ga+' GC',
+          position:index+1,played:row.p,wins:row.w,draws:row.d,losses:row.l,
+          goalsFor:row.gf,goalsAgainst:row.ga,points:row.pts,
+          zone:zoneForPosition(comp,index+1,row.name),region:comp.region
         }));
       }else{
         const result=state.cupResults?.[comp.id];
