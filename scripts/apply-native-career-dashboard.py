@@ -69,10 +69,15 @@ data class CareerDashboardUi(val season:Int,val clubs:Int,val competitions:Int,v
             val o=JSONObject(raw)
             fun list(key:String, recent:Boolean):List<CareerFixtureUi> {
                 val a=o.optJSONArray(key)?:JSONArray()
-                return (0 until a.length()).map { i -> a.getJSONObject(i).let { x ->
-                    if(recent) CareerFixtureUi("${x.optString("home")}  ${x.optString("homeScore","—")} × ${x.optString("awayScore","—")}  ${x.optString("away")}",x.optString("competition"))
-                    else CareerFixtureUi("${x.optString("home")}  ×  ${x.optString("away")}","${x.optString("competition")} • Rodada ${x.optInt("round")}" + if(x.optString("group").isBlank()) "" else " • ${x.optString("group")}")
-                } }
+                return (0 until a.length()).mapNotNull { i ->
+                    val x=a.optJSONObject(i)?:return@mapNotNull null
+                    val home=x.optString("home").trim()
+                    val away=x.optString("away").trim()
+                    val competition=x.optString("competition").trim()
+                    if(home.isBlank()||away.isBlank()||competition.isBlank()) return@mapNotNull null
+                    if(recent) CareerFixtureUi("$home  ${x.optString("homeScore","—")} × ${x.optString("awayScore","—")}  $away",competition)
+                    else CareerFixtureUi("$home  ×  $away","$competition • Rodada ${x.optInt("round")}" + if(x.optString("group").isBlank()) "" else " • ${x.optString("group")}")
+                }
             }
             return CareerDashboardUi(o.optInt("season",2027),o.optInt("clubs"),o.optInt("competitions"),o.optInt("matches"),
                 o.optInt("leaguesCompleted"),o.optInt("leaguesTotal"),o.optInt("cupsActive"),o.optInt("managers"),o.optInt("players"),o.optInt("transfers"),
