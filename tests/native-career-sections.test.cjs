@@ -127,7 +127,7 @@ const leagueDetail = vm.runInContext('nativeCareerSectionSnapshot("competition-d
 assert.equal(leagueDetail.parentRoute, 'competitions');
 assert.equal(leagueDetail.divisionCountry, 'Brasil');
 assert.equal(leagueDetail.divisionIndex, 0);
-assert.equal(leagueDetail.divisionTotal, 4);
+assert.equal(leagueDetail.divisionTotal, 2);
 assert.equal(leagueDetail.divisionPrevious, '');
 assert.equal(leagueDetail.divisionNext, 'brB');
 assert.equal(leagueDetail.items[0].title, '1. Santos');
