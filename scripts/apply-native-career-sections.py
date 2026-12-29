@@ -227,7 +227,7 @@ data class CareerSectionUi(val route:String,val title:String,val subtitle:String
 @Composable
 fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(String)->Unit,onOpen:(String,String)->Unit,onNavigate:(String)->Unit) {
     when(data.route) {
-        "competitions" -> NativeCompetitionHub(data,onBack,onOpen)
+        "competitions" -> NativeCompetitionHub(data,onBack,onSearch,onOpen)
         "competition-detail" -> NativeCompetitionTable(data,onBack)
         "calendar" -> NativeSeasonManagementPage(data,onBack,onNavigate)
         "news" -> NativeNewsCenterPage(data,onBack)
@@ -255,7 +255,7 @@ private fun NativePageHeader(data:CareerSectionUi,onBack:()->Unit,kicker:String)
 }
 
 @Composable
-private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onOpen:(String,String)->Unit) {
+private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onSearch:(String)->Unit,onOpen:(String,String)->Unit) {
     var query by remember { mutableStateOf("") }
     val regions=listOf("TODAS","BRASIL","EUROPA","AMÉRICA DO SUL","ÁSIA","ÁFRICA")
     var region by remember { mutableStateOf("BRASIL") }
@@ -278,7 +278,7 @@ private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onOpen:(St
                 }
             }
         }
-        OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Pesquisar competição")})
+        OutlinedTextField(value=query,onValueChange={value->query=value;onSearch(value)},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Pesquisar competição")})
         Spacer(Modifier.height(8.dp))
         Text(rows.size.toString()+" COMPETIÇÕES",color=FutverseDesign.textSecondary,fontSize=9.sp,fontWeight=FontWeight.Bold)
         LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(vertical=8.dp)) {
