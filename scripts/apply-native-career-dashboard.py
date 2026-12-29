@@ -273,6 +273,7 @@ if "onCareerDashboardAction(String action" not in s:
     bridge='''        @JavascriptInterface
         public void onCareerDashboardSnapshot(String json) {
             if (json == null || json.length() > 100000) return;
+            Log.i(TAG, "FUTVERSE_NATIVE_CAREER_DASHBOARD_READY");
             runOnUiThread(() -> {
                 if (nativeShell == null || webView == null || !pageReady) return;
                 webView.setAlpha(0f);
@@ -307,11 +308,7 @@ if "onCareerDashboardAction(String action" not in s:
     }
 
     private void showNativeCareerMenu() {
-        WebView current=webView;
-        if(current==null||!pageReady)return;
-        if(nativeShell!=null)nativeShell.showLauncher();
-        current.setAlpha(1f);
-        current.evaluateJavascript("(function(){var b=document.querySelector('[data-fv=\\\"menu\\\"]');if(b)b.click();})()",null);
+        if (nativeShell != null) nativeShell.showLauncher();
     }
 
 '''
