@@ -40,12 +40,7 @@ d = d.replace(
     "Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101B25),bg,Color(0xFF05080D)))).padding(horizontal=24.dp,vertical=14.dp)) {",
     "Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),bg,Color(0xFF030906)))).padding(horizontal=24.dp, vertical=14.dp)) {"
 )
-# The upcoming-fixtures panel must size to its content rather than a fixed
-# fraction of the screen; the dashboard row retains its weighted allocation.
-d = d.replace(
-    "Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(14.dp)) {",
-    "Row(Modifier.fillMaxWidth().weight(.78f),horizontalArrangement=Arrangement.spacedBy(14.dp)) {"
-)
+# Keep the dashboard row at its natural weighted height; the fixtures panel below sizes to content.
 # Keep the dashboard tiles legible on landscape phones: icon and label share a compact row.
 old_tile = """        Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.SpaceBetween) {
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.Top) {
