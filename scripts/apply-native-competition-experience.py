@@ -190,8 +190,24 @@ newrow="""          id:'table-'+row.name,title:(index+1)+'. '+row.name,
           goalsFor:row.gf,goalsAgainst:row.ga,points:row.pts,zone:zoneForPosition(comp,index+1,row.name),region:comp.region
 """
 if newrow not in html:
- if html.count(oldrow)!=1: raise SystemExit("Unknown league standings snapshot row")
- html=html.replace(oldrow,newrow)
+ if oldrow in html and html.count(oldrow)==1:
+  html=html.replace(oldrow,newrow)
+ else:
+  marker="id:'table-'+row.name"
+  start=html.find(marker)
+  if start<0: raise SystemExit("Unknown league standings snapshot row: table row marker missing")
+  block_end=html.find("}",start)
+  if block_end<0: raise SystemExit("Unknown league standings snapshot row: row object is not closed")
+  block=html[start:block_end]
+  if "position:" not in block:
+   detail_line=block.rfind("detail:")
+   if detail_line<0: raise SystemExit("Unknown league standings snapshot row: detail field missing")
+   line_end=html.find("\\n",detail_line)
+   if line_end<0 or line_end>block_end: line_end=block_end
+   line=html[detail_line:line_end].rstrip()
+   if not line.endswith(","): html=html[:line_end]+","+html[line_end:]
+   insert="\\n          position:index+1,played:row.p,wins:row.w,draws:row.d,losses:row.l,\\n          goalsFor:row.gf,goalsAgainst:row.ga,points:row.pts,zone:zoneForPosition(comp,index+1,row.name),region:comp.region"
+   html=html[:line_end+ (0 if line.endswith(",") else 1)]+insert+html[line_end+(0 if line.endswith(",") else 1):]
 pwa.write_text(html,encoding="utf-8")
 print("Competition experience updated.")
 
