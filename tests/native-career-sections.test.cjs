@@ -107,7 +107,7 @@ assert.match(strength.items[0].tag, /★/);
 assert.equal(strength.items[0].detail, 'Elite');
 
 assert.equal(api.action('navigate', 'clubs'), true);
-assert.equal(context.currentView, 'clubs');
+assert.equal(context.currentView, 'home', 'native navigation must not mutate the legacy UI route');
 assert.equal(bridged.at(-1).route, 'clubs');
 assert.equal(bridged.at(-1).data.total, 3);
 assert.equal(api.action('search-section', 'sport'), true);
@@ -119,7 +119,7 @@ assert.equal(api.action('navigate', 'integrity'), true);
 assert.equal(api.action('navigate', 'statistics'), true);
 assert.equal(bridged.at(-1).route, 'statistics');
 assert.equal(bridged.at(-1).data.title, 'Estatísticas');
-assert.equal(context.currentView, 'statistics');
+assert.equal(context.currentView, 'home', 'native statistics must not mutate the legacy UI route');
 assert.equal(api.action('navigate', 'unknown'), false);
 
 const leagueDetail = vm.runInContext('nativeCareerSectionSnapshot("competition-detail","","brA")', context);
