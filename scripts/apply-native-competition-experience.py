@@ -232,7 +232,7 @@ private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onSearch:(
   Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
    Column(Modifier.weight(1f)){
     Text("FUTVERSE  /  COMPETIÇÕES",color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp)
-    Text("Mundo do futebol",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Black)
+    Text("Central de competições",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Black)
     Text("Escolha onde disputar sua próxima temporada.",color=FutverseDesign.textSecondary,fontSize=10.sp)
    }
    TextButton(onClick=onBack){Text("← VOLTAR",color=Color.White)}
