@@ -17,7 +17,10 @@ function contract(source) {
   assert.ok(actionStart >= 0 && renderStart > actionStart, 'native section API must be present');
   const actionAndSectionApi = source.slice(actionStart, renderStart);
   assert.match(actionAndSectionApi, /function nativeCareerSectionSnapshot\(route/);
-  assert.match(actionAndSectionApi, /onCareerSectionSnapshot/);\n  assert.doesNotMatch(actionAndSectionApi, /navigate\\(value\\)/, 'native screen routing must not navigate the legacy UI');\n  assert.match(actionAndSectionApi, /nativeCareerSectionSnapshot\\(value,entity\\|\\|''\\)/, 'search snapshots must be route-addressed, not tied to the legacy currentView');\n  assert.doesNotMatch(actionAndSectionApi, /currentView/, 'native search cannot depend on the legacy visible route');
+  assert.match(actionAndSectionApi, /onCareerSectionSnapshot/);
+  assert.doesNotMatch(actionAndSectionApi, /navigate\(value\)/, 'native screen routing must not navigate the legacy UI');
+  assert.match(actionAndSectionApi, /nativeCareerSectionSnapshot\(value,entity\|\|''\)/, 'search snapshots must be route-addressed, not tied to the legacy currentView');
+  assert.doesNotMatch(actionAndSectionApi, /currentView/, 'native search cannot depend on the legacy visible route');
   return actionAndSectionApi;
 }
 const jsContract = contract(html);
