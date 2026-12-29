@@ -68,7 +68,7 @@ fun NativeAboutScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(24.dp))
             Text("Um simulador de futebol com clubes, competições, temporadas e um mundo dinâmico que evolui a cada decisão.", color = InfoMuted, fontSize = 15.sp, textAlign = TextAlign.Center, lineHeight = 23.sp)
             Spacer(Modifier.height(18.dp))
-            Text("RECONSTRUÇÃO NATIVA EM DESENVOLVIMENTO", color = InfoLime, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text("VERSÃO 1.0 ALPHA", color = InfoLime, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Spacer(Modifier.height(28.dp))
             Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = InfoLime, contentColor = InfoBg)) { Text("VOLTAR AO MENU", fontWeight = FontWeight.ExtraBold) }
         }
