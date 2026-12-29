@@ -55,6 +55,7 @@ const context = {
     { name: 'Sport', country: 'Brasil', primaryLeague: 'Brasileirão Série B', competitions: [{ id: 'brB' }], profile: { value: 61 } }
   ],
   normalizeName: value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
+  zoneForPosition: (comp, position) => comp.id === 'brA' && position <= 4 ? 'zone-intl-primary' : '',
   clubDisplayStrength: (name, profile) => profile?.strength || profile?.value || 55,
   strengthBand: score => score >= 90 ? 'Elite' : score >= 80 ? 'Muito forte' : 'Competitivo',
   navigate: view => { context.currentView = view; },
