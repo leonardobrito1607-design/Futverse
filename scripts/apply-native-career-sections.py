@@ -575,6 +575,18 @@ if 'if (screen == "career-section")' not in h:
 '''
     if h.count(old) != 1: raise SystemExit("Unknown native host back handler")
     h = h.replace(old, new)
+if "FUTVERSE_NATIVE" not in h:
+    old_catch = """        } catch (_: Exception) {
+            // Preserve the current native screen when a section payload is malformed.
+        }
+"""
+    new_catch = """        } catch (error: Exception) {
+            Log.e("FUTVERSE_NATIVE", "Failed to parse native section route=" + route + " bytes=" + json.length, error)
+            // Preserve the current native screen when a section payload is malformed.
+        }
+"""
+    if h.count(old_catch) != 1: raise SystemExit("Unknown native section parse handler for diagnostics")
+    h = h.replace(old_catch, new_catch, 1)
 host.write_text(h, encoding="utf-8")
 
 activity = root / "android/app/src/main/java/com/futverse/app/MainActivity.java"
@@ -610,6 +622,36 @@ if "onCareerSectionSnapshot(String route" not in a:
 '''
     if a.count(anchor) != 1: raise SystemExit("Unknown JavaScript bridge insertion point")
     a = a.replace(anchor, bridge + anchor)
+
+if "Native section bridge received route=" not in a:
+    old_guard = """            if (route == null || json == null || json.length() > 250000) return;
+"""
+    new_guard = """            if (route == null || json == null) {
+                Log.w(TAG, "Native section payload missing route or JSON.");
+                return;
+            }
+            Log.i(TAG, "Native section bridge received route=" + route + " bytes=" + json.length());
+            if (json.length() > 250000) {
+                Log.e(TAG, "Native section payload rejected by size guard route=" + route + " bytes=" + json.length());
+                return;
+            }
+"""
+    if a.count(old_guard) != 1: raise SystemExit("Unknown existing native section bridge guard")
+    a = a.replace(old_guard, new_guard, 1)
+    old_dispatch = """                if (nativeShell == null || webView == null || !pageReady) return;
+                webView.setAlpha(0f);
+                nativeShell.showCareerSection(route, json);
+"""
+    new_dispatch = """                if (nativeShell == null || webView == null || !pageReady) {
+                    Log.w(TAG, "Native section bridge lost host readiness route=" + route);
+                    return;
+                }
+                Log.i(TAG, "Native section dispatching to Compose route=" + route);
+                webView.setAlpha(0f);
+                nativeShell.showCareerSection(route, json);
+"""
+    if a.count(old_dispatch) != 1: raise SystemExit("Unknown existing native section bridge dispatcher")
+    a = a.replace(old_dispatch, new_dispatch, 1)
 
 start = a.find("    private void runNativeCareerDashboardAction(")
 end = a.find("    private void showNativeCareerMenu()", start)
