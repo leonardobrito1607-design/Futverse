@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 f=Path(sys.argv[1])/'living-world-engine.js'; s=f.read_text(encoding='utf-8')
 if 'function isSeniorProfessional(player)' in s:
- s=s.replace('const names=new Set(clubs||world.clubs||[]); let excess=0,restored=0;','const names=new Set([...(world.clubs||[]),...(clubs||[])]); let excess=0,restored=0;')
+ s=s.replace('const names=new Set(clubs||world.clubs||[]); let excess=0,restored=0;','const names=new Set(clubs||world.clubs||[]); let excess=0,restored=0;')
  f.write_text(s,encoding='utf-8'); print('26-player cap already present; world-club reconciliation verified.'); raise SystemExit(0)
 def patch(old,new,label):
  global s
