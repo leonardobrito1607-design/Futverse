@@ -232,7 +232,7 @@ private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onSearch:(
      val leagues=rows.count{it.scope=="national"&&it.competitionType=="league"}
      val cups=rows.count{it.scope=="national"&&it.competitionType=="cup"}
      val states=rows.count{it.scope=="state"}
-     Row(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF1B432C),Color(0xFF10251B))),RoundedCornerShape(12.dp)).border(1.dp,Color(0xFF294735),RoundedCornerShape(12.dp)).clickable{selectedCountry=country;category=if(country=="Brasil")"LIGAS E COPAS" else "LIGAS"}.padding(15.dp),verticalAlignment=Alignment.CenterVertically){
+     Row(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF1B432C),Color(0xFF10251B))),RoundedCornerShape(12.dp)).border(1.dp,Color(0xFF294735),RoundedCornerShape(12.dp)).clickable{selectedCountry=country;category="LIGAS"}.padding(15.dp),verticalAlignment=Alignment.CenterVertically){
       Text(regionFlag(country),fontSize=27.sp);Spacer(Modifier.width(14.dp))
       Column(Modifier.weight(1f)){Text(country,color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Black);Text("$leagues ligas  •  $cups copas"+if(states>0)"  •  $states estaduais" else "",color=FutverseDesign.textSecondary,fontSize=10.sp)}
       Text("ABRIR  ›",color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Black)
@@ -244,7 +244,7 @@ private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onSearch:(
     TextButton(onClick={selectedCountry=null}){Text("‹ TODOS OS PAÍSES",color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Black)}
     Spacer(Modifier.weight(1f));Text(regionFlag(selectedCountry!!)+"  "+selectedCountry!!.uppercase(),color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Black)
    }
-   val categories=if(selectedCountry=="Brasil")listOf("LIGAS E COPAS","ESTADUAIS") else listOf("LIGAS","COPAS")
+   val categories=if(selectedCountry=="Brasil")listOf("LIGAS","COPAS","ESTADUAIS") else listOf("LIGAS","COPAS")
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)){
     categories.forEach{item->Surface(color=if(category==item)FutverseDesign.accent else Color(0xFF173A25),shape=RoundedCornerShape(9.dp),modifier=Modifier.clickable{category=item}){
      Text(item,color=if(category==item)Color(0xFF07130A)else Color.White,fontSize=9.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(horizontal=13.dp,vertical=10.dp))
@@ -252,8 +252,7 @@ private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onSearch:(
    }
    val rows=when{
     selectedCountry=="Brasil"&&category=="ESTADUAIS"->currentRows.filter{it.scope=="state"}
-    selectedCountry=="Brasil"->currentRows.filter{it.scope=="national"}
-    else->currentRows.filter{it.competitionType==(if(category=="COPAS")"cup" else "league")}
+    else->currentRows.filter{it.scope=="national"&&it.competitionType==(if(category=="COPAS")"cup" else "league")}
    }
    LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(vertical=10.dp)){
     items(rows,key={it.id}){row->CompetitionChoiceCard(row){onOpen("competitions",row.id)}}
