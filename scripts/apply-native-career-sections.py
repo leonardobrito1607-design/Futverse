@@ -518,6 +518,8 @@ screen.write_text(section_source, encoding="utf-8")
 
 host = presentation / "NativeShellHostView.kt"
 h = host.read_text(encoding="utf-8")
+if "import android.util.Log" not in h:
+    h = h.replace("import android.content.Context\\n", "import android.content.Context\\nimport android.util.Log\\n", 1)
 if "private var careerSection" not in h:
     anchor = "    private var dashboard by mutableStateOf<CareerDashboardUi?>(null)\n"
     if h.count(anchor) != 1: raise SystemExit("Unknown native host dashboard state")
@@ -545,7 +547,8 @@ if "fun showCareerSection(route: String, json: String)" not in h:
             careerSection = CareerSectionUi.fromJson(route, json)
             screen = "career-section"
             visibility = VISIBLE
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            Log.e("FUTVERSE_NATIVE", "Failed to parse native section route=" + route + " bytes=" + json.length, error)
             // Preserve the current native screen when a section payload is malformed.
         }
     }
@@ -581,11 +584,23 @@ if "onCareerSectionSnapshot(String route" not in a:
 '''
     bridge = '''        @JavascriptInterface
         public void onCareerSectionSnapshot(String route, String json) {
-            if (route == null || json == null || json.length() > 250000) return;
+            if (route == null || json == null) {
+                Log.w(TAG, "Native section payload missing route or JSON.");
+                return;
+            }
+            Log.i(TAG, "Native section bridge received route=" + route + " bytes=" + json.length());
+            if (json.length() > 250000) {
+                Log.e(TAG, "Native section payload rejected by size guard route=" + route + " bytes=" + json.length());
+                return;
+            }
             if (!("competitions".equals(route) || "calendar".equals(route) || "clubs".equals(route) || "strength".equals(route) || "news".equals(route)
                     || "competition-detail".equals(route) || "club-detail".equals(route) || "statistics".equals(route))) return;
             runOnUiThread(() -> {
-                if (nativeShell == null || webView == null || !pageReady) return;
+                if (nativeShell == null || webView == null || !pageReady) {
+                    Log.w(TAG, "Native section bridge lost host readiness route=" + route);
+                    return;
+                }
+                Log.i(TAG, "Native section dispatching to Compose route=" + route);
                 webView.setAlpha(0f);
                 nativeShell.showCareerSection(route, json);
             });
