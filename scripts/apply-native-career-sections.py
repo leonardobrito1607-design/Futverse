@@ -382,8 +382,10 @@ private fun NativeSeasonManagementPage(data:CareerSectionUi,onBack:()->Unit,onNa
 private fun NativeNewsCenterPage(data:CareerSectionUi,onBack:()->Unit) {
     var newsCategory by remember { mutableStateOf("TODAS") }
     val visibleItems=if(newsCategory=="TODAS") data.items else data.items.filter { it.tag==newsCategory }
+    val category=newsCategory
     Column(Modifier.fillMaxSize().background(FutverseDesign.background).padding(horizontal=24.dp,vertical=14.dp)) {
         NativePageHeader(data,onBack,"FUTVERSE  /  CENTRAL DE NOTÍCIAS")
+        Text(category,color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold)
         LazyRow(horizontalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(vertical=9.dp)) {
             items(listOf("TODAS","RESULTADO","MUNDO VIVO")) { item ->
                 Surface(color=if(newsCategory==item) Color(0xFF246C38) else FutverseDesign.surface,shape=RoundedCornerShape(18.dp),modifier=Modifier.clickable { newsCategory=item }) {
