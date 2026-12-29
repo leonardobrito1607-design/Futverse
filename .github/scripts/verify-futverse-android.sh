@@ -341,6 +341,10 @@ if ! grep -q "1ª DIVISÃO / 4" "$DIAG_DIR/futverse-current-ui.xml"; then
   echo "Brazilian league division relationship was not rendered."
   exit 1
 fi
+# Keep a success screenshot so the actual table layout can be reviewed, not only its XML labels.
+adb shell screencap -p /sdcard/futverse-competition-table-passed.png
+adb pull /sdcard/futverse-competition-table-passed.png "$DIAG_DIR/"
+test -s "$DIAG_DIR/futverse-competition-table-passed.png"
 tap_division_arrow() {
   local symbol="$1" bounds
   bounds=$(python3 - "$DIAG_DIR/futverse-current-ui.xml" "$symbol" <<'PY'
@@ -394,6 +398,61 @@ if ! grep -q "Central da carreira" "$DIAG_DIR/futverse-current-ui.xml"; then
   echo "Competition-hub back navigation did not return to the career dashboard."
   exit 1
 fi
+
+# Restart the Android process and prove that the newly created career survives
+# a full close/reopen cycle and can be opened again from the native save list.
+adb shell am force-stop com.futverse.app
+adb logcat -c
+adb shell am start -n com.futverse.app/.MainActivity
+REOPEN_READY=0
+for attempt in $(seq 1 90); do
+  if adb logcat -d -s FUTVERSE_BOOT:I | grep -q 'FUTVERSE_WEB_READY'; then
+    REOPEN_READY=1
+    break
+  fi
+  sleep 1
+done
+if [ "$REOPEN_READY" -ne 1 ]; then
+  adb logcat -d -v time > "$DIAG_DIR/save-reopen-not-ready-logcat.txt" || true
+  echo "Futverse did not become ready after force-stop/relaunch."
+  exit 1
+fi
+sleep 5
+dump_native_ui
+if ! grep -q "JOGAR" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Launcher did not return after force-stop/relaunch."
+  exit 1
+fi
+tap_native_text "JOGAR"
+sleep 5
+dump_native_ui
+if ! grep -qi "Minha Carreira" "$DIAG_DIR/futverse-current-ui.xml"; then
+  adb shell screencap -p /sdcard/futverse-save-reopen-failed.png || true
+  adb pull /sdcard/futverse-save-reopen-failed.png "$DIAG_DIR/" || true
+  echo "Created career was not persisted in the save-selection screen."
+  exit 1
+fi
+tap_native_text "ABRIR"
+REOPEN_CAREER_READY=0
+for attempt in $(seq 1 45); do
+  if adb logcat -d -s FUTVERSE_BOOT:I | grep -q 'FUTVERSE_NATIVE_CAREER_DASHBOARD_READY'; then
+    REOPEN_CAREER_READY=1
+    break
+  fi
+  sleep 1
+done
+if [ "$REOPEN_CAREER_READY" -ne 1 ]; then
+  adb logcat -d -v time > "$DIAG_DIR/save-open-failed-logcat.txt" || true
+  echo "Persisted career did not reopen into the live dashboard."
+  exit 1
+fi
+sleep 3
+dump_native_ui
+if ! grep -q "Central da carreira" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Reopened career dashboard did not render."
+  exit 1
+fi
+echo "FUTVERSE_ANDROID_SAVE_REOPEN_VERIFIED"
 
 echo "FUTVERSE_ANDROID_NATIVE_DASHBOARD_SECTIONS_VERIFIED"
 echo "FUTVERSE_ANDROID_COMPETITION_TABLE_AND_DIVISION_NAV_VERIFIED"
