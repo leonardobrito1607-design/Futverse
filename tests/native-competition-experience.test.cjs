@@ -4,8 +4,10 @@ const screen=fs.readFileSync(path.join(base,'NativeCareerSectionScreen.kt'),'utf
 const table=fs.readFileSync(path.join(base,'NativeCompetitionStandingsTable.kt'),'utf8');
 assert.match(screen,/val position:Int=-1/);
 assert.match(screen,/item\.optInt\("goalsFor",-1\)/);
-assert.match(screen,/‹  COMPETIÇÕES/,'competition detail must expose an obvious return path');
-assert.match(screen,/TextButton\(onClick=onBack/,'competition detail must expose a direct back action');
+assert.match(screen,/COMPETIÇÃO  ▾/,'competition selector must remain visible above the table');
+assert.match(screen,/DropdownMenuItem\(text=\{Text\("ARTILHARIA E ESTATÍSTICAS"\)\}/,'championship information menu must open statistics');
+assert.match(screen,/NativeCompetitionTable\(data,onBack,onOpen,onNavigate\)/,'statistics menu must be wired to native navigation');
+assert.match(screen,/onClick=onBack/,'competition selector must return to country and competition list');
 for(const label of ['NACIONAIS','INTERNACIONAIS','INTERCONTINENTAIS','TODOS OS PAÍSES','LIGAS','COPAS','ESTADUAIS','COMPETIÇÕES']) assert.ok(screen.includes(label),'missing native competition navigation '+label);
 assert.match(screen,/NativeCompetitionNavigationState/);
 assert.match(screen,/CompetitionChoiceCard/);
