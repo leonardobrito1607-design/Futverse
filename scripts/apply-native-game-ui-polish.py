@@ -44,6 +44,38 @@ d = d.replace(
     "Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(14.dp)) {",
     "Row(Modifier.fillMaxWidth().weight(.78f),horizontalArrangement=Arrangement.spacedBy(14.dp)) {"
 )
+# Keep the dashboard tiles legible on landscape phones: icon and label share a compact row.
+old_tile = """        Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.Top) {
+                Box(Modifier.size(38.dp).background(accent.copy(alpha=.14f),RoundedCornerShape(11.dp)).border(1.dp,accent.copy(alpha=.38f),RoundedCornerShape(11.dp)),contentAlignment=Alignment.Center) {
+                    Text(glyph,color=accent,fontSize=20.sp,fontWeight=FontWeight.Bold)
+                }
+                Text("↗",color=Color(0xFF8294A3),fontSize=17.sp,fontWeight=FontWeight.Bold)
+            }
+            Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                Text(eyebrow,color=accent.copy(alpha=.92f),fontSize=8.sp,fontWeight=FontWeight.Bold,letterSpacing=1.25.sp)
+                Text(title,color=Color(0xFFF4F7FA),fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=.25.sp,lineHeight=17.sp)
+                Text(subtitle,color=Color(0xFF9EADBA),fontSize=9.sp,lineHeight=13.sp)
+            }
+            Box(Modifier.fillMaxWidth().height(3.dp).background(Color(0xFF263542),RoundedCornerShape(3.dp))) {
+                Box(Modifier.fillMaxWidth(.28f).height(3.dp).background(accent,RoundedCornerShape(3.dp)))
+            }
+        }"""
+new_tile = """        Row(Modifier.fillMaxSize(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(34.dp).background(accent.copy(alpha=.14f),RoundedCornerShape(10.dp)).border(1.dp,accent.copy(alpha=.38f),RoundedCornerShape(10.dp)),contentAlignment=Alignment.Center) {
+                Text(glyph,color=accent,fontSize=19.sp,fontWeight=FontWeight.Bold)
+            }
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                Text(eyebrow,color=accent.copy(alpha=.92f),fontSize=8.sp,fontWeight=FontWeight.Bold,letterSpacing=1.1.sp,maxLines=1)
+                Text(title,color=Color(0xFFF4F7FA),fontSize=12.sp,fontWeight=FontWeight.Black,letterSpacing=.15.sp,lineHeight=14.sp,maxLines=1)
+            }
+            Text("↗",color=Color(0xFF8294A3),fontSize=16.sp,fontWeight=FontWeight.Bold)
+        }"""
+if old_tile in d:
+    d = d.replace(old_tile, new_tile, 1)
+elif "Row(Modifier.fillMaxSize(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp))" not in d:
+    raise SystemExit("Unknown dashboard tile layout; refusing unsafe rewrite")
+
 d = d.replace(
     "Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,accent.copy(alpha=.64f),shape)",
     "Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF183B28),Color(0xFF0D1D14),Color(0xFF10251B))),shape).border(1.dp,Color(0xFF31563A),shape)"
