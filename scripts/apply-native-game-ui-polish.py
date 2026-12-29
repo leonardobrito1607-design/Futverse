@@ -166,7 +166,7 @@ sections.write_text(s, encoding="utf-8")
 host = presentation / "NativeShellHostView.kt"
 h = host.read_text(encoding="utf-8")
 if "import androidx.compose.animation.Crossfade" not in h:
-    h = h.replace("import android.widget.FrameLayout\n", "import android.widget.FrameLayout\nimport androidx.compose.animation.Crossfade\n")
+    h = h.replace("import android.widget.FrameLayout\n", "import android.widget.FrameLayout\nimport androidx.compose.animation.Crossfade\nimport androidx.compose.foundation.layout.fillMaxSize\nimport androidx.compose.ui.Modifier\n")
 if "Crossfade(targetState = screen" not in h:
     old = """                when (screen) {
 """
@@ -190,6 +190,7 @@ if "Crossfade(targetState = screen" not in h:
     if tail_start < 0 or h.find(tail, tail_start + len(tail)) >= 0:
         raise SystemExit("Unknown native host transition closing point")
     h = h[:tail_start] + replacement + h[tail_start + len(tail):]
+h = h.replace('Crossfade(targetState = screen, label = "futverse-screen-transition")', 'Crossfade(targetState = screen, modifier = Modifier.fillMaxSize(), label = "futverse-screen-transition")')
 host.write_text(h, encoding="utf-8")
 gradle = root / "android/app/build.gradle.kts"
 g = gradle.read_text(encoding="utf-8")
