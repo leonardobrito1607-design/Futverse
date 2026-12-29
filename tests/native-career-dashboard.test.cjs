@@ -69,6 +69,11 @@ assert.deepEqual(snapshot, {
     { home: 'Santos', away: 'Palmeiras', homeScore: 2, awayScore: 1, competition: 'Brasileirão', round: 8 }
   ]
 }, 'native dashboard must serialize current simulator state without placeholder values');
+// Empty calendar must remain empty; the UI, not the data layer, presents the empty state.
+context.nextFixturesPreview = () => [];
+assert.deepEqual(JSON.parse(JSON.stringify(context.FutverseNativeCareer.snapshot().upcoming)), [],
+  'native dashboard must not invent upcoming fixtures when the calendar is empty');
+
 assert.equal(context.FutverseNativeCareer.action('simulate-all', null), true);
 assert.deepEqual(actions.pop(), ['legacy', 'simulate-all']);
 assert.equal(context.FutverseNativeCareer.action('simulate-season', null), true);
