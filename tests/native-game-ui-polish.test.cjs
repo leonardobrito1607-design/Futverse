@@ -23,4 +23,11 @@ assert.match(sections,/LazyColumn/);
 assert.match(host,/Crossfade\(targetState = screen/);
 const gradle = fs.readFileSync(path.join(root,'android/app/build.gradle.kts'),'utf8');
 assert.match(gradle,/androidx\.compose\.animation:animation/);
+ // Fixture panel must size to content, handle empty calendars, and truncate long labels safely.
+assert.doesNotMatch(dashboard,/weight\(\.22f\)/);
+assert.doesNotMatch(dashboard,/weight\(\.78f\)/);
+assert.match(dashboard,/if\(data\.upcoming\.isEmpty\(\)\)/);
+assert.match(dashboard,/Nenhum compromisso próximo disponível\./);
+assert.match(dashboard,/data\.upcoming\.take\(3\)/);
+assert.match(dashboard,/TextOverflow\.Ellipsis/);
 console.log('Native sports-game visual polish and route-transition contracts passed.');
