@@ -52,6 +52,17 @@ if 'if (screen == "new-career")' not in source:
     if source.count(anchor) != 1:
         raise SystemExit("Unknown native host back-handler insertion point")
     source = source.replace(anchor, branch + anchor)
+# Keep launcher settings/about actions inside the native Compose host. The MainActivity
+# callbacks are reserved for actions that genuinely need the legacy engine.
+source = source.replace(
+    "onSettings = actions::onSettings,",
+    'onSettings = { screen = "settings" },'
+).replace(
+    "onAbout = actions::onAbout",
+    'onAbout = { screen = "about" }'
+)
+if 'onSettings = { screen = "settings" }' not in source or 'onAbout = { screen = "about" }' not in source:
+    raise SystemExit("Native launcher settings/about actions are not wired to Compose destinations")
 host.write_text(source, encoding="utf-8")
 
 activity = root / "android/app/src/main/java/com/futverse/app/MainActivity.java"
