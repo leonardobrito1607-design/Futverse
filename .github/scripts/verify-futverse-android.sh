@@ -161,13 +161,14 @@ fi
 tap_native_text "NOVA CARREIRA"
 sleep 3
 dump_native_ui
-if ! grep -q "Nome da carreira" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "CRIAR CARREIRA" "$DIAG_DIR/futverse-current-ui.xml"; then
+if ! grep -q "NOVA CARREIRA" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "CRIAR CARREIRA" "$DIAG_DIR/futverse-current-ui.xml"; then
   adb shell screencap -p /sdcard/futverse-career-form-failed.png || true
   adb pull /sdcard/futverse-career-form-failed.png "$DIAG_DIR/" || true
-  echo "Native career-name form did not appear."
+  echo "Native career-name form heading or confirmation button is missing."
   exit 1
 fi
-tap_native_text "Nome da carreira"
+# The native form uses a full-width field centered in the landscape layout.
+adb shell input tap 1200 550
 adb shell input text 'Minha%20Carreira'
 sleep 1
 dump_native_ui
