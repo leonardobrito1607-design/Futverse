@@ -12,15 +12,15 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
     const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     const name=($('fvNewSaveName')?.value||'').trim();
     makeSlotName(id,name);
-    // Use the same in-memory activation path as opening an existing save. A reload here
-    // races the hidden WebView lifecycle and can lose the first native dashboard snapshot.
-    enterCareer(id);
+    launchOrReload(id);
   }"""
     new = """  function createCareer(nameOverride){
     const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     const name=(typeof nameOverride==='string'?nameOverride:($('fvNewSaveName')?.value||'')).trim().slice(0,28);
     makeSlotName(id,name);
-    launchOrReload(id);
+    // Activate the newly created save in memory; reloading the hidden WebView
+    // races the native dashboard snapshot handshake during the first career entry.
+    enterCareer(id);
   }"""
     if new not in source:
         if source.count(old) != 1:
