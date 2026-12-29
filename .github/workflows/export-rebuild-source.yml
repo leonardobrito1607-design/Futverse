@@ -37,7 +37,9 @@ on:
       - 'scripts/apply-native-competition-table.py'
       - 'tests/native-competition-table.test.cjs'
       - 'scripts/apply-native-game-ui-polish.py'
+      - 'scripts/apply-native-career-creation.py'
       - 'tests/native-game-ui-polish.test.cjs'
+      - 'tests/native-career-creation.test.cjs'
       - 'tests/android-platform-validation.test.cjs'
       - 'scripts/apply-competition-registration.py'
       - 'tests/competition-registration.test.cjs'
@@ -187,6 +189,10 @@ jobs:
           node "$PROJECT/tests/native-competition-table.test.cjs" "$PROJECT"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-game-ui-polish.py"
           python3 "$GITHUB_WORKSPACE/scripts/apply-native-game-ui-polish.py" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-career-creation.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-career-creation.py" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/native-career-creation.test.cjs" "$PROJECT/tests/native-career-creation.test.cjs"
+          node "$PROJECT/tests/native-career-creation.test.cjs" "$PROJECT"
           cp "$GITHUB_WORKSPACE/tests/native-presentation-boundary.test.cjs" "$PROJECT/tests/native-presentation-boundary.test.cjs"
           node "$PROJECT/tests/native-presentation-boundary.test.cjs" "$PROJECT"
           cp "$GITHUB_WORKSPACE/tests/native-game-ui-polish.test.cjs" "$PROJECT/tests/native-game-ui-polish.test.cjs"
