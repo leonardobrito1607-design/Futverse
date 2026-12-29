@@ -29,6 +29,10 @@ assert.match(table,/item\.goalsFor-item\.goalsAgainst/);
 assert.match(table,/item\.points/);
 const html=fs.readFileSync(path.join(root,'pwa/index.html'),'utf8');
 assert.ok(html.includes("const inferredScope=c.kind==='state'?'state':"),'state championships must be classified separately from national leagues');
+const careerGenerator=fs.readFileSync(path.join(root,'scripts/apply-native-career-sections.py'),'utf8');
+for(const field of ['position:index+1','played:row.p','wins:row.w','draws:row.d','losses:row.l','goalsFor:row.gf','goalsAgainst:row.ga','points:row.pts','zone:zoneForPosition(comp,index+1,row.name)','region:comp.region']) {
+ assert.ok(careerGenerator.includes(field),'native competition-detail snapshot must include structured field '+field);
+}
 assert.ok(html.includes("registeredCountries=new Set(globalClubDirectory().map(club=>String(club.country||'').trim())"),'country selector must use registered club countries');
 assert.ok(html.includes("scope:inferredScope,region,competitionType:c.type"),'competition snapshots must carry the metadata consumed by the native country selector');
 assert.ok(html.includes("scope:'country',region:country,competitionType:'country'"),'all registered countries must be included even if competition coverage is sparse');
