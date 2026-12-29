@@ -18,7 +18,7 @@ if "NativeCompetitionStandingsTable(visibleItems" not in source:
     if source.count(anchor) != 1:
         raise SystemExit("Unknown native competition table list anchor; refusing unsafe standings patch")
     source = source.replace(anchor, replacement)
-    close_anchor = '        }\n        Text("A navegação entre divisões será exibida quando o cadastro confirmar a ligação entre elas."'
+    close_anchor = '        }\n        Text("A navegação entre divisões será exibida quando o cadastro confirmar a ligação entre elas.",color=FutverseDesign.textMuted,fontSize=9.sp)'
     if source.count(close_anchor) != 1:
         raise SystemExit("Unknown native competition table closing anchor")
     source = source.replace(close_anchor, '        }\n        }', 1)
