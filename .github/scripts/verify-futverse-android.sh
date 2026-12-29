@@ -70,6 +70,17 @@ PY
     adb shell input tap $WAIT_BOUNDS
     sleep 6
   fi
+  # The Pixel Launcher ANR dialog can remain attached to system_server even
+  # after choosing Wait. It is an emulator-home failure, not the app under test.
+  # If it persists, stop only the launcher package and explicitly resume Futverse.
+  adb shell uiautomator dump /sdcard/futverse-window-after-wait.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/futverse-window-after-wait.xml "$DIAG_DIR/" >/dev/null 2>&1 || true
+  if grep -q "Pixel Launcher isn.t responding" "$DIAG_DIR/futverse-window-after-wait.xml" 2>/dev/null; then
+    adb shell am force-stop com.google.android.apps.nexuslauncher || true
+    adb shell am force-stop com.futverse.app || true
+    adb shell am start -n com.futverse.app/.MainActivity
+    sleep 8
+  fi
 fi
 
 adb shell screencap -p /sdcard/futverse-launcher-clear.png
