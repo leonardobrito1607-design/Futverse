@@ -41,6 +41,8 @@ on:
       - 'tests/android-platform-validation.test.cjs'
       - 'scripts/apply-competition-registration.py'
       - 'tests/competition-registration.test.cjs'
+      - 'scripts/apply-global-squad-cap.py'
+      - 'tests/global-squad-cap.test.cjs'
       - 'scripts/apply-league-match-atomicity.py'
       - 'tests/league-match-atomicity.test.cjs'
       - 'scripts/apply-dynamic-potential.py'
@@ -96,6 +98,8 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/apply-dynamic-potential.py" "$PROJECT"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-competition-registration.py"
           python3 "$GITHUB_WORKSPACE/scripts/apply-competition-registration.py" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-global-squad-cap.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-global-squad-cap.py" "$PROJECT"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-league-match-atomicity.py"
           python3 "$GITHUB_WORKSPACE/scripts/apply-league-match-atomicity.py" "$PROJECT"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-save-import-safety.py"
@@ -141,6 +145,8 @@ jobs:
           node "$PROJECT/tests/competitive-balance-longevity.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/competition-registration.test.cjs" "$PROJECT/tests/competition-registration.test.cjs"
           node "$PROJECT/tests/competition-registration.test.cjs"
+          cp "$GITHUB_WORKSPACE/tests/global-squad-cap.test.cjs" "$PROJECT/tests/global-squad-cap.test.cjs"
+          node "$PROJECT/tests/global-squad-cap.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/league-match-atomicity.test.cjs" "$PROJECT/tests/league-match-atomicity.test.cjs"
           node "$GITHUB_WORKSPACE/tests/league-match-atomicity.test.cjs" "$PROJECT"
           node "$PROJECT/tests/core-regression.test.cjs"
