@@ -70,7 +70,7 @@ const competitions = api && (() => {
   return vm.runInContext('nativeCareerSectionSnapshot("competitions")', context);
 })();
 assert.equal(competitions.total, 3);
-assert.equal(competitions.items.length, 3);
+assert.equal(competitions.items.length, 4, 'competition list includes the country/navigation header plus three competitions');
 assert.equal(competitions.items[0].title, 'Brasileirão Série A');
 assert.equal(competitions.items[0].detail, '8/38 rodadas');
 
