@@ -138,20 +138,20 @@ fun NativeCompetitionStandingsTable(rows:List<CareerSectionRowUi>,modifier:Modif
    Text("PONTOS",color=TableLime,fontSize=9.sp,fontWeight=FontWeight.Black)
   }
   Row(Modifier.fillMaxWidth().background(Color(0xFF0D2116)).padding(horizontal=10.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically){
-   Head("#",30.dp);Head("CLUBE",150.dp,Alignment.Start);Head("PJ",34.dp);Head("V",30.dp);Head("E",30.dp);Head("D",30.dp);Head("GP",38.dp);Head("GC",38.dp);Head("SG",38.dp);Head("PTS",48.dp,Alignment.Center,TableLime)
+   Head("#",36.dp);Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart){Text("CLUBE",color=TableMuted,fontSize=8.sp,fontWeight=FontWeight.Black)};Head("PJ",48.dp);Head("V",42.dp);Head("E",42.dp);Head("D",42.dp);Head("GP",48.dp);Head("GC",48.dp);Head("SG",48.dp);Head("PTS",58.dp,Alignment.Center,TableLime)
   }
   LazyColumn(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(2.dp),contentPadding=PaddingValues(horizontal=6.dp,vertical=5.dp)){
    items(ordered,key={it.id}){item->
     val accent=zoneColor(item.zone)
     Row(Modifier.fillMaxWidth().background(if(item.position%2==0)TableAlt else TablePanel,RoundedCornerShape(7.dp)).border(1.dp,if(accent==Color.Transparent)Color.Transparent else accent.copy(alpha=.65f),RoundedCornerShape(7.dp)).padding(vertical=8.dp,horizontal=3.dp),verticalAlignment=Alignment.CenterVertically){
-     Box(Modifier.width(30.dp),contentAlignment=Alignment.Center){Surface(color=if(accent==Color.Transparent)Color(0xFF20372A)else accent,shape=RoundedCornerShape(6.dp)){Text(item.position.toString(),Modifier.padding(horizontal=6.dp,vertical=4.dp),color=if(item.zone=="zone-intl-primary"||item.zone=="zone-direct-relegation")Color.White else Color(0xFF06120A),fontSize=10.sp,fontWeight=FontWeight.Black)}}
-     Row(Modifier.width(150.dp).padding(start=5.dp),verticalAlignment=Alignment.CenterVertically){
+     Box(Modifier.width(36.dp),contentAlignment=Alignment.Center){Surface(color=if(accent==Color.Transparent)Color(0xFF20372A)else accent,shape=RoundedCornerShape(6.dp)){Text(item.position.toString(),Modifier.padding(horizontal=6.dp,vertical=4.dp),color=if(item.zone=="zone-intl-primary"||item.zone=="zone-direct-relegation")Color.White else Color(0xFF06120A),fontSize=10.sp,fontWeight=FontWeight.Black)}}
+     Row(Modifier.weight(1f).padding(start=6.dp),verticalAlignment=Alignment.CenterVertically){
       Surface(color=Color(0xFF294735),shape=RoundedCornerShape(50),modifier=Modifier.size(23.dp)){Box(contentAlignment=Alignment.Center){Text(item.title.substringAfter(". ",item.title).take(2).uppercase(),color=TableText,fontSize=7.sp,fontWeight=FontWeight.Black)}}
       Spacer(Modifier.width(6.dp));Text(item.title.substringAfter(". ",item.title),color=TableText,fontSize=10.sp,fontWeight=FontWeight.SemiBold,maxLines=1)
      }
-     Cell(item.played,34.dp);Cell(item.wins,30.dp);Cell(item.draws,30.dp);Cell(item.losses,30.dp);Cell(item.goalsFor,38.dp);Cell(item.goalsAgainst,38.dp)
-     Cell(item.goalsFor-item.goalsAgainst,38.dp,if(item.goalsFor>=item.goalsAgainst)TableLime else Color(0xFFE69A75))
-     Cell(item.points,48.dp,TableLime,true)
+     Cell(item.played,48.dp);Cell(item.wins,42.dp);Cell(item.draws,42.dp);Cell(item.losses,42.dp);Cell(item.goalsFor,48.dp);Cell(item.goalsAgainst,48.dp)
+     Cell(item.goalsFor-item.goalsAgainst,48.dp,if(item.goalsFor>=item.goalsAgainst)TableLime else Color(0xFFE69A75))
+     Cell(item.points,58.dp,TableLime,true)
     }
    }
   }
