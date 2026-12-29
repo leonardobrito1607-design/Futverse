@@ -13,10 +13,6 @@ d = d.replace(
     "import androidx.compose.foundation.background\nimport androidx.compose.foundation.BorderStroke\n"
 )
 d = d.replace(
-    "import androidx.compose.ui.graphics.Color\n",
-    "import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.Brush\n"
-)
-d = d.replace(
     "Column(Modifier.fillMaxSize().background(bg).padding(horizontal=26.dp,vertical=16.dp)) {",
     "Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116), bg, Color(0xFF030906)))).padding(horizontal=26.dp,vertical=16.dp)) {"
 )
