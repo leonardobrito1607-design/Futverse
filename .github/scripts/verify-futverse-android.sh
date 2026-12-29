@@ -167,6 +167,12 @@ def visit(node, ancestors):
                 m=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",parent.attrib.get("bounds",""))
                 if m:
                     x1,y1,x2,y2=map(int,m.groups()); print((x1+x2)//2,(y1+y2)//2); return True
+        # Compose may expose the clickable surface and its text as separate semantics.
+        # If no clickable ancestor is exported, tapping the exact text bounds is still
+        # inside the visible control and is safer than relying on hard-coded coordinates.
+        m=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",node.attrib.get("bounds",""))
+        if m:
+            x1,y1,x2,y2=map(int,m.groups()); print((x1+x2)//2,(y1+y2)//2); return True
     return any(visit(child,ancestors+[node]) for child in list(node))
 visit(root,[])
 PY
