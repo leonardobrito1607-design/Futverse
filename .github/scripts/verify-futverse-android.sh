@@ -46,29 +46,26 @@ if [ "$READY" -ne 1 ]; then
   exit 1
 fi
 
-# FUTVERSE_WEB_READY can precede the first visible frame. Allow the launcher
-# and its entrance animation to finish before capturing or interacting.
 sleep 10
 
-# Capture the real launcher. WebView accessibility dumps are unstable on this
-# low-memory emulator, so navigation is verified with screenshots and process state.
 adb shell screencap -p /sdcard/futverse-launcher-clear.png
 adb pull /sdcard/futverse-launcher-clear.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-launcher-clear.png"
 
-# adb input uses the app's current logical landscape coordinates (2400x1080).
-# Tap the center of the visible JOGAR button in the captured launcher.
-adb shell input tap 570 490
+# The emulator reports a 2400x1080 logical landscape surface. The captured
+# 1848x832 frame places the JOGAR center at approximately (438,490), which
+# maps to logical coordinates (569,636). Keep the tap inside the button.
+adb shell input tap 570 636
 sleep 5
 adb shell screencap -p /sdcard/futverse-save-selection.png
 adb pull /sdcard/futverse-save-selection.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-save-selection.png"
 if cmp -s "$DIAG_DIR/futverse-launcher-clear.png" "$DIAG_DIR/futverse-save-selection.png"; then
   echo "JOGAR tap did not produce a visibly different screen."
+  adb logcat -d -v time > "$DIAG_DIR/navigation-logcat.txt" || true
   exit 1
 fi
 
-# Back navigation is tested by returning to the launcher and comparing captures.
 adb shell input keyevent 4
 sleep 3
 adb shell screencap -p /sdcard/futverse-launcher-after-navigation.png
@@ -87,7 +84,7 @@ if ! grep -q 'topResumedActivity=.*com.futverse.app/.MainActivity' "$DIAG_DIR/ac
 fi
 adb logcat -d -b crash -v time > "$DIAG_DIR/crash-buffer-after-navigation.txt" || true
 adb logcat -d -v time -s FUTVERSE_BOOT:E AndroidRuntime:E chromium:E WebViewFactory:E > "$DIAG_DIR/navigation-errors.txt" || true
-if grep -Eq "FATAL EXCEPTION|Fatal signal|ANR in com\\.futverse\\.app" "$DIAG_DIR/crash-buffer-after-navigation.txt" "$DIAG_DIR/navigation-errors.txt"; then
+if grep -Eq "FATAL EXCEPTION|Fatal signal|ANR in com\.futverse\.app" "$DIAG_DIR/crash-buffer-after-navigation.txt" "$DIAG_DIR/navigation-errors.txt"; then
   echo "Fatal Android error detected during launcher/save navigation."
   exit 1
 fi
