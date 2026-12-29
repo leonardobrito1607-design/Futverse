@@ -19,5 +19,14 @@ assert.equal(Engine.getSquad(restoredState,club).length,26);
 const excess=restored.players.find(p=>p.club===club&&p.squadStatus==='excess'),vacancy=restored.players.find(p=>p.club===club&&p.status==='professional'&&p.squadStatus!=='excess');
 vacancy.status='free_agent';Engine.ensure(restoredState,competitions);
 assert.equal(Engine.getSquad(restoredState,club).length,26);assert.ok(restored.players.some(p=>p.id===excess.id));
+// A transfer into a full destination must not create a 27th active senior.
+for(let i=0;i<8;i++)restored.players.push({id:'destination-extra-'+i,name:'Destino '+i,club:clubs[1],age:22,birthSeason:2005,ageAtBirth:22,position:['GOL','ZAG','LAT','VOL','MC','MEI','PE','ATA'][i],nationality:'Brasil',overall:50+i,potential:70,value:10,contractYears:2,status:'professional',generated:true});
+Engine.ensure(restoredState,competitions);
+assert.equal(Engine.getSquad(restoredState,clubs[1]).length,26,'destination squad is full before transfer');
+const moved=restored.players.find(p=>p.club===club&&p.status==='professional'&&p.squadStatus!=='excess');
+const movedId=moved.id;moved.club=clubs[1];Engine.ensure(restoredState,competitions);
+assert.equal(Engine.getSquad(restoredState,clubs[1]).length,26,'transfer into full club must respect cap');
+assert.ok(restored.players.some(p=>p.id===movedId),'transferred player record must remain stored');
+assert.ok(restored.players.some(p=>p.club===clubs[1]&&p.squadStatus==='excess'),'destination overflow must be marked excess');
 const diag=Engine.diagnostics(restoredState,competitions);assert.equal(diag.seniorSquadLimit,26);
-console.log(JSON.stringify({ok:true,seniorLimit:26,activeRoster:26,excessRetained:true,academyExcluded:true,freeAgentExcluded:true,compactRoundTrip:true,vacancyRefilled:true},null,2));
+console.log(JSON.stringify({ok:true,seniorLimit:26,activeRoster:26,excessRetained:true,academyExcluded:true,freeAgentExcluded:true,compactRoundTrip:true,vacancyRefilled:true,transferIntoFullClub:true},null,2));
