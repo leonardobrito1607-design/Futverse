@@ -112,7 +112,7 @@ assert.match(activity, /onJsConfirm\(WebView view/);
 assert.match(activity, /result\.confirm\(\)/);
 assert.match(activity, /result\.cancel\(\)/);
 assert.match(activity, /showNativeCareerMenu/);
-assert.match(activity, /private void showNativeCareerMenu\\(\\) \\{\\s*if \\(nativeShell != null\\) nativeShell\\.showLauncher\\(\\);/);
+assert.match(activity, /private void showNativeCareerMenu\(\) \{\s*if \(nativeShell != null\) nativeShell\.showLauncher\(\);/);
 assert.ok(activity.includes('FUTVERSE_NATIVE_CAREER_DASHBOARD_READY'), 'career creation/open must report the native dashboard handoff');
 
 assert.ok(activity.includes("api.action('simulate-all',null)"), 'native dashboard action must reach the simulator command API');
