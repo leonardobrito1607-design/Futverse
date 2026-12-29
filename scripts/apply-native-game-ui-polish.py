@@ -40,6 +40,53 @@ d = d.replace(
     "Column(Modifier.fillMaxWidth().background(Color(0xFF0A1A12),RoundedCornerShape(7.dp)).padding(7.dp)){",
     "Column(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color(0xFF14291C),Color(0xFF0A170F))),RoundedCornerShape(8.dp)).border(1.dp,Color(0xFF203D2A),RoundedCornerShape(8.dp)).padding(8.dp)){"
 )
+d = d.replace(
+    "Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101B25),bg,Color(0xFF05080D)))).padding(horizontal=24.dp, vertical=14.dp)) {",
+    "Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),bg,Color(0xFF030906)))).padding(horizontal=24.dp, vertical=14.dp)) {"
+)
+d = d.replace(
+    "Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(14.dp)) {",
+    "Row(Modifier.fillMaxWidth().weight(.78f),horizontalArrangement=Arrangement.spacedBy(14.dp)) {"
+)
+d = d.replace(
+    "Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,accent.copy(alpha=.64f),shape)",
+    "Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF183B28),Color(0xFF0D1D14),Color(0xFF10251B))),shape).border(1.dp,Color(0xFF31563A),shape)"
+)
+dashboard_anchor = "\n    }\n}\n\n@Composable\nprivate fun CareerTile"
+if "PRÓXIMOS COMPROMISSOS" not in d:
+    if d.count(dashboard_anchor) != 1:
+        raise SystemExit("Unknown dashboard fixture panel insertion point")
+    fixture_panel = """
+        }
+        Spacer(Modifier.height(10.dp))
+        Column(
+            Modifier.fillMaxWidth().weight(.22f)
+                .background(Brush.linearGradient(listOf(Color(0xFF1C4930),Color(0xFF10251B),Color(0xFF0A1911))),RoundedCornerShape(16.dp))
+                .border(1.dp,Color(0xFF47734A),RoundedCornerShape(16.dp))
+                .padding(horizontal=16.dp,vertical=10.dp),
+            verticalArrangement=Arrangement.spacedBy(7.dp)
+        ) {
+            Text("PRÓXIMOS COMPROMISSOS",color=Color(0xFFB7E8BD),fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=1.4.sp)
+            if(data.upcoming.isEmpty()) {
+                Text("Nenhum compromisso próximo disponível.",color=Color(0xFF9EADBA),fontSize=11.sp)
+            } else {
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    data.upcoming.take(3).forEach { fixture ->
+                        Column(Modifier.weight(1f).background(Color(0x332D6040),RoundedCornerShape(9.dp)).padding(9.dp)) {
+                            Text(fixture.title,color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold,maxLines=1)
+                            Text(fixture.detail,color=Color(0xFFB5C9BB),fontSize=9.sp,maxLines=1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+ 
+@Composable
+private fun CareerTile"""
+    d = d.replace(dashboard_anchor, "\n" + fixture_panel, 1)
+
 if "Brush.verticalGradient" not in d or "Color(0xFF47734A)" not in d:
     raise SystemExit("Dashboard visual polish did not apply")
 dashboard.write_text(d, encoding="utf-8")
