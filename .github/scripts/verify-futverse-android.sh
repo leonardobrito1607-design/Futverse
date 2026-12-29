@@ -283,11 +283,11 @@ fi
 tap_native_text "Brasil"
 sleep 3
 dump_native_ui
-if ! grep -q "LIGAS E COPAS" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "ESTADUAIS" "$DIAG_DIR/futverse-current-ui.xml"; then
+if ! grep -q "LIGAS" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "COPAS" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "ESTADUAIS" "$DIAG_DIR/futverse-current-ui.xml"; then
   echo "Brazil competition categories were not displayed."
   exit 1
 fi
-tap_native_text "LIGAS E COPAS"
+tap_native_text "LIGAS"
 sleep 2
 dump_native_ui
 LEAGUE_BOUNDS=$(python3 - "$DIAG_DIR/futverse-current-ui.xml" <<'PY'
