@@ -206,7 +206,7 @@ private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onSearch:(
  var selectedCountry by remember { mutableStateOf(NativeCompetitionNavigationState.selectedCountry) }
  var category by remember { mutableStateOf(NativeCompetitionNavigationState.category) }
  val national=data.items.filter{it.scope=="national"||it.scope=="state"}
- val countries=national.map{it.region}.filter{it.isNotBlank()}.distinct().sorted()
+ val countries=data.items.filter{it.scope=="country"}.map{it.region}.filter{it.isNotBlank()}.distinct().sorted()
  val currentRows=when(selectedTab){
   "NACIONAIS"->if(selectedCountry==null) emptyList() else national.filter{it.region==selectedCountry&&(if(selectedCountry=="Brasil"&&category=="ESTADUAIS")it.scope=="state" else it.scope=="national")}
   "INTERCONTINENTAIS"->data.items.filter{it.scope=="intercontinental"}
