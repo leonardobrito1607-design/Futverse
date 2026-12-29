@@ -213,7 +213,7 @@ if ! grep -q "NOVA CARREIRA" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "C
 fi
 # The native form uses a full-width field centered in the landscape layout.
 adb shell input tap 1200 550
-adb shell input text 'Minha%20Carreira'
+adb shell input text 'Minha%sCarreira'
 adb shell input keyevent 4
 sleep 2
 dump_native_ui
@@ -342,6 +342,11 @@ if ! grep -q "1ª DIVISÃO / 4" "$DIAG_DIR/futverse-current-ui.xml"; then
   exit 1
 fi
 # Keep a success screenshot so the actual table layout can be reviewed, not only its XML labels.
+cp "$DIAG_DIR/futverse-current-ui.xml" "$DIAG_DIR/futverse-competition-table-passed.xml"
+if ! grep -q "Athletico-PR" "$DIAG_DIR/futverse-competition-table-passed.xml"; then
+  echo "Competition table headers rendered, but no club row was exposed to the Android UI."
+  exit 1
+fi
 adb shell screencap -p /sdcard/futverse-competition-table-passed.png
 adb pull /sdcard/futverse-competition-table-passed.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-competition-table-passed.png"
