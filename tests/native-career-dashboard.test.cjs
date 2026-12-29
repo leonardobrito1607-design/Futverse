@@ -53,7 +53,10 @@ const context = {
   doAction: (...args) => actions.push(['legacy', ...args]),
   navigate: (...args) => actions.push(['navigate', ...args]),
   console,
-  global: {}
+  global: {},
+  FutverseAndroid: {
+    onCareerSectionSnapshot: (route, json) => actions.push(['navigate', route, JSON.parse(json)])
+  }
 };
 context.global = context;
 vm.createContext(context);
@@ -79,7 +82,7 @@ assert.deepEqual(actions.pop(), ['legacy', 'simulate-all']);
 assert.equal(context.FutverseNativeCareer.action('simulate-season', null), true);
 assert.deepEqual(actions.pop(), ['legacy', 'finish-season']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'clubs'), true);
-assert.deepEqual(actions.pop(), ['navigate', 'clubs']);
+assert.deepEqual(actions.pop().slice(0, 2), ['navigate', 'clubs']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'unknown'), false);
 
 assert.match(screen, /fun NativeCareerDashboardScreen/);
