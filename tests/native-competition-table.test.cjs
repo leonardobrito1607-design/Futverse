@@ -4,6 +4,9 @@ const screen=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futve
 const table=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/presentation/NativeCompetitionStandingsTable.kt'),'utf8');
 assert.match(screen,/data\.route == "competition-detail" && visibleItems\.any \{ it\.id\.startsWith\("table-"\) \}/);
 assert.match(screen,/NativeCompetitionStandingsTable\(visibleItems/);
+assert.match(screen,/val hasStandings = data\.route == "competition-detail"/);
+assert.match(screen,/if \(!hasStandings\) \{/);
+assert.match(screen,/if \(hasStandings\) \{/);
 for(const token of ['CLASSIFICAÇÃO','CLUBE','"PJ"','"V"','"E"','"D"','"GP"','"GC"','"SG"','"PTS"']) assert.ok(table.includes(token), 'missing table column '+token);
 for(const token of ['goalsFor - goalsAgainst','row.subtitle','row.detail','row.tag','horizontalScroll','rememberScrollState']) assert.ok(table.includes(token), 'missing standings behavior '+token);
 assert.match(table,/item\.goalDifference/);
