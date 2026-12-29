@@ -116,9 +116,9 @@ private fun zoneColor(zone:String):Color=when(zone){
  "zone-direct-relegation"->Color(0xFFE35B5B)
  else->Color.Transparent
 }
-private fun zoneLabel(zone:String):String=when(zone){
- "zone-intl-primary"->"Libertadores / Champions"
- "zone-intl-secondary"->"Pré-Libertadores"
+private fun zoneLabel(zone:String,region:String):String=when(zone){
+ "zone-intl-primary"->if(region=="Brasil")"Libertadores" else if(region=="Europa")"Champions League" else "Vaga continental principal"
+ "zone-intl-secondary"->if(region=="Brasil")"Pré-Libertadores" else "Vaga continental secundária"
  "zone-intl-europa"->"Europa League"
  "zone-intl-conference"->"Conference League"
  "zone-brazil-secondary"->"Sul-Americana"
@@ -132,6 +132,7 @@ private fun zoneLabel(zone:String):String=when(zone){
 fun NativeCompetitionStandingsTable(rows:List<CareerSectionRowUi>,modifier:Modifier=Modifier){
  val ordered=rows.filter{it.position>0}.sortedBy{it.position}
  val zones=ordered.map{it.zone}.filter{it.isNotBlank()}.distinct()
+ val competitionRegion=ordered.firstOrNull()?.region.orEmpty()
  Column(modifier.background(TableBg,RoundedCornerShape(14.dp)).border(1.dp,TableLine,RoundedCornerShape(14.dp))){
   Row(Modifier.fillMaxWidth().background(Color(0xFF173A25),RoundedCornerShape(topStart=14.dp,topEnd=14.dp)).padding(horizontal=14.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically){
    Column(Modifier.weight(1f)){Text("CLASSIFICAÇÃO",color=TableText,fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=1.2.sp);Text("Posição • desempenho • pontuação",color=TableMuted,fontSize=9.sp)}
@@ -159,7 +160,7 @@ fun NativeCompetitionStandingsTable(rows:List<CareerSectionRowUi>,modifier:Modif
    Text("ZONAS DA COMPETIÇÃO",color=TableMuted,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){
     zones.forEach{zone->Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)){
-     Surface(color=zoneColor(zone),shape=RoundedCornerShape(3.dp),modifier=Modifier.size(8.dp));Text(zoneLabel(zone),color=TableMuted,fontSize=8.sp)
+     Surface(color=zoneColor(zone),shape=RoundedCornerShape(3.dp),modifier=Modifier.size(8.dp));Text(zoneLabel(zone,competitionRegion),color=TableMuted,fontSize=8.sp)
     }}
    }
   }
@@ -182,7 +183,7 @@ newrow="""          id:'table-'+row.name,title:(index+1)+'. '+row.name,
           subtitle:row.p+' J • '+row.w+' V • '+row.d+' E • '+row.l+' D',
           tag:row.pts+' pts',detail:row.gf+' GP • '+row.ga+' GC',
           position:index+1,played:row.p,wins:row.w,draws:row.d,losses:row.l,
-          goalsFor:row.gf,goalsAgainst:row.ga,points:row.pts,zone:zoneForPosition(comp,index+1,row.name)
+          goalsFor:row.gf,goalsAgainst:row.ga,points:row.pts,zone:zoneForPosition(comp,index+1,row.name),region:comp.region
 """
 if newrow not in html:
  if html.count(oldrow)!=1: raise SystemExit("Unknown league standings snapshot row")
