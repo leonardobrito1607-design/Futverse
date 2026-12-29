@@ -164,7 +164,7 @@ def visit(node, ancestors):
     if node.attrib.get("text","").strip()==wanted:
         for parent in reversed(ancestors+[node]):
             if parent.attrib.get("clickable")=="true":
-                m=re.fullmatch(r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]",parent.attrib.get("bounds",""))
+                m=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",parent.attrib.get("bounds",""))
                 if m:
                     x1,y1,x2,y2=map(int,m.groups()); print((x1+x2)//2,(y1+y2)//2); return True
     return any(visit(child,ancestors+[node]) for child in list(node))
