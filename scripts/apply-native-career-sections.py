@@ -246,9 +246,12 @@ private fun NativePageHeader(data:CareerSectionUi,onBack:()->Unit,kicker:String)
             Text(kicker,color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=1.4.sp)
             Text(data.title,color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Black)
             Text(data.subtitle,color=FutverseDesign.textSecondary,fontSize=10.sp)
+            Text("VISÃO GERAL",color=FutverseDesign.accent,fontSize=8.sp,fontWeight=FontWeight.Black)
         }
         Column(horizontalAlignment=Alignment.End) {
-            Text("TEMPORADA " + data.season,color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Bold)
+            Text("TEMPORADA ${data.season}",color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Bold)
+            Text("${data.total} registros disponíveis",color=FutverseDesign.textSecondary,fontSize=8.sp)
+            Text("${data.items.size} exibidos",color=FutverseDesign.textMuted,fontSize=8.sp)
             TextButton(onClick=onBack){Text("← VOLTAR",color=Color.White)}
         }
     }
@@ -377,20 +380,20 @@ private fun NativeSeasonManagementPage(data:CareerSectionUi,onBack:()->Unit,onNa
 
 @Composable
 private fun NativeNewsCenterPage(data:CareerSectionUi,onBack:()->Unit) {
-    var category by remember { mutableStateOf("TODAS") }
-    val stories=if(category=="TODAS") data.items else data.items.filter { it.tag==category }
+    var newsCategory by remember { mutableStateOf("TODAS") }
+    val visibleItems=if(newsCategory=="TODAS") data.items else data.items.filter { it.tag==newsCategory }
     Column(Modifier.fillMaxSize().background(FutverseDesign.background).padding(horizontal=24.dp,vertical=14.dp)) {
         NativePageHeader(data,onBack,"FUTVERSE  /  CENTRAL DE NOTÍCIAS")
         LazyRow(horizontalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(vertical=9.dp)) {
             items(listOf("TODAS","RESULTADO","MUNDO VIVO")) { item ->
-                Surface(color=if(category==item) Color(0xFF246C38) else FutverseDesign.surface,shape=RoundedCornerShape(18.dp),modifier=Modifier.clickable { category=item }) {
+                Surface(color=if(newsCategory==item) Color(0xFF246C38) else FutverseDesign.surface,shape=RoundedCornerShape(18.dp),modifier=Modifier.clickable { newsCategory=item }) {
                     Text(item,color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=12.dp,vertical=8.dp))
                 }
             }
         }
-        if(stories.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center){Text("Ainda não há notícias nesta categoria.",color=FutverseDesign.textSecondary)}
+        if(visibleItems.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center){Text("Nenhuma notícia nesta categoria",color=FutverseDesign.textSecondary)}
         else LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            items(stories,key={it.id}) { story ->
+            items(visibleItems,key={it.id}) { story ->
                 Column(Modifier.fillMaxWidth().background(Color(0xFF102638),RoundedCornerShape(11.dp)).border(1.dp,Color(0xFF25465A),RoundedCornerShape(11.dp)).padding(14.dp)) {
                     Text(story.tag,color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Black)
                     Text(story.title,color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Black,lineHeight=18.sp)
