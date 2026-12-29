@@ -170,7 +170,7 @@ assert.match(screen, /FutverseDesign\.accent/);
 assert.match(screen, /LazyColumn/);
 assert.match(screen, /LazyRow/);
 assert.match(screen, /onNavigate\("competitions"\)/);
-assert.match(screen, /"Notícias" to "news"/);
+assert.match(screen, /"news" -> NativeNewsCenterPage\(data,onBack\)/);
 assert.match(screen, /onSearch\(query\)/);
 assert.match(screen, /VISÃO GERAL/);
 assert.match(screen, /news/);
