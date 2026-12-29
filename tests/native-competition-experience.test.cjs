@@ -3,6 +3,8 @@ const root=process.argv[2],base=path.join(root,'android/app/src/main/java/com/fu
 const screen=fs.readFileSync(path.join(base,'NativeCareerSectionScreen.kt'),'utf8');
 const table=fs.readFileSync(path.join(base,'NativeCompetitionStandingsTable.kt'),'utf8');
 assert.match(screen,/val position:Int=-1/);
+assert.match(screen,/Text\("Central de competições"/,'competition hub must use the correct native title');
+assert.doesNotMatch(screen,/Mundo do futebol/,'legacy World of Football label must be removed');
 assert.match(screen,/item\.optInt\("goalsFor",-1\)/);
 assert.match(screen,/COMPETIÇÃO  ▾/,'competition selector must remain visible above the table');
 assert.match(screen,/DropdownMenuItem\(text=\{Text\("GOLS E ESTATÍSTICAS"\)\}/,'championship information menu must open statistics');
