@@ -40,6 +40,7 @@ private fun NativeCompetitionTable(data:CareerSectionUi,onBack:()->Unit,onOpen:(
    }
    Spacer(Modifier.width(10.dp))
    Column(Modifier.weight(1f)){
+    Text("CAMPEONATO",color=FutverseDesign.accent,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=1.4.sp)
     Text(data.title,color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Black,maxLines=1)
     Text(data.subtitle,color=FutverseDesign.textSecondary,fontSize=9.sp)
    }
