@@ -317,16 +317,26 @@ screen.write_text(source,encoding="utf-8")
 # The legacy simulator remains the source of truth for whether a tournament is domestic or international.
 pwa=root/"pwa/index.html"
 html=pwa.read_text(encoding="utf-8")
-old="""        return {id:c.id,title:competitionDisplayName(c),subtitle:c.region+' • '+(c.type==='league'?'Liga':'Copa'),
+# The native career-section generator already enriches this mapper with registered countries.
+# Preserve that metadata and refine only the state-competition classification.
+legacy_old="""        return {id:c.id,title:competitionDisplayName(c),subtitle:c.region+' • '+(c.type==='league'?'Liga':'Copa'),
           tag:c.teams.length+' clubes',detail:progress};
 """
-new="""        const scope=nationalCountries.has(c.region)?(c.kind==='state'?'state':'national'):(c.region==='Mundial'?'intercontinental':'international');
+legacy_new="""        const scope=registeredCountries.has(c.region)?(c.kind==='state'?'state':'national'):(/intercontinental|world|fifa/i.test(c.region+' '+String(c.name||''))?'intercontinental':'international');
         return {id:c.id,title:competitionDisplayName(c),subtitle:c.region+' • '+(c.type==='league'?'Liga':'Copa'),
           tag:c.teams.length+' clubes',detail:progress,scope,region:c.region,competitionType:c.type};
 """
-if new not in html:
- if html.count(old)!=1: raise SystemExit("Unknown competition snapshot row")
- html=html.replace(old,new)
+modern_scope_old="""        const inferredScope=registeredCountries.has(region)?'national':(/intercontinental|world|fifa/i.test(region+' '+String(c.name||''))?'intercontinental':'international');
+"""
+modern_scope_new="""        const inferredScope=c.kind==='state'?'state':(registeredCountries.has(region)?'national':(/intercontinental|world|fifa/i.test(region+' '+String(c.name||''))?'intercontinental':'international'));
+"""
+if modern_scope_new not in html:
+ if modern_scope_old in html:
+  html=html.replace(modern_scope_old,modern_scope_new,1)
+ elif legacy_old in html:
+  html=html.replace(legacy_old,legacy_new,1)
+ elif "scope:inferredScope,region,competitionType:c.type" not in html and "scope,region:c.region,competitionType:c.type" not in html:
+  raise SystemExit("Unknown competition snapshot row: expected legacy mapper or registered-country mapper was not found")
 stats_old="""      items=[
         {id:'clubs',title:'Clubes cadastrados',subtitle:'Clubes presentes no universo desta carreira',tag:String(directory.length),detail:'Diretório atual'},
 """
