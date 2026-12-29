@@ -34,7 +34,7 @@ private fun NativeCompetitionTable(data:CareerSectionUi,onBack:()->Unit,onOpen:(
    Box {
     Button(onClick={showCompetitionInfo=true},colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF173A25)),contentPadding=PaddingValues(horizontal=16.dp,vertical=8.dp),modifier=Modifier.height(42.dp)){Text("☰",fontSize=20.sp,fontWeight=FontWeight.Black)}
     DropdownMenu(expanded=showCompetitionInfo,onDismissRequest={showCompetitionInfo=false}){
-     DropdownMenuItem(text={Text("ARTILHARIA E ESTATÍSTICAS")},onClick={showCompetitionInfo=false;onNavigate("statistics")})
+     DropdownMenuItem(text={Text("GOLS E ESTATÍSTICAS")},onClick={showCompetitionInfo=false;onNavigate("statistics")})
      DropdownMenuItem(text={Text("NÚMEROS DA CARREIRA")},onClick={showCompetitionInfo=false;onNavigate("statistics")})
     }
    }
@@ -316,8 +316,8 @@ stats_old="""      items=[
 """
 stats_new="""      const scorerRows=Object.entries(state.scorers||{}).map(([name,goals])=>({name,goals:Number(goals)||0})).filter(row=>row.goals>0).sort((a,b)=>b.goals-a.goals||a.name.localeCompare(b.name)).slice(0,30);
       items=[
-        {id:'scorers-heading',title:'ARTILHARIA GERAL',subtitle:'Gols contabilizados na carreira • somados entre competições',tag:'TOP 30',detail:'Não representa uma artilharia isolada de um único torneio.'},
-        ...scorerRows.map((row,index)=>({id:'scorer-'+index,title:(index+1)+'. '+row.name,subtitle:'Gols marcados na carreira',tag:String(row.goals),detail:'Artilharia geral'})),
+        {id:'scorers-heading',title:'GOLS POR CLUBE',subtitle:'Gols contabilizados por clube • somados entre competições',tag:'TOP 30',detail:'O simulador ainda não registra autores individuais de cada gol.'},
+        ...scorerRows.map((row,index)=>({id:'scorer-'+index,title:(index+1)+'. '+row.name,subtitle:'Gols marcados na carreira',tag:String(row.goals),detail:'Gols do clube'})),
         {id:'clubs',title:'Clubes cadastrados',subtitle:'Clubes presentes no universo desta carreira',tag:String(directory.length),detail:'Diretório atual'},
 """
 if stats_new not in html:
