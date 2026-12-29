@@ -8,10 +8,31 @@ presentation = root / "android/app/src/main/java/com/futverse/app/presentation"
 screen = presentation / "NativeCareerSectionScreen.kt"
 source = screen.read_text(encoding="utf-8")
 
+header_anchor = '''        Row(Modifier.fillMaxWidth().background(Color(0xFF173A25),RoundedCornerShape(8.dp)).padding(10.dp)) {
+            Text("CLUBE / CLASSIFICAÇÃO",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Black,modifier=Modifier.weight(1f))
+            Text("J  V  E  D",color=FutverseDesign.textSecondary,fontSize=9.sp)
+            Spacer(Modifier.width(12.dp))
+            Text("PTS",color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Black)
+        }
+'''
+header_replacement='''        val hasStandings = data.route == "competition-detail" && data.items.any { it.id.startsWith("table-") }
+        if (!hasStandings) {
+            Row(Modifier.fillMaxWidth().background(Color(0xFF173A25),RoundedCornerShape(8.dp)).padding(10.dp)) {
+                Text("CLUBE / CLASSIFICAÇÃO",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Black,modifier=Modifier.weight(1f))
+                Text("J  V  E  D",color=FutverseDesign.textSecondary,fontSize=9.sp)
+                Spacer(Modifier.width(12.dp))
+                Text("PTS",color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Black)
+            }
+        }
+'''
+if header_replacement not in source:
+    if source.count(header_anchor) != 1:
+        raise SystemExit("Unknown native competition heading anchor")
+    source = source.replace(header_anchor, header_replacement)
 if "NativeCompetitionStandingsTable(visibleItems" not in source:
     anchor = '        LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {'
     replacement = '''        val visibleItems=data.items
-        if (data.route == "competition-detail" && visibleItems.any { it.id.startsWith("table-") }) {
+        if (hasStandings) {
             NativeCompetitionStandingsTable(visibleItems, Modifier.weight(1f).fillMaxWidth())
         } else {
             LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {'''
