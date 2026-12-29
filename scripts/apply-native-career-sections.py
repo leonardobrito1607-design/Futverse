@@ -278,7 +278,7 @@ private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onSearch:(
                 }
             }
         }
-        OutlinedTextField(value=query,onValueChange={value->query=value;onSearch(value)},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Pesquisar competição")})
+        OutlinedTextField(value=query,onValueChange={query->query=query;onSearch(query)},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Pesquisar competição")})
         Spacer(Modifier.height(8.dp))
         Text(rows.size.toString()+" COMPETIÇÕES",color=FutverseDesign.textSecondary,fontSize=9.sp,fontWeight=FontWeight.Bold)
         LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(vertical=8.dp)) {
