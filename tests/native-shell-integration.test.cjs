@@ -12,7 +12,7 @@ for (const [ok,msg] of [
   [a.includes("nativeShell.showLauncher();"),"Native shell must be shown before the legacy document is ready"],
   [a.includes("current.setAlpha(0f);"),"Legacy engine actions must execute behind the native shell"],
   [!a.includes("nativeShell.setVisibility(View.GONE)"),"Legacy actions must never hide the native shell"],
-  [!a.includes("current.setAlpha(1f)"),"Legacy actions must never reveal the legacy UI"],\n  [!a.includes("nativeShell.setVisibility(View.GONE)"),"No native action may hide Compose to show the old UI"]
+  [!a.includes("current.setAlpha(1f)"),"Legacy actions must never reveal the legacy UI"]
 ]) if(!ok) throw Error(msg);
 
 console.log('PASS: native Compose launcher, real read-only save inventory and validated career actions are wired.');
