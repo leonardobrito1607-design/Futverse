@@ -25,6 +25,8 @@ assert.match(table,/sortedBy\{it\.position\}/);
 assert.doesNotMatch(table,/horizontalScroll|rememberScrollState/,'the complete national table must fit the landscape app viewport');
 assert.match(table,/item\.goalsFor-item\.goalsAgainst/);
 assert.match(table,/item\.points/);
+const html=fs.readFileSync(path.join(root,'pwa/index.html'),'utf8');
+assert.ok(html.includes("const inferredScope=c.kind==='state'?'state':"),'state championships must be classified separately from national leagues');
 const snapshot=fs.readFileSync(path.join(root,'scripts/apply-native-career-sections.py'),'utf8');
 assert.match(snapshot,/registeredCountries=new Set\(globalClubDirectory\(\)\.map\(club=>String\(club\.country\|\|''\)\.trim\(\)\)/,'country selector must use registered club countries');
 assert.match(snapshot,/scope:inferredScope,region,competitionType:c\.type/,'competition snapshots must carry the metadata consumed by the native country selector');
