@@ -125,7 +125,8 @@ api = r"""
         return {id:c.id,title:competitionDisplayName(c),subtitle:region+' • '+(c.type==='league'?'Liga':'Copa'),
           tag:c.teams.length+' clubes',detail:progress,scope:inferredScope,region,competitionType:c.type};
       }).filter(x=>!q||normalizeName(x.title+' '+x.subtitle).includes(q));
-      total=rows.length;items=rows.slice(0,160);
+      const countryRows=[...registeredCountries].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(country=>({id:'country-'+normalizeName(country),title:country,subtitle:'País cadastrado',tag:'PAÍS',detail:'Selecione para ver as competições nacionais.',scope:'country',region:country,competitionType:'country'}));
+      total=rows.length;items=[...rows.slice(0,400),...countryRows];
     }else if(route==='calendar'){
       const rows=nextFixturesPreview(120).map(m=>({
         id:[m.comp.id,m.round,m.a,m.b].join('|'),title:m.a+'  ×  '+m.b,
