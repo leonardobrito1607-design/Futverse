@@ -9,30 +9,19 @@ screen = presentation / "NativeCareerSectionScreen.kt"
 source = screen.read_text(encoding="utf-8")
 
 if "NativeCompetitionStandingsTable(visibleItems" not in source:
-    anchor = '            LazyColumn(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp),contentPadding=PaddingValues(bottom=12.dp)) {'
-    replacement = '''            if (data.route == "competition-detail" && visibleItems.any { it.id.startsWith("table-") }) {
-                NativeCompetitionStandingsTable(visibleItems, Modifier.weight(1f).fillMaxWidth())
-            } else {
-                LazyColumn(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp),contentPadding=PaddingValues(bottom=12.dp)) {'''
+    anchor = '        LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {'
+    replacement = '''        val visibleItems=data.items
+        if (data.route == "competition-detail" && visibleItems.any { it.id.startsWith("table-") }) {
+            NativeCompetitionStandingsTable(visibleItems, Modifier.weight(1f).fillMaxWidth())
+        } else {
+            LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {'''
     if source.count(anchor) != 1:
-        raise SystemExit("Unknown native career list anchor; refusing unsafe standings patch")
+        raise SystemExit("Unknown native competition table list anchor; refusing unsafe standings patch")
     source = source.replace(anchor, replacement)
-    close_anchor = '''                }
-            }
-        }
-    }
-}
-'''
-    # The final list/empty-state closures are unique at the end of this generated screen.
-    if not source.endswith(close_anchor):
-        raise SystemExit("Unknown native career screen closing structure")
-    source = source[:-len(close_anchor)] + '''                }
-            }
-            }
-        }
-    }
-}
-'''
+    close_anchor = '        }\n        Text("A navegação entre divisões será exibida quando o cadastro confirmar a ligação entre elas."'
+    if source.count(close_anchor) != 1:
+        raise SystemExit("Unknown native competition table closing anchor")
+    source = source.replace(close_anchor, '        }\n        }\n        Text("A navegação entre divisões será exibida quando o cadastro confirmar a ligação entre elas."', 1)
     screen.write_text(source, encoding="utf-8")
 
 table = presentation / "NativeCompetitionStandingsTable.kt"
