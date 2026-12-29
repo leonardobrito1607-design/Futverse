@@ -519,7 +519,7 @@ screen.write_text(section_source, encoding="utf-8")
 host = presentation / "NativeShellHostView.kt"
 h = host.read_text(encoding="utf-8")
 if "import android.util.Log" not in h:
-    h = h.replace("import android.content.Context\\n", "import android.content.Context\\nimport android.util.Log\\n", 1)
+    h = h.replace("import android.content.Context\n", "import android.content.Context\nimport android.util.Log\n", 1)
 if "private var careerSection" not in h:
     anchor = "    private var dashboard by mutableStateOf<CareerDashboardUi?>(null)\n"
     if h.count(anchor) != 1: raise SystemExit("Unknown native host dashboard state")
