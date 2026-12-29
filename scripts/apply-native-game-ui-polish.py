@@ -125,6 +125,19 @@ s = s.replace(
     "import androidx.compose.ui.graphics.Color\n",
     "import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.Brush\n"
 )
+# The dedicated page generator uses semantic design tokens rather than legacy local color aliases.
+s = s.replace(
+    "Column(Modifier.fillMaxSize().background(FutverseDesign.background).padding(horizontal=24.dp,vertical=14.dp)) {",
+    "Column(Modifier.fillMaxSize().animateContentSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),FutverseDesign.background,Color(0xFF030906)))).padding(horizontal = 24.dp, vertical = 14.dp)) {"
+)
+s = s.replace(
+    "background(FutverseDesign.surface,RoundedCornerShape(10.dp))",
+    "background(Brush.linearGradient(listOf(Color(0xFF1B432C),Color(0xFF10251B))),RoundedCornerShape(10.dp))"
+)
+s = s.replace(
+    "background(FutverseDesign.surface,RoundedCornerShape(11.dp))",
+    "background(Brush.linearGradient(listOf(Color(0xFF1B432C),Color(0xFF10251B))),RoundedCornerShape(11.dp))"
+)
 s = s.replace(
     "Column(Modifier.fillMaxSize().background(bg).padding(horizontal=24.dp,vertical=14.dp)) {",
     "Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),bg,Color(0xFF030906)))).padding(horizontal = 24.dp, vertical = 14.dp)) {"
