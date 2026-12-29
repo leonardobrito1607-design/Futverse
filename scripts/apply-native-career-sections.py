@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+# Native section bridge logs are preserved by the emulator verifier for route-level diagnosis.
 api = r"""
   function nativeCareerSectionSnapshot(route, query='', entity='', parent=''){
     const q=normalizeName(String(query||''));
