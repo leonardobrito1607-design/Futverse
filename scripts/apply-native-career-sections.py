@@ -226,119 +226,265 @@ data class CareerSectionUi(val route:String,val title:String,val subtitle:String
 
 @Composable
 fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(String)->Unit,onOpen:(String,String)->Unit,onNavigate:(String)->Unit) {
-    val bg=Color(0xFF06110D)
-    val panel=Color(0xFF10251B)
-    val lime=Color(0xFFC8F36A)
-    var query by remember(data.route) { mutableStateOf("") }
-    var newsCategory by remember(data.route) { mutableStateOf("TODAS") }
-    val visibleItems = if(data.route=="news" && newsCategory!="TODAS") data.items.filter { it.tag==newsCategory } else data.items
-    Column(Modifier.fillMaxSize().background(bg).padding(horizontal=24.dp,vertical=14.dp)) {
-        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-            Column(Modifier.weight(1f)) {
-                Text("FUTVERSE  /  CARREIRA",color=lime,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.3.sp)
-                Text(data.title,color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Black)
-                Text(data.subtitle,color=Color(0xFF9BB1A1),fontSize=10.sp)
-            }
-            Column(horizontalAlignment=Alignment.End) {
-                Text("TEMPORADA ${data.season}",color=lime,fontWeight=FontWeight.Bold,fontSize=11.sp)
-                TextButton(onClick=onBack){Text("← VISÃO GERAL",color=Color.White)}
-            }
+    when(data.route) {
+        "competitions" -> NativeCompetitionHub(data,onBack,onOpen)
+        "competition-detail" -> NativeCompetitionTable(data,onBack)
+        "calendar" -> NativeSeasonManagementPage(data,onBack,onNavigate)
+        "news" -> NativeNewsCenterPage(data,onBack)
+        "clubs" -> NativeClubDirectoryPage(data,onBack,onOpen)
+        "club-detail" -> NativeClubProfilePage(data,onBack)
+        "strength" -> NativeStrengthRankingPage(data,onBack,onOpen)
+        "statistics" -> NativeCareerStatisticsPage(data,onBack)
+        else -> NativeGenericSectionPage(data,onBack)
+    }
+}
+
+@Composable
+private fun NativePageHeader(data:CareerSectionUi,onBack:()->Unit,kicker:String) {
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(kicker,color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=1.4.sp)
+            Text(data.title,color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Black)
+            Text(data.subtitle,color=FutverseDesign.textSecondary,fontSize=10.sp)
         }
-        Spacer(Modifier.height(10.dp))
-        LazyRow(horizontalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(end=8.dp)) {
-            items(listOf("Visão geral" to "home","Notícias" to "news","Competições" to "competitions","Calendário" to "calendar","Clubes" to "clubs","Força" to "strength")) { tab ->
-                val selected = tab.second == data.route
-                Surface(color=if(selected) Color(0xFF176B32) else Color(0xFF10251B),shape=RoundedCornerShape(9.dp),modifier=Modifier.clickable { onNavigate(tab.second) }) {
-                    Text(tab.first,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=14.dp,vertical=10.dp))
+        Column(horizontalAlignment=Alignment.End) {
+            Text("TEMPORADA " + data.season,color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Bold)
+            TextButton(onClick=onBack){Text("← VOLTAR",color=Color.White)}
+        }
+    }
+}
+
+@Composable
+private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onOpen:(String,String)->Unit) {
+    var query by remember { mutableStateOf("") }
+    val regions=listOf("TODAS","BRASIL","EUROPA","AMÉRICA DO SUL","ÁSIA","ÁFRICA")
+    var region by remember { mutableStateOf("BRASIL") }
+    val rows=data.items.filter { row ->
+        val label=(row.title+" "+row.subtitle).lowercase()
+        (region=="TODAS" || (region=="BRASIL" && (label.contains("brasil")||label.contains("paulist")||label.contains("carioca"))) ||
+         (region=="EUROPA" && (label.contains("europa")||label.contains("uefa")||label.contains("ingl")||label.contains("espan")||label.contains("ital")||label.contains("aleman")||label.contains("fran"))) ||
+         (region=="AMÉRICA DO SUL" && (label.contains("conmebol")||label.contains("argentin")||label.contains("sul-americana")||label.contains("libertadores"))) ||
+         (region=="ÁSIA" && label.contains("ásia")) || (region=="ÁFRICA" && label.contains("áfrica"))) &&
+         (query.isBlank() || label.contains(query.lowercase()))
+    }
+    Column(Modifier.fillMaxSize().background(FutverseDesign.background).padding(horizontal=24.dp,vertical=14.dp)) {
+        NativePageHeader(data,onBack,"FUTVERSE  /  CENTRAL DE COMPETIÇÕES")
+        Spacer(Modifier.height(12.dp))
+        Text("PAÍSES E REGIÕES",color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Black)
+        LazyRow(horizontalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(vertical=8.dp)) {
+            items(regions) { item ->
+                Surface(color=if(region==item) Color(0xFF246C38) else FutverseDesign.surface,shape=RoundedCornerShape(9.dp),modifier=Modifier.clickable { region=item }) {
+                    Text(item,color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=12.dp,vertical=10.dp))
                 }
             }
         }
-        Spacer(Modifier.height(7.dp))
-        Row(Modifier.fillMaxWidth().background(panel,RoundedCornerShape(10.dp)).padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
-            Text("${data.total} registros disponíveis",color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.weight(1f))
-            Text("${data.items.size} exibidos",color=Color(0xFF9BB1A1),fontSize=10.sp)
-        }
-        if(data.route=="news") {
-            Row(horizontalArrangement=Arrangement.spacedBy(7.dp),modifier=Modifier.fillMaxWidth()) {
-                listOf("TODAS","RESULTADO","MUNDO VIVO").forEach { category ->
-                    val selected=newsCategory==category
-                    Surface(color=if(selected) Color(0xFF176B32) else panel,shape=RoundedCornerShape(20.dp),modifier=Modifier.clickable { newsCategory=category }) {
-                        Text(category,color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=12.dp,vertical=8.dp))
-                    }
-                }
-            }
-        }
-        if(data.route=="news" && visibleItems.isNotEmpty()) {
-            val lead=visibleItems.first()
-            Column(
-                Modifier.fillMaxWidth().background(Color(0xFF0B1D2A),RoundedCornerShape(12.dp))
-                    .border(1.dp,Color(0xFF29465A),RoundedCornerShape(12.dp)).padding(14.dp)
-            ) {
-                Row(verticalAlignment=Alignment.CenterVertically) {
-                    Text("▤  NOTÍCIAS",color=Color.White,fontWeight=FontWeight.Black,fontSize=15.sp)
-                    Spacer(Modifier.weight(1f))
-                    Text("TEMPORADA ${data.season}",color=lime,fontWeight=FontWeight.Bold,fontSize=9.sp)
-                }
-                Spacer(Modifier.height(10.dp))
-                Box(
-                    Modifier.fillMaxWidth().height(104.dp).background(Color(0xFF173A4C),RoundedCornerShape(9.dp)),
-                    contentAlignment=Alignment.Center
-                ) {
-                    Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                        Text("FUTVERSE  •  CENTRAL ESPORTIVA",color=Color(0xFFB8D5E2),fontSize=9.sp,fontWeight=FontWeight.Bold)
-                        Text("ÚLTIMOS ACONTECIMENTOS",color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Black)
-                    }
-                }
-                Spacer(Modifier.height(9.dp))
-                Text(lead.title,color=Color.White,fontSize=18.sp,fontWeight=FontWeight.Black,lineHeight=21.sp)
-                Text(lead.detail,color=Color(0xFFD0DCE2),fontSize=11.sp,lineHeight=15.sp)
-                Spacer(Modifier.height(6.dp))
-                Text(lead.tag,color=lime,fontSize=9.sp,fontWeight=FontWeight.Bold)
-                if(visibleItems.size>1) {
-                    Spacer(Modifier.height(8.dp))
-                    Text("MAIS NOTÍCIAS  →",color=lime,fontSize=10.sp,fontWeight=FontWeight.Black)
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-        }
-        if(data.route=="clubs"||data.route=="competitions"||data.route=="strength") {
-            Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.weight(1f),singleLine=true,
-                    label={Text(if(data.route=="clubs") "Buscar clube, país ou liga" else "Buscar nesta seção")},
-                    colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Color.White,unfocusedTextColor=Color.White,
-                        focusedBorderColor=lime,unfocusedBorderColor=Color(0xFF45614F),focusedLabelColor=lime,unfocusedLabelColor=Color(0xFF9BB1A1)))
-                Spacer(Modifier.width(8.dp))
-                Button(onClick={onSearch(query)}){Text("BUSCAR")}
-            }
-        }
+        OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Pesquisar competição")})
         Spacer(Modifier.height(8.dp))
-        if(visibleItems.isEmpty()) {
-            Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) {
-                Text(if(data.route=="news") "Nenhuma notícia nesta categoria." else "Nenhum registro encontrado para esta busca.",color=Color(0xFF9BB1A1))
-            }
-        } else {
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp),contentPadding=PaddingValues(bottom=12.dp)) {
-                items(visibleItems,key={it.id}) { row ->
-                    val rowModifier = Modifier.fillMaxWidth().then(
-                        if ((data.route=="clubs" || data.route=="competitions" || data.route=="strength") && data.route!="club-detail" && data.route!="competition-detail")
-                            Modifier.clickable { onOpen(data.route,row.id) } else Modifier
-                    ).background(panel,RoundedCornerShape(9.dp)).border(1.dp,Color(0xFF294735),RoundedCornerShape(9.dp)).padding(horizontal=12.dp,vertical=9.dp)
-                    Row(rowModifier,verticalAlignment=Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(row.title,color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp)
-                            Text(row.subtitle,color=Color(0xFF9BB1A1),fontSize=9.sp)
-                            if(row.detail.isNotBlank()) Text(row.detail,color=Color(0xFF779486),fontSize=9.sp)
-                            if((data.route=="clubs"||data.route=="competitions")&&data.route!="club-detail"&&data.route!="competition-detail")
-                                Text("TOQUE PARA ABRIR  →",color=Color(0xFF779486),fontSize=7.sp,fontWeight=FontWeight.Bold)
-                        }
-                        if(row.tag.isNotBlank()) Text(row.tag,color=lime,fontWeight=FontWeight.Bold,fontSize=11.sp)
+        Text(rows.size.toString()+" COMPETIÇÕES",color=FutverseDesign.textSecondary,fontSize=9.sp,fontWeight=FontWeight.Bold)
+        LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(vertical=8.dp)) {
+            items(rows,key={it.id}) { row ->
+                Row(Modifier.fillMaxWidth().background(FutverseDesign.surface,RoundedCornerShape(11.dp)).border(1.dp,Color(0xFF294735),RoundedCornerShape(11.dp)).clickable { onOpen("competitions",row.id) }.padding(13.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Text(regionFlag(row.subtitle),fontSize=25.sp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(row.title,color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Black)
+                        Text(row.subtitle,color=FutverseDesign.textSecondary,fontSize=9.sp)
+                        Text(row.detail,color=FutverseDesign.textMuted,fontSize=9.sp)
                     }
+                    Text("ABRIR  ›",color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Black)
                 }
             }
         }
     }
 }
+
+private fun regionFlag(label:String):String {
+    val s=label.lowercase()
+    return when {
+        s.contains("brasil") -> "🇧🇷"
+        s.contains("ingl") -> "🏴"
+        s.contains("espan") -> "🇪🇸"
+        s.contains("ital") -> "🇮🇹"
+        s.contains("aleman") -> "🇩🇪"
+        s.contains("fran") -> "🇫🇷"
+        s.contains("portug") -> "🇵🇹"
+        s.contains("argentin") -> "🇦🇷"
+        s.contains("uefa")||s.contains("europa") -> "🇪🇺"
+        s.contains("conmebol") -> "🌎"
+        else -> "🏆"
+    }
+}
+
+@Composable
+private fun NativeCompetitionTable(data:CareerSectionUi,onBack:()->Unit) {
+    Column(Modifier.fillMaxSize().background(FutverseDesign.background).padding(horizontal=24.dp,vertical=14.dp)) {
+        NativePageHeader(data,onBack,"FUTVERSE  /  TABELA DA COMPETIÇÃO")
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth().background(Color(0xFF173A25),RoundedCornerShape(8.dp)).padding(10.dp)) {
+            Text("CLUBE / CLASSIFICAÇÃO",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Black,modifier=Modifier.weight(1f))
+            Text("J  V  E  D",color=FutverseDesign.textSecondary,fontSize=9.sp)
+            Spacer(Modifier.width(12.dp))
+            Text("PTS",color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Black)
+        }
+        LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+            items(data.items,key={it.id}) { row ->
+                Row(Modifier.fillMaxWidth().background(FutverseDesign.surface,RoundedCornerShape(7.dp)).padding(horizontal=10.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(row.title,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        Text(row.subtitle,color=FutverseDesign.textSecondary,fontSize=9.sp)
+                    }
+                    Text(row.detail,color=FutverseDesign.textMuted,fontSize=9.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(row.tag,color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Black)
+                }
+            }
+        }
+        Text("A navegação entre divisões será exibida quando o cadastro confirmar a ligação entre elas.",color=FutverseDesign.textMuted,fontSize=9.sp)
+    }
+}
+
+@Composable
+private fun NativeSeasonManagementPage(data:CareerSectionUi,onBack:()->Unit,onNavigate:(String)->Unit) {
+    Column(Modifier.fillMaxSize().background(FutverseDesign.background).padding(horizontal=24.dp,vertical=14.dp)) {
+        NativePageHeader(data,onBack,"FUTVERSE  /  GESTÃO DE TEMPORADA")
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+            listOf("AGENDA","CALENDÁRIO","COMPETIÇÕES").forEach { label ->
+                Column(Modifier.weight(1f).background(FutverseDesign.surface,RoundedCornerShape(10.dp)).padding(12.dp)) {
+                    Text(label,color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Black)
+                    Text(if(label=="COMPETIÇÕES") "Tabelas e fases" else "Temporada "+data.season,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Text("PRÓXIMOS COMPROMISSOS",color=FutverseDesign.accent,fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
+        if(data.items.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center){Text("Nenhum compromisso próximo disponível.",color=FutverseDesign.textSecondary)}
+        else LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(vertical=8.dp)) {
+            items(data.items,key={it.id}) { row ->
+                Row(Modifier.fillMaxWidth().background(FutverseDesign.surface,RoundedCornerShape(10.dp)).padding(13.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(row.title,color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Black)
+                        Text(row.subtitle,color=FutverseDesign.textSecondary,fontSize=10.sp)
+                        Text(row.detail,color=FutverseDesign.textMuted,fontSize=9.sp)
+                    }
+                    Text(row.tag,color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                }
+            }
+        }
+        Button(onClick={onNavigate("competitions")},colors=ButtonDefaults.buttonColors(containerColor=FutverseDesign.accent)){Text("VER COMPETIÇÕES  →",color=Color(0xFF07130A),fontWeight=FontWeight.Black)}
+    }
+}
+
+@Composable
+private fun NativeNewsCenterPage(data:CareerSectionUi,onBack:()->Unit) {
+    var category by remember { mutableStateOf("TODAS") }
+    val stories=if(category=="TODAS") data.items else data.items.filter { it.tag==category }
+    Column(Modifier.fillMaxSize().background(FutverseDesign.background).padding(horizontal=24.dp,vertical=14.dp)) {
+        NativePageHeader(data,onBack,"FUTVERSE  /  CENTRAL DE NOTÍCIAS")
+        LazyRow(horizontalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(vertical=9.dp)) {
+            items(listOf("TODAS","RESULTADO","MUNDO VIVO")) { item ->
+                Surface(color=if(category==item) Color(0xFF246C38) else FutverseDesign.surface,shape=RoundedCornerShape(18.dp),modifier=Modifier.clickable { category=item }) {
+                    Text(item,color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=12.dp,vertical=8.dp))
+                }
+            }
+        }
+        if(stories.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center){Text("Ainda não há notícias nesta categoria.",color=FutverseDesign.textSecondary)}
+        else LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            items(stories,key={it.id}) { story ->
+                Column(Modifier.fillMaxWidth().background(Color(0xFF102638),RoundedCornerShape(11.dp)).border(1.dp,Color(0xFF25465A),RoundedCornerShape(11.dp)).padding(14.dp)) {
+                    Text(story.tag,color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Black)
+                    Text(story.title,color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Black,lineHeight=18.sp)
+                    Text(story.subtitle,color=Color(0xFF9FB7C4),fontSize=10.sp)
+                    Spacer(Modifier.height(5.dp))
+                    Text(story.detail,color=Color(0xFFD1DCE2),fontSize=11.sp,lineHeight=15.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NativeClubDirectoryPage(data:CareerSectionUi,onBack:()->Unit,onOpen:(String,String)->Unit) {
+    var query by remember { mutableStateOf("") }
+    val rows=data.items.filter { it.title.contains(query,true)||it.subtitle.contains(query,true) }
+    Column(Modifier.fillMaxSize().background(FutverseDesign.background).padding(horizontal=24.dp,vertical=14.dp)) {
+        NativePageHeader(data,onBack,"FUTVERSE  /  UNIVERSO DE CLUBES")
+        OutlinedTextField(value=query,onValueChange={query=it},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Pesquisar clube ou país")})
+        LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            items(rows,key={it.id}) { row ->
+                Row(Modifier.fillMaxWidth().background(FutverseDesign.surface,RoundedCornerShape(9.dp)).clickable { onOpen("clubs",row.id) }.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Text(regionFlag(row.subtitle),fontSize=22.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)){Text(row.title,color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold);Text(row.subtitle,color=FutverseDesign.textSecondary,fontSize=9.sp)}
+                    Text("PERFIL  ›",color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Black)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NativeClubProfilePage(data:CareerSectionUi,onBack:()->Unit) {
+    Column(Modifier.fillMaxSize().background(FutverseDesign.background).padding(horizontal=24.dp,vertical=14.dp)) {
+        NativePageHeader(data,onBack,"FUTVERSE  /  PERFIL DO CLUBE")
+        LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            items(data.items,key={it.id}) { row ->
+                Column(Modifier.fillMaxWidth().background(FutverseDesign.surface,RoundedCornerShape(10.dp)).padding(13.dp)) {
+                    Text(row.title,color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Black)
+                    Text(row.subtitle,color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Bold)
+                    Text(row.detail,color=FutverseDesign.textSecondary,fontSize=10.sp)
+                    Text(row.tag,color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Black)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NativeStrengthRankingPage(data:CareerSectionUi,onBack:()->Unit,onOpen:(String,String)->Unit) {
+    Column(Modifier.fillMaxSize().background(FutverseDesign.background).padding(horizontal=24.dp,vertical=14.dp)) {
+        NativePageHeader(data,onBack,"FUTVERSE  /  RANKING GLOBAL")
+        LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+            items(data.items,key={it.id}) { row ->
+                Row(Modifier.fillMaxWidth().background(FutverseDesign.surface,RoundedCornerShape(8.dp)).clickable { onOpen("strength",row.id) }.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)){Text(row.title,color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold);Text(row.subtitle,color=FutverseDesign.textSecondary,fontSize=9.sp)}
+                    Text(row.tag,color=FutverseDesign.accent,fontSize=11.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NativeCareerStatisticsPage(data:CareerSectionUi,onBack:()->Unit) {
+    Column(Modifier.fillMaxSize().background(FutverseDesign.background).padding(horizontal=24.dp,vertical=14.dp)) {
+        NativePageHeader(data,onBack,"FUTVERSE  /  ESTATÍSTICAS")
+        LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+            items(data.items,key={it.id}) { row ->
+                Row(Modifier.fillMaxWidth().background(FutverseDesign.surface,RoundedCornerShape(10.dp)).padding(13.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)){Text(row.title,color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold);Text(row.subtitle,color=FutverseDesign.textSecondary,fontSize=9.sp)}
+                    Text(row.tag,color=FutverseDesign.accent,fontWeight=FontWeight.Black,fontSize=14.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NativeGenericSectionPage(data:CareerSectionUi,onBack:()->Unit) {
+    Column(Modifier.fillMaxSize().background(FutverseDesign.background).padding(horizontal=24.dp,vertical=14.dp)) {
+        NativePageHeader(data,onBack,"FUTVERSE  /  CARREIRA")
+        LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            items(data.items,key={it.id}) { row ->
+                Row(Modifier.fillMaxWidth().background(FutverseDesign.surface,RoundedCornerShape(9.dp)).padding(12.dp)) {
+                    Column(Modifier.weight(1f)){Text(row.title,color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold);Text(row.subtitle,color=FutverseDesign.textSecondary,fontSize=9.sp)}
+                    Text(row.tag,color=FutverseDesign.accent,fontSize=10.sp)
+                }
+            }
+        }
+    }
+}
+
 ''', encoding="utf-8")
 
 # Reuse the shared semantic palette across every career section.
