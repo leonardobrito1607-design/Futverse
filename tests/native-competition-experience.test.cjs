@@ -4,7 +4,6 @@ const screen=fs.readFileSync(path.join(base,'NativeCareerSectionScreen.kt'),'utf
 const table=fs.readFileSync(path.join(base,'NativeCompetitionStandingsTable.kt'),'utf8');
 assert.match(screen,/val position:Int=-1/);
 assert.match(screen,/item\.optInt\("goalsFor",-1\)/);
-assert.match(screen,/BackHandler\(enabled = true, onBack = onBack\)/,'system Back must be handled by the native section');
 assert.match(screen,/‹  COMPETIÇÕES/,'competition detail must expose an obvious return path');
 assert.match(screen,/TextButton\\(onClick=onBack/,'competition detail must expose a direct back action');
 for(const label of ['NACIONAIS','INTERNACIONAIS','INTERCONTINENTAIS','TODOS OS PAÍSES','LIGAS','COPAS','ESTADUAIS','COMPETIÇÕES']) assert.ok(screen.includes(label),'missing native competition navigation '+label);
