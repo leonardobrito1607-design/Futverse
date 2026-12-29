@@ -211,6 +211,20 @@ jobs:
           mkdir -p "$PROJECT/pwa" "$PROJECT/android/app/src/main/assets"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/android/app/src/main/assets/v18-ui.css"
+          # Final Android WebView asset sync must happen AFTER every PWA/engine patch.
+          # The WebView loads android/app/src/main/assets/index.html, not pwa/index.html.
+          cp "$PROJECT/pwa/index.html" "$PROJECT/android/app/src/main/assets/index.html"
+          cp "$PROJECT/living-world-engine.js" "$PROJECT/pwa/living-world-engine.js"
+          cp "$PROJECT/living-world-engine.js" "$PROJECT/android/app/src/main/assets/living-world-engine.js"
+          cp "$PROJECT/pwa/manifest.webmanifest" "$PROJECT/android/app/src/main/assets/manifest.webmanifest"
+          cp "$PROJECT/pwa/local-fallback-art-registry.json" "$PROJECT/android/app/src/main/assets/local-fallback-art-registry.json"
+          rm -rf "$PROJECT/android/app/src/main/assets/club-fallbacks" "$PROJECT/android/app/src/main/assets/state-emblems"
+          cp -a "$PROJECT/pwa/club-fallbacks" "$PROJECT/android/app/src/main/assets/club-fallbacks"
+          cp -a "$PROJECT/pwa/state-emblems" "$PROJECT/android/app/src/main/assets/state-emblems"
+          cmp "$PROJECT/pwa/index.html" "$PROJECT/android/app/src/main/assets/index.html"
+          cmp "$PROJECT/living-world-engine.js" "$PROJECT/pwa/living-world-engine.js"
+          cmp "$PROJECT/living-world-engine.js" "$PROJECT/android/app/src/main/assets/living-world-engine.js"
+          grep -q 'position:index+1,played:row.p' "$PROJECT/android/app/src/main/assets/index.html"
           # Resolve the Compose compiler plugin directly from its published Maven module.
           # This avoids relying on the Gradle plugin-marker lookup, which failed in the runner.
           python3 - "$PROJECT/android/settings.gradle.kts" <<'PY'
