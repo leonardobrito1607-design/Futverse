@@ -127,29 +127,6 @@ dump_native_ui() {
   test -s "$DIAG_DIR/futverse-current-ui.xml"
 }
 
-tap_native_text() {
-  local wanted="$1"
-  local bounds
-  bounds=$(python3 - "$DIAG_DIR/futverse-current-ui.xml" "$wanted" <<'PY'
-import sys, re, xml.etree.ElementTree as ET
-root=ET.parse(sys.argv[1]).getroot()
-wanted=sys.argv[2].casefold()
-for node in root.iter("node"):
-    text=(node.attrib.get("text","")+" "+node.attrib.get("content-desc","")).casefold()
-    if wanted in text:
-        match=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",node.attrib.get("bounds",""))
-        if match:
-            x1,y1,x2,y2=map(int,match.groups())
-            print((x1+x2)//2,(y1+y2)//2)
-            break
-PY
-)
-  if [ -z "$bounds" ]; then
-    echo "Native UI element not found: $wanted"
-    return 1
-  fi
-  adb shell input tap $bounds
-}
 
 adb shell input tap 570 636
 sleep 5
@@ -158,7 +135,7 @@ if ! grep -q "SUAS CARREIRAS" "$DIAG_DIR/futverse-current-ui.xml"; then
   echo "JOGAR did not reopen the native save-selection screen."
   exit 1
 fi
-tap_native_text "NOVA CARREIRA"
+adb shell input tap 2080 960
 sleep 3
 dump_native_ui
 if ! grep -q "NOVA CARREIRA" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "CRIAR CARREIRA" "$DIAG_DIR/futverse-current-ui.xml"; then
@@ -170,9 +147,14 @@ fi
 # The native form uses a full-width field centered in the landscape layout.
 adb shell input tap 1200 550
 adb shell input text 'Minha%20Carreira'
-sleep 1
+adb shell input keyevent 4
+sleep 2
 dump_native_ui
-tap_native_text "CRIAR CARREIRA"
+if ! grep -q "CRIAR CARREIRA" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Career confirmation button is not visible after entering the name."
+  exit 1
+fi
+adb shell input tap 2080 960
 for attempt in $(seq 1 45); do
   if adb logcat -d -s FUTVERSE_BOOT:I | grep -q 'FUTVERSE_NATIVE_CAREER_DASHBOARD_READY'; then
     break
