@@ -78,8 +78,25 @@ PY
   if grep -q "Pixel Launcher isn.t responding" "$DIAG_DIR/futverse-window-after-wait.xml" 2>/dev/null; then
     adb shell am force-stop com.google.android.apps.nexuslauncher || true
     adb shell am force-stop com.futverse.app || true
+    # A prior FUTVERSE_WEB_READY marker belongs to the stopped process. Clear
+    # logcat before relaunch and wait for a fresh marker from the resumed app;
+    # otherwise the test can tap JOGAR while WebView/Compose is still loading.
+    adb logcat -c
     adb shell am start -n com.futverse.app/.MainActivity
-    sleep 8
+    RESTART_READY=0
+    for attempt in $(seq 1 90); do
+      if adb logcat -d -s FUTVERSE_BOOT:I | grep -q 'FUTVERSE_WEB_READY'; then
+        RESTART_READY=1
+        break
+      fi
+      sleep 1
+    done
+    if [ "$RESTART_READY" -ne 1 ]; then
+      adb logcat -d -v time > "$DIAG_DIR/restart-not-ready-logcat.txt" || true
+      echo "Futverse did not become ready after the emulator launcher recovery."
+      exit 1
+    fi
+    sleep 12
   fi
 fi
 
