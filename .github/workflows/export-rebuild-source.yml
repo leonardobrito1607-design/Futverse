@@ -183,6 +183,7 @@ jobs:
           node "$GITHUB_WORKSPACE/tests/native-career-dashboard.test.cjs" "$PROJECT"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-career-sections.py"
           python3 "$GITHUB_WORKSPACE/scripts/apply-native-career-sections.py" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/scripts/apply-native-career-sections.py" "$PROJECT/scripts/apply-native-career-sections.py"
           cp "$GITHUB_WORKSPACE/tests/native-career-sections.test.cjs" "$PROJECT/tests/native-career-sections.test.cjs"
           node "$GITHUB_WORKSPACE/tests/native-career-sections.test.cjs" "$PROJECT"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-competition-table.py"
