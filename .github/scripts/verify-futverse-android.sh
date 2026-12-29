@@ -362,11 +362,11 @@ fi
 tap_division_arrow "↑ ANTERIOR"
 sleep 4
 dump_native_ui
-if ! grep -q "1ª DIVISÃO DE 4" "$DIAG_DIR/futverse-current-ui.xml"; then
+if ! grep -q "1ª DIVISÃO / 4" "$DIAG_DIR/futverse-current-ui.xml"; then
   echo "Up arrow did not return to the top Brazilian division."
   exit 1
 fi
-tap_native_text "‹  COMPETIÇÕES"
+tap_native_text "COMPETIÇÃO  ▾"
 sleep 3
 dump_native_ui
 if ! grep -q "TODOS OS PAÍSES" "$DIAG_DIR/futverse-current-ui.xml"; then
