@@ -10,7 +10,7 @@ old='data class CareerSectionRowUi(val id:String,val title:String,val subtitle:S
 new='''data class CareerSectionRowUi(
  val id:String,val title:String,val subtitle:String,val tag:String,val detail:String,
  val position:Int=-1,val played:Int=-1,val wins:Int=-1,val draws:Int=-1,val losses:Int=-1,
- val goalsFor:Int=-1,val goalsAgainst:Int=-1,val points:Int=-1,val zone:String=""
+ val goalsFor:Int=-1,val goalsAgainst:Int=-1,val points:Int=-1,val zone:String="",val scope:String="",val region:String="",val competitionType:String=""
 )'''
 if new not in source:
  if source.count(old)!=1: raise SystemExit("Unknown CareerSectionRowUi declaration")
@@ -18,7 +18,7 @@ if new not in source:
 old='CareerSectionRowUi(item.optString("id"),item.optString("title"),item.optString("subtitle"),item.optString("tag"),item.optString("detail"))'
 new='''CareerSectionRowUi(item.optString("id"),item.optString("title"),item.optString("subtitle"),item.optString("tag"),item.optString("detail"),
  item.optInt("position",-1),item.optInt("played",-1),item.optInt("wins",-1),item.optInt("draws",-1),item.optInt("losses",-1),
- item.optInt("goalsFor",-1),item.optInt("goalsAgainst",-1),item.optInt("points",-1),item.optString("zone"))'''
+ item.optInt("goalsFor",-1),item.optInt("goalsAgainst",-1),item.optInt("points",-1),item.optString("zone"),item.optString("scope"),item.optString("region"),item.optString("competitionType"))'''
 if new not in source:
  if source.count(old)!=1: raise SystemExit("Unknown CareerSectionRowUi JSON mapper")
  source=source.replace(old,new)
@@ -189,3 +189,123 @@ if newrow not in html:
  html=html.replace(oldrow,newrow)
 pwa.write_text(html,encoding="utf-8")
 print("Competition experience updated.")
+
+
+# Rebuild the competition hub as a clear, native hierarchy: competition family -> country -> tournament.
+hub_start=source.index("@Composable\nprivate fun NativeCompetitionHub(")
+hub_end=source.index("private fun regionFlag(",hub_start)
+hub=r'''@Composable
+private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onSearch:(String)->Unit,onOpen:(String,String)->Unit) {
+ val tabs=listOf("NACIONAIS","INTERNACIONAIS","INTERCONTINENTAIS")
+ var selectedTab by NativeCompetitionNavigationState.activeTab
+ var selectedCountry by NativeCompetitionNavigationState.selectedCountry
+ var category by NativeCompetitionNavigationState.category
+ val national=data.items.filter{it.scope=="national"||it.scope=="state"}
+ val countries=national.map{it.region}.filter{it.isNotBlank()}.distinct().sorted()
+ val currentRows=when(selectedTab){
+  "NACIONAIS"->if(selectedCountry==null) emptyList() else national.filter{it.region==selectedCountry&&(if(selectedCountry=="Brasil"&&category=="ESTADUAIS")it.scope=="state" else it.scope=="national")}
+  "INTERCONTINENTAIS"->data.items.filter{it.scope=="intercontinental"}
+  else->data.items.filter{it.scope=="international"}
+ }
+ Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),FutverseDesign.background,Color(0xFF030906)))).padding(horizontal=24.dp,vertical=14.dp)){
+  Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+   Column(Modifier.weight(1f)){
+    Text("FUTVERSE  /  COMPETIÇÕES",color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp)
+    Text("Mundo do futebol",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Black)
+    Text("Escolha onde disputar sua próxima temporada.",color=FutverseDesign.textSecondary,fontSize=10.sp)
+   }
+   TextButton(onClick=onBack){Text("← VOLTAR",color=Color.White)}
+  }
+  Spacer(Modifier.height(14.dp))
+  Row(Modifier.fillMaxWidth().background(Color(0xFF0C1D14),RoundedCornerShape(12.dp)).padding(5.dp),horizontalArrangement=Arrangement.spacedBy(4.dp)){
+   tabs.forEach{tab->Surface(color=if(selectedTab==tab)FutverseDesign.accent else Color.Transparent,shape=RoundedCornerShape(8.dp),modifier=Modifier.weight(1f).clickable{selectedTab=tab;if(tab!="NACIONAIS")selectedCountry=null}){
+    Box(Modifier.padding(vertical=11.dp),contentAlignment=Alignment.Center){Text(tab,color=if(selectedTab==tab)Color(0xFF07130A)else FutverseDesign.textSecondary,fontSize=9.sp,fontWeight=FontWeight.Black)}
+   }}
+  }
+  Spacer(Modifier.height(12.dp))
+  if(selectedTab=="NACIONAIS"&&selectedCountry==null){
+   Text("COMPETIÇÕES NACIONAIS",color=FutverseDesign.accent,fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
+   Text("Selecione um país para ver suas ligas, copas e divisões.",color=FutverseDesign.textSecondary,fontSize=10.sp)
+   LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp),contentPadding=PaddingValues(vertical=10.dp)){
+    items(countries){country->
+     val rows=national.filter{it.region==country}
+     val leagues=rows.count{it.scope=="national"&&it.competitionType=="league"}
+     val cups=rows.count{it.scope=="national"&&it.competitionType=="cup"}
+     val states=rows.count{it.scope=="state"}
+     Row(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF1B432C),Color(0xFF10251B))),RoundedCornerShape(12.dp)).border(1.dp,Color(0xFF294735),RoundedCornerShape(12.dp)).clickable{selectedCountry=country;category=if(country=="Brasil")"LIGAS E COPAS" else "LIGAS"}.padding(15.dp),verticalAlignment=Alignment.CenterVertically){
+      Text(regionFlag(country),fontSize=27.sp);Spacer(Modifier.width(14.dp))
+      Column(Modifier.weight(1f)){Text(country,color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Black);Text("$leagues ligas  •  $cups copas"+if(states>0)"  •  $states estaduais" else "",color=FutverseDesign.textSecondary,fontSize=10.sp)}
+      Text("ABRIR  ›",color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Black)
+     }
+    }
+   }
+  }else if(selectedTab=="NACIONAIS"&&selectedCountry!=null){
+   Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+    TextButton(onClick={selectedCountry=null}){Text("‹ TODOS OS PAÍSES",color=FutverseDesign.accent,fontSize=10.sp,fontWeight=FontWeight.Black)}
+    Spacer(Modifier.weight(1f));Text(regionFlag(selectedCountry!!)+"  "+selectedCountry!!.uppercase(),color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Black)
+   }
+   val categories=if(selectedCountry=="Brasil")listOf("LIGAS E COPAS","ESTADUAIS") else listOf("LIGAS","COPAS")
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)){
+    categories.forEach{item->Surface(color=if(category==item)FutverseDesign.accent else Color(0xFF173A25),shape=RoundedCornerShape(9.dp),modifier=Modifier.clickable{category=item}){
+     Text(item,color=if(category==item)Color(0xFF07130A)else Color.White,fontSize=9.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(horizontal=13.dp,vertical=10.dp))
+    }}
+   }
+   val rows=when{
+    selectedCountry=="Brasil"&&category=="ESTADUAIS"->currentRows.filter{it.scope=="state"}
+    selectedCountry=="Brasil"->currentRows.filter{it.scope=="national"}
+    else->currentRows.filter{it.competitionType==(if(category=="COPAS")"cup" else "league")}
+   }
+   LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(7.dp),contentPadding=PaddingValues(vertical=10.dp)){
+    items(rows,key={it.id}){row->CompetitionChoiceCard(row){onOpen("competitions",row.id)}}
+   }
+  }else{
+   Text(if(selectedTab=="INTERCONTINENTAIS")"TORNEIOS INTERCONTINENTAIS" else "TORNEIOS INTERNACIONAIS",color=FutverseDesign.accent,fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
+   Text("Competições organizadas por região e confederação.",color=FutverseDesign.textSecondary,fontSize=10.sp)
+   val grouped=currentRows.groupBy{it.region}.toSortedMap()
+   LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(vertical=10.dp)){
+    grouped.forEach{(region,rows)->
+     item(key="header-$region"){Text(region.uppercase(),color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=5.dp))}
+     items(rows,key={it.id}){row->CompetitionChoiceCard(row){onOpen("competitions",row.id)}}
+    }
+   }
+  }
+ }
+}
+
+private object NativeCompetitionNavigationState {
+ var activeTab by mutableStateOf("NACIONAIS")
+ var selectedCountry by mutableStateOf<String?>(null)
+ var category by mutableStateOf("LIGAS E COPAS")
+}
+
+@Composable
+private fun CompetitionChoiceCard(row:CareerSectionRowUi,onClick:()->Unit){
+ Row(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF1B432C),Color(0xFF10251B))),RoundedCornerShape(11.dp)).border(1.dp,Color(0xFF294735),RoundedCornerShape(11.dp)).clickable(onClick=onClick).padding(13.dp),verticalAlignment=Alignment.CenterVertically){
+  Text(regionFlag(row.region),fontSize=23.sp);Spacer(Modifier.width(12.dp))
+  Column(Modifier.weight(1f)){
+   Text(row.title,color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Black)
+   Text((if(row.competitionType=="league")"LIGA" else "COPA")+"  •  "+row.tag,color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Bold)
+   Text(row.detail,color=FutverseDesign.textSecondary,fontSize=9.sp)
+  }
+  Text("ABRIR  ›",color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Black)
+ }
+}
+
+'''
+source=source[:hub_start]+hub+source[hub_end:]
+screen.write_text(source,encoding="utf-8")
+# The legacy simulator remains the source of truth for whether a tournament is domestic or international.
+pwa=root/"pwa/index.html"
+html=pwa.read_text(encoding="utf-8")
+old="""        return {id:c.id,title:competitionDisplayName(c),subtitle:c.region+' • '+(c.type==='league'?'Liga':'Copa'),
+          tag:c.teams.length+' clubes',detail:progress};
+"""
+new="""        const nationalCountries=new Set(domesticCountryGroups().map(group=>group.country));
+        const scope=nationalCountries.has(c.region)?(c.kind==='state'?'state':'national'):(c.region==='Mundial'?'intercontinental':'international');
+        return {id:c.id,title:competitionDisplayName(c),subtitle:c.region+' • '+(c.type==='league'?'Liga':'Copa'),
+          tag:c.teams.length+' clubes',detail:progress,scope,region:c.region,competitionType:c.type};
+"""
+if new not in html:
+ if html.count(old)!=1: raise SystemExit("Unknown competition snapshot row")
+ html=html.replace(old,new)
+pwa.write_text(html,encoding="utf-8")
