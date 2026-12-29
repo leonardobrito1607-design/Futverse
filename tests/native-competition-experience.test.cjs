@@ -6,7 +6,7 @@ assert.match(screen,/val position:Int=-1/);
 assert.match(screen,/item\.optInt\("goalsFor",-1\)/);
 assert.match(screen,/BackHandler\(enabled = true, onBack = onBack\)/,'system Back must be handled by the native section');
 assert.match(screen,/‹  COMPETIÇÕES/,'competition detail must expose an obvious return path');
-for(const label of ['NACIONAIS','INTERNACIONAIS','INTERCONTINENTAIS','TODOS OS PAÍSES','LIGAS E COPAS','ESTADUAIS','COMPETIÇÕES']) assert.ok(screen.includes(label),'missing native competition navigation '+label);
+for(const label of ['NACIONAIS','INTERNACIONAIS','INTERCONTINENTAIS','TODOS OS PAÍSES','LIGAS','COPAS','ESTADUAIS','COMPETIÇÕES']) assert.ok(screen.includes(label),'missing native competition navigation '+label);
 assert.match(screen,/NativeCompetitionNavigationState/);
 assert.match(screen,/CompetitionChoiceCard/);
 assert.match(screen,/PRÓXIMA ↓/);
