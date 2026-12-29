@@ -40,6 +40,8 @@ d = d.replace(
     "Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101B25),bg,Color(0xFF05080D)))).padding(horizontal=24.dp,vertical=14.dp)) {",
     "Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),bg,Color(0xFF030906)))).padding(horizontal=24.dp, vertical=14.dp)) {"
 )
+# The upcoming-fixtures panel must size to its content rather than a fixed
+# fraction of the screen; the dashboard row retains its weighted allocation.
 d = d.replace(
     "Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(14.dp)) {",
     "Row(Modifier.fillMaxWidth().weight(.78f),horizontalArrangement=Arrangement.spacedBy(14.dp)) {"
@@ -87,7 +89,7 @@ if "PRÓXIMOS COMPROMISSOS" not in d:
     fixture_panel = """
         Spacer(Modifier.height(10.dp))
         Column(
-            Modifier.fillMaxWidth().weight(.22f)
+            Modifier.fillMaxWidth()
                 .background(Brush.linearGradient(listOf(Color(0xFF1C4930),Color(0xFF10251B),Color(0xFF0A1911))),RoundedCornerShape(16.dp))
                 .border(1.dp,Color(0xFF47734A),RoundedCornerShape(16.dp))
                 .padding(horizontal=16.dp,vertical=10.dp),
@@ -100,8 +102,8 @@ if "PRÓXIMOS COMPROMISSOS" not in d:
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                     data.upcoming.take(3).forEach { fixture ->
                         Column(Modifier.weight(1f).background(Color(0x332D6040),RoundedCornerShape(9.dp)).padding(9.dp)) {
-                            Text(fixture.title,color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold,maxLines=1)
-                            Text(fixture.detail,color=Color(0xFFB5C9BB),fontSize=9.sp,maxLines=1)
+                            Text(fixture.title,color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            Text(fixture.detail,color=Color(0xFFB5C9BB),fontSize=9.sp,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                     }
                 }
