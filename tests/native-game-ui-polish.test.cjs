@@ -30,7 +30,6 @@ assert.match(dashboard,/if\(data\.upcoming\.isEmpty\(\)\)/);
 assert.match(dashboard,/Nenhum compromisso próximo disponível\./);
 assert.match(dashboard,/data\.upcoming\.take\(3\)/);
 assert.match(dashboard,/TextOverflow\.Ellipsis/);
-const sections = fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/presentation/NativeCareerSectionScreen.kt'),'utf8');
 assert.match(sections,/NativeCompetitionHub\(data,onBack,onSearch,onOpen\)/);
 assert.match(sections,/NativeCompetitionTable\(data,onBack,onOpen\)/);
 assert.match(sections,/NativeSeasonManagementPage\(data,onBack,onNavigate\)/);
