@@ -28,4 +28,5 @@ assert.match(table,/item\.points/);
 const snapshot=fs.readFileSync(path.join(root,'scripts/apply-native-career-sections.py'),'utf8');
 assert.match(snapshot,/registeredCountries=new Set\(globalClubDirectory\(\)\.map\(club=>String\(club\.country\|\|''\)\.trim\(\)\)/,'country selector must use registered club countries');
 assert.match(snapshot,/scope:inferredScope,region,competitionType:c\.type/,'competition snapshots must carry the metadata consumed by the native country selector');
+assert.match(snapshot,/scope:'country',region:country,competitionType:'country'/,'all registered countries must be included even if competition coverage is sparse');
 console.log('Native competition experience contract passed: structured stats, zone colors, compact layout and back handling.');
