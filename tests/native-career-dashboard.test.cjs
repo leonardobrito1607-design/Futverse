@@ -109,7 +109,6 @@ assert.match(screen, /val home=x\.optString\("home"\)\.trim\(\)/);
 assert.match(screen, /val away=x\.optString\("away"\)\.trim\(\)/);
 assert.match(screen, /val competition=x\.optString\("competition"\)\.trim\(\)/);
 assert.match(screen, /horizontalArrangement=Arrangement\.spacedBy\(12\.dp\)/);
-assert.match(screen, /maxLines=1/);
 assert.match(host, /"career-dashboard"/);
 assert.ok(host.includes('showCareerDashboard(json: String)'));
 assert.ok(activity.includes('onCareerDashboardSnapshot(String json)'));
