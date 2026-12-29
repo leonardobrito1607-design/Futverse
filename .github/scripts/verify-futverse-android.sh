@@ -276,15 +276,15 @@ verify_native_section 1930 613 "RANKING GLOBAL" "strength"
 adb shell input tap 1200 383
 sleep 4
 dump_native_ui
-if ! grep -q "CENTRAL DE COMPETIÇÕES" "$DIAG_DIR/futverse-current-ui.xml"; then
-  echo "Could not reopen the native competition hub."
+if ! grep -q "NACIONAIS" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "INTERCONTINENTAIS" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Could not reopen the native competition hub with its category tabs."
   exit 1
 fi
 LEAGUE_BOUNDS=$(python3 - "$DIAG_DIR/futverse-current-ui.xml" <<'PY'
 import sys, re, xml.etree.ElementTree as ET
 root=ET.parse(sys.argv[1]).getroot()
 def visit(node, ancestors):
-    if " • Liga" in node.attrib.get("text",""):
+    if "Brasileirão" in node.attrib.get("text","") or "Série A" in node.attrib.get("text",""):
         for parent in reversed(ancestors):
             if parent.attrib.get("clickable")=="true":
                 match=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",parent.attrib.get("bounds",""))
@@ -303,7 +303,7 @@ fi
 adb shell input tap $LEAGUE_BOUNDS
 sleep 4
 dump_native_ui
-if ! grep -q "TABELA DA COMPETIÇÃO" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "CLASSIFICAÇÃO" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "PJ" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "PTS" "$DIAG_DIR/futverse-current-ui.xml"; then
+if ! grep -q "CAMPEONATO" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "CLASSIFICAÇÃO" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "PJ" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "PTS" "$DIAG_DIR/futverse-current-ui.xml"; then
   adb shell screencap -p /sdcard/futverse-competition-table-failed.png || true
   adb pull /sdcard/futverse-competition-table-failed.png "$DIAG_DIR/" || true
   echo "Real league standings table did not render all required columns."
@@ -313,7 +313,7 @@ if grep -q "CLUBE / CLASSIFICAÇÃO" "$DIAG_DIR/futverse-current-ui.xml"; then
   echo "Duplicate standings header is still visible."
   exit 1
 fi
-if ! grep -q "1ª DIVISÃO DE 4" "$DIAG_DIR/futverse-current-ui.xml"; then
+if ! grep -q "1ª DIVISÃO / 4" "$DIAG_DIR/futverse-current-ui.xml"; then
   echo "Brazilian league division relationship was not rendered."
   exit 1
 fi
@@ -342,14 +342,14 @@ PY
   fi
   adb shell input tap $bounds
 }
-tap_division_arrow "↓"
+tap_division_arrow "PRÓXIMA ↓"
 sleep 4
 dump_native_ui
-if ! grep -q "2ª DIVISÃO DE 4" "$DIAG_DIR/futverse-current-ui.xml"; then
+if ! grep -q "2ª DIVISÃO / 4" "$DIAG_DIR/futverse-current-ui.xml"; then
   echo "Down arrow did not open the next registered Brazilian division."
   exit 1
 fi
-tap_division_arrow "↑"
+tap_division_arrow "↑ ANTERIOR"
 sleep 4
 dump_native_ui
 if ! grep -q "1ª DIVISÃO DE 4" "$DIAG_DIR/futverse-current-ui.xml"; then
@@ -359,7 +359,7 @@ fi
 adb shell input keyevent 4
 sleep 3
 dump_native_ui
-if ! grep -q "CENTRAL DE COMPETIÇÕES" "$DIAG_DIR/futverse-current-ui.xml"; then
+if ! grep -q "COMPETIÇÕES NACIONAIS" "$DIAG_DIR/futverse-current-ui.xml"; then
   echo "Competition-table back navigation did not return to the competition hub."
   exit 1
 fi
