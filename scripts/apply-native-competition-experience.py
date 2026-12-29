@@ -300,8 +300,7 @@ html=pwa.read_text(encoding="utf-8")
 old="""        return {id:c.id,title:competitionDisplayName(c),subtitle:c.region+' • '+(c.type==='league'?'Liga':'Copa'),
           tag:c.teams.length+' clubes',detail:progress};
 """
-new="""        const nationalCountries=new Set(domesticCountryGroups().map(group=>group.country));
-        const scope=nationalCountries.has(c.region)?(c.kind==='state'?'state':'national'):(c.region==='Mundial'?'intercontinental':'international');
+new="""        const scope=nationalCountries.has(c.region)?(c.kind==='state'?'state':'national'):(c.region==='Mundial'?'intercontinental':'international');
         return {id:c.id,title:competitionDisplayName(c),subtitle:c.region+' • '+(c.type==='league'?'Liga':'Copa'),
           tag:c.teams.length+' clubes',detail:progress,scope,region:c.region,competitionType:c.type};
 """
