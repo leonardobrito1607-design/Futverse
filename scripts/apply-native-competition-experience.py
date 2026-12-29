@@ -309,4 +309,17 @@ new="""        const scope=nationalCountries.has(c.region)?(c.kind==='state'?'st
 if new not in html:
  if html.count(old)!=1: raise SystemExit("Unknown competition snapshot row")
  html=html.replace(old,new)
+stats_old="""      items=[
+        {id:'clubs',title:'Clubes cadastrados',subtitle:'Clubes presentes no universo desta carreira',tag:String(directory.length),detail:'Diretório atual'},
+"""
+stats_new="""      const scorerRows=Object.entries(state.scorers||{}).map(([name,goals])=>({name,goals:Number(goals)||0})).filter(row=>row.goals>0).sort((a,b)=>b.goals-a.goals||a.name.localeCompare(b.name)).slice(0,30);
+      items=[
+        {id:'scorers-heading',title:'ARTILHARIA GERAL',subtitle:'Gols contabilizados na carreira • somados entre competições',tag:'TOP 30',detail:'Não representa uma artilharia isolada de um único torneio.'},
+        ...scorerRows.map((row,index)=>({id:'scorer-'+index,title:(index+1)+'. '+row.name,subtitle:'Gols marcados na carreira',tag:String(row.goals),detail:'Artilharia geral'})),
+        {id:'clubs',title:'Clubes cadastrados',subtitle:'Clubes presentes no universo desta carreira',tag:String(directory.length),detail:'Diretório atual'},
+"""
+if stats_new not in html:
+ if html.count(stats_old)!=1: raise SystemExit("Unknown statistics snapshot insertion point")
+ html=html.replace(stats_old,stats_new)
+
 pwa.write_text(html,encoding="utf-8")
