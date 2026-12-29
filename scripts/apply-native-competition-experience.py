@@ -336,7 +336,24 @@ if modern_scope_new not in html:
  elif legacy_old in html:
   html=html.replace(legacy_old,legacy_new,1)
  elif "scope:inferredScope,region,competitionType:c.type" not in html and "scope,region:c.region,competitionType:c.type" not in html:
-  raise SystemExit("Unknown competition snapshot row: expected legacy mapper or registered-country mapper was not found")
+  # Reconstructed V16 sources may contain the original competition mapper without
+  # either newer formatting. Patch only that mapper, preserving the simulator logic.
+  anchor="else if(route==='competitions'){"
+  comp_start=html.find(anchor)
+  if comp_start<0: raise SystemExit("Unknown competition snapshot row: competitions route missing")
+  comp_end=html.find("}else if(route==='calendar'){",comp_start)
+  if comp_end<0: raise SystemExit("Unknown competition snapshot row: calendar boundary missing")
+  block=html[comp_start:comp_end]
+  rows_anchor="const rows=competitions.map(c=>{"
+  if rows_anchor not in block: raise SystemExit("Unknown competition snapshot row: competition collection mapper missing")
+  if "const registeredCountries=" not in block:
+   block=block.replace(rows_anchor,"const registeredCountries=new Set(globalClubDirectory().map(club=>String(club.country||'').trim()).filter(Boolean));\\n      "+rows_anchor,1)
+  if "const inferredScope=" not in block:
+   block=block.replace(rows_anchor,rows_anchor+"\\n        const region=String(c.region||'').trim();\\n        const inferredScope=c.kind==='state'?'state':(registeredCountries.has(region)?'national':(/intercontinental|world|fifa/i.test(region+' '+String(c.name||''))?'intercontinental':'international'));",1)
+  if "scope:inferredScope" not in block and "scope,region:c.region" not in block:
+   if "detail:progress" not in block: raise SystemExit("Unknown competition snapshot row: progress field missing")
+   block=block.replace("detail:progress","detail:progress,scope:inferredScope,region,competitionType:c.type",1)
+  html=html[:comp_start]+block+html[comp_end:]
 stats_old="""      items=[
         {id:'clubs',title:'Clubes cadastrados',subtitle:'Clubes presentes no universo desta carreira',tag:String(directory.length),detail:'Diretório atual'},
 """
