@@ -6,6 +6,7 @@ root=Path(sys.argv[1] if len(sys.argv)>1 else ".")
 presentation=root/"android/app/src/main/java/com/futverse/app/presentation"
 screen=presentation/"NativeCareerSectionScreen.kt"
 source=screen.read_text(encoding="utf-8")
+source=source.replace('"competition-detail" -> NativeCompetitionTable(data,onBack,onOpen)', '"competition-detail" -> NativeCompetitionTable(data,onBack,onOpen,onNavigate)')
 old='data class CareerSectionRowUi(val id:String,val title:String,val subtitle:String,val tag:String,val detail:String)'
 new='''data class CareerSectionRowUi(
  val id:String,val title:String,val subtitle:String,val tag:String,val detail:String,
