@@ -142,7 +142,7 @@ if ! grep -q 'topResumedActivity=.*com.futverse.app/.MainActivity' "$DIAG_DIR/ac
   exit 1
 fi
 adb logcat -d -b crash -v time > "$DIAG_DIR/crash-buffer-after-navigation.txt" || true
-adb logcat -d -v time -s FUTVERSE_BOOT:E AndroidRuntime:E chromium:E WebViewFactory:E > "$DIAG_DIR/navigation-errors.txt" || true
+adb logcat -d -v time -s FUTVERSE_BOOT:V FUTVERSE_NATIVE:E AndroidRuntime:E chromium:E WebViewFactory:E > "$DIAG_DIR/navigation-errors.txt" || true
 if grep -Eq "FATAL EXCEPTION|Fatal signal|ANR in com\.futverse\.app" "$DIAG_DIR/crash-buffer-after-navigation.txt" "$DIAG_DIR/navigation-errors.txt"; then
   echo "Fatal Android error detected during launcher/save navigation."
   exit 1
