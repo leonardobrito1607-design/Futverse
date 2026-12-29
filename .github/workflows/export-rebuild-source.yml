@@ -36,6 +36,8 @@ on:
       - 'tests/native-career-sections.test.cjs'
       - 'scripts/apply-native-competition-table.py'
       - 'tests/native-competition-table.test.cjs'
+      - 'scripts/apply-native-competition-experience.py'
+      - 'tests/native-competition-experience.test.cjs'
       - 'scripts/apply-native-game-ui-polish.py'
       - 'scripts/apply-native-career-creation.py'
       - 'tests/native-game-ui-polish.test.cjs'
@@ -187,6 +189,10 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/apply-native-competition-table.py" "$PROJECT"
           cp "$GITHUB_WORKSPACE/tests/native-competition-table.test.cjs" "$PROJECT/tests/native-competition-table.test.cjs"
           node "$PROJECT/tests/native-competition-table.test.cjs" "$PROJECT"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-competition-experience.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-native-competition-experience.py" "$PROJECT"
+          cp "$GITHUB_WORKSPACE/tests/native-competition-experience.test.cjs" "$PROJECT/tests/native-competition-experience.test.cjs"
+          node "$PROJECT/tests/native-competition-experience.test.cjs" "$PROJECT"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-game-ui-polish.py"
           python3 "$GITHUB_WORKSPACE/scripts/apply-native-game-ui-polish.py" "$PROJECT"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-career-creation.py"
