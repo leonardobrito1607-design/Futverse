@@ -48,6 +48,30 @@ fi
 
 sleep 10
 
+# Android's emulator image can show a system ANR dialog for Pixel Launcher
+# during first boot. Dismiss only that external dialog; never tap blindly.
+adb shell uiautomator dump /sdcard/futverse-window-before-tap.xml >/dev/null 2>&1 || true
+adb pull /sdcard/futverse-window-before-tap.xml "$DIAG_DIR/" >/dev/null 2>&1 || true
+if grep -q "Pixel Launcher isn.t responding" "$DIAG_DIR/futverse-window-before-tap.xml" 2>/dev/null; then
+  WAIT_BOUNDS=$(python3 - "$DIAG_DIR/futverse-window-before-tap.xml" <<'PY'
+import sys, xml.etree.ElementTree as ET
+root=ET.parse(sys.argv[1]).getroot()
+for node in root.iter("node"):
+    if node.attrib.get("text","").strip().lower() in ("wait","aguardar"):
+        import re
+        m=re.fullmatch(r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]",node.attrib.get("bounds",""))
+        if m:
+            x1,y1,x2,y2=map(int,m.groups())
+            print((x1+x2)//2,(y1+y2)//2)
+            break
+PY
+)
+  if [ -n "$WAIT_BOUNDS" ]; then
+    adb shell input tap $WAIT_BOUNDS
+    sleep 6
+  fi
+fi
+
 adb shell screencap -p /sdcard/futverse-launcher-clear.png
 adb pull /sdcard/futverse-launcher-clear.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-launcher-clear.png"
@@ -57,6 +81,13 @@ test -s "$DIAG_DIR/futverse-launcher-clear.png"
 # maps to logical coordinates (569,636). Keep the tap inside the button.
 adb shell input tap 570 636
 sleep 5
+adb shell uiautomator dump /sdcard/futverse-save-selection.xml >/dev/null 2>&1 || true
+adb pull /sdcard/futverse-save-selection.xml "$DIAG_DIR/" >/dev/null 2>&1 || true
+if ! grep -q "SUAS CARREIRAS" "$DIAG_DIR/futverse-save-selection.xml" 2>/dev/null; then
+  adb logcat -d -v time > "$DIAG_DIR/navigation-logcat.txt" || true
+  echo "JOGAR did not open the native save-selection screen."
+  exit 1
+fi
 adb shell screencap -p /sdcard/futverse-save-selection.png
 adb pull /sdcard/futverse-save-selection.png "$DIAG_DIR/"
 test -s "$DIAG_DIR/futverse-save-selection.png"
