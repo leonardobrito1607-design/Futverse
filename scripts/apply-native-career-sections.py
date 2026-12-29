@@ -63,7 +63,11 @@ api = r"""
       if(!rows.length&&comp.type==='league'){
         comp.teams.forEach((team,index)=>rows.push({id:'team-'+team,title:(index+1)+'. '+team,subtitle:'Participante cadastrado',tag:'—',detail:'Ainda sem classificação registrada.'}));
       }
-      return {route,title:competitionDisplayName(comp),subtitle:comp.region+' • '+(comp.type==='league'?'Liga • ':'Copa • ')+progress.label,season:state.season,total:rows.length,parentRoute:'competitions',items:rows.slice(0,120)};
+      const divisionGroup=comp.type==='league'&&typeof divisionGroupFor==='function'?divisionGroupFor(comp):{country:comp.region,ids:[comp.id]};
+      const divisionIds=[...new Set((divisionGroup.ids||[comp.id]).filter(id=>competitions.some(item=>item.id===id)))];
+      if(!divisionIds.includes(comp.id))divisionIds.push(comp.id);
+      const divisionIndex=divisionIds.indexOf(comp.id);
+      return {route,title:competitionDisplayName(comp),subtitle:comp.region+' • '+(comp.type==='league'?'Liga • ':'Copa • ')+progress.label,season:state.season,total:rows.length,parentRoute:'competitions',divisionCountry:divisionGroup.country||comp.region,divisionIndex,divisionTotal:divisionIds.length,divisionPrevious:divisionIds[divisionIndex-1]||'',divisionNext:divisionIds[divisionIndex+1]||'',items:rows.slice(0,120)};
     }
     if(route==='club-detail'){
       const club=globalClubDirectory().find(item=>item.name===entity);
@@ -210,7 +214,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 data class CareerSectionRowUi(val id:String,val title:String,val subtitle:String,val tag:String,val detail:String)
-data class CareerSectionUi(val route:String,val title:String,val subtitle:String,val season:Int,val total:Int,val parentRoute:String,val items:List<CareerSectionRowUi>) {
+data class CareerSectionUi(val route:String,val title:String,val subtitle:String,val season:Int,val total:Int,val parentRoute:String,val items:List<CareerSectionRowUi>,val divisionCountry:String="",val divisionIndex:Int=-1,val divisionTotal:Int=1,val previousCompetitionId:String="",val nextCompetitionId:String="") {
     companion object {
         fun fromJson(route:String,raw:String):CareerSectionUi {
             val json=JSONObject(raw)
@@ -219,7 +223,7 @@ data class CareerSectionUi(val route:String,val title:String,val subtitle:String
                 val item=rows.optJSONObject(index)?:return@mapNotNull null
                 CareerSectionRowUi(item.optString("id"),item.optString("title"),item.optString("subtitle"),item.optString("tag"),item.optString("detail"))
             }
-            return CareerSectionUi(route,json.optString("title","Carreira"),json.optString("subtitle"),json.optInt("season",2027),json.optInt("total",items.size),json.optString("parentRoute"),items)
+            return CareerSectionUi(route,json.optString("title","Carreira"),json.optString("subtitle"),json.optInt("season",2027),json.optInt("total",items.size),json.optString("parentRoute"),items,json.optString("divisionCountry"),json.optInt("divisionIndex",-1),json.optInt("divisionTotal",1),json.optString("divisionPrevious"),json.optString("divisionNext"))
         }
     }
 }
@@ -228,7 +232,7 @@ data class CareerSectionUi(val route:String,val title:String,val subtitle:String
 fun NativeCareerSectionScreen(data:CareerSectionUi,onBack:()->Unit,onSearch:(String)->Unit,onOpen:(String,String)->Unit,onNavigate:(String)->Unit) {
     when(data.route) {
         "competitions" -> NativeCompetitionHub(data,onBack,onSearch,onOpen)
-        "competition-detail" -> NativeCompetitionTable(data,onBack)
+        "competition-detail" -> NativeCompetitionTable(data,onBack,onOpen)
         "calendar" -> NativeSeasonManagementPage(data,onBack,onNavigate)
         "news" -> NativeNewsCenterPage(data,onBack)
         "clubs" -> NativeClubDirectoryPage(data,onBack,onOpen)
@@ -260,15 +264,12 @@ private fun NativePageHeader(data:CareerSectionUi,onBack:()->Unit,kicker:String)
 @Composable
 private fun NativeCompetitionHub(data:CareerSectionUi,onBack:()->Unit,onSearch:(String)->Unit,onOpen:(String,String)->Unit) {
     var query by remember { mutableStateOf("") }
-    val regions=listOf("TODAS","BRASIL","EUROPA","AMÉRICA DO SUL","ÁSIA","ÁFRICA")
-    var region by remember { mutableStateOf("BRASIL") }
+    val regions=listOf("TODAS")+data.items.map { it.subtitle.substringBefore(" • ").trim() }.filter { it.isNotBlank() }.distinct().sorted()
+    var region by remember { mutableStateOf(if(regions.contains("Brasil")) "Brasil" else "TODAS") }
     val rows=data.items.filter { row ->
+        val country=row.subtitle.substringBefore(" • ").trim()
         val label=(row.title+" "+row.subtitle).lowercase()
-        (region=="TODAS" || (region=="BRASIL" && (label.contains("brasil")||label.contains("paulist")||label.contains("carioca"))) ||
-         (region=="EUROPA" && (label.contains("europa")||label.contains("uefa")||label.contains("ingl")||label.contains("espan")||label.contains("ital")||label.contains("aleman")||label.contains("fran"))) ||
-         (region=="AMÉRICA DO SUL" && (label.contains("conmebol")||label.contains("argentin")||label.contains("sul-americana")||label.contains("libertadores"))) ||
-         (region=="ÁSIA" && label.contains("ásia")) || (region=="ÁFRICA" && label.contains("áfrica"))) &&
-         (query.isBlank() || label.contains(query.lowercase()))
+        (region=="TODAS" || country==region) && (query.isBlank() || label.contains(query.lowercase()))
     }
     Column(Modifier.fillMaxSize().background(FutverseDesign.background).padding(horizontal=24.dp,vertical=14.dp)) {
         NativePageHeader(data,onBack,"FUTVERSE  /  CENTRAL DE COMPETIÇÕES")
@@ -319,10 +320,20 @@ private fun regionFlag(label:String):String {
 }
 
 @Composable
-private fun NativeCompetitionTable(data:CareerSectionUi,onBack:()->Unit) {
+private fun NativeCompetitionTable(data:CareerSectionUi,onBack:()->Unit,onOpen:(String,String)->Unit) {
     Column(Modifier.fillMaxSize().background(FutverseDesign.background).padding(horizontal=24.dp,vertical=14.dp)) {
         NativePageHeader(data,onBack,"FUTVERSE  /  TABELA DA COMPETIÇÃO")
-        Spacer(Modifier.height(12.dp))
+        if(data.divisionTotal>1) {
+            Row(Modifier.fillMaxWidth().background(FutverseDesign.surface,RoundedCornerShape(10.dp)).padding(horizontal=10.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Button(onClick={onOpen("competitions",data.previousCompetitionId)},enabled=data.previousCompetitionId.isNotBlank(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF245C37)),contentPadding=PaddingValues(horizontal=12.dp,vertical=7.dp)) { Text("↑",fontWeight=FontWeight.Black) }
+                Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
+                    Text(data.divisionCountry.uppercase(),color=FutverseDesign.textSecondary,fontSize=8.sp,fontWeight=FontWeight.Black)
+                    Text("${data.divisionIndex+1}ª DIVISÃO DE ${data.divisionTotal}",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Black)
+                }
+                Button(onClick={onOpen("competitions",data.nextCompetitionId)},enabled=data.nextCompetitionId.isNotBlank(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF245C37)),contentPadding=PaddingValues(horizontal=12.dp,vertical=7.dp)) { Text("↓",fontWeight=FontWeight.Black) }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth().background(Color(0xFF173A25),RoundedCornerShape(8.dp)).padding(10.dp)) {
             Text("CLUBE / CLASSIFICAÇÃO",color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Black,modifier=Modifier.weight(1f))
             Text("J  V  E  D",color=FutverseDesign.textSecondary,fontSize=9.sp)
