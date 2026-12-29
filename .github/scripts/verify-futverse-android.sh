@@ -246,11 +246,13 @@ fi
 
 # Exercise every dashboard destination through the native Compose host and return.
 verify_native_section() {
-  local x="$1" y="$2" expected="$3" slug="$4"
-  adb shell input tap "$x" "$y"
+  local label="$1" expected="$2" slug="$3"
+  # Locate the real clickable Compose ancestor from accessibility bounds instead of fixed screen coordinates.
+  tap_native_text "$label"
   sleep 4
   dump_native_ui
   if ! grep -q "$expected" "$DIAG_DIR/futverse-current-ui.xml"; then
+    adb logcat -d -v time > "$DIAG_DIR/section-$slug-navigation-logcat.txt" || true
     adb shell screencap -p "/sdcard/futverse-section-$slug-failed.png" || true
     adb pull "/sdcard/futverse-section-$slug-failed.png" "$DIAG_DIR/" || true
     echo "Dashboard destination did not open its native section: $slug"
@@ -260,17 +262,18 @@ verify_native_section() {
   sleep 3
   dump_native_ui
   if ! grep -q "Central da carreira" "$DIAG_DIR/futverse-current-ui.xml"; then
+    adb logcat -d -v time > "$DIAG_DIR/section-$slug-back-navigation-logcat.txt" || true
     echo "Native section back navigation did not return to the career dashboard: $slug"
     exit 1
   fi
 }
 
-verify_native_section 1200 383 "Central de competições" "competitions"
-verify_native_section 470 383 "GESTÃO DE TEMPORADA" "calendar"
-verify_native_section 1930 383 "UNIVERSO DE CLUBES" "clubs"
-verify_native_section 470 613 "ESTATÍSTICAS" "statistics"
-verify_native_section 1200 613 "CENTRAL DE NOTÍCIAS" "news"
-verify_native_section 1930 613 "RANKING GLOBAL" "strength"
+verify_native_section "COMPETIÇÕES" "Central de competições" "competitions"
+verify_native_section "CALENDÁRIO" "GESTÃO DE TEMPORADA" "calendar"
+verify_native_section "CLUBES" "UNIVERSO DE CLUBES" "clubs"
+verify_native_section "ESTATÍSTICAS" "ESTATÍSTICAS" "statistics"
+verify_native_section "NOTÍCIAS" "CENTRAL DE NOTÍCIAS" "news"
+verify_native_section "FORÇA / CLASSIFICAÇÃO" "RANKING GLOBAL" "strength"
 
 # Open a Brazilian league from the real registry and verify standings plus division arrows.
 adb shell input tap 1200 383
