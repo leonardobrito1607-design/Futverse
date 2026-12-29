@@ -53,12 +53,14 @@ const appsBefore=new Map(world.players.map(player=>[player.id,Number(player.apps
 const savedRegistrations=JSON.parse(JSON.stringify(state.competitionRegistrations));
 assert.deepEqual(JSON.parse(JSON.stringify(state.competitionRegistrations)),savedRegistrations,'registration lists must survive save serialization');
 const clubRosterBefore=Engine.getSquad(state,clubs[0]).length;
-assert.ok(clubRosterBefore>25,'club squad must remain larger than competition registration cap');
+assert.ok(clubRosterBefore<=26,'senior professional club squad must obey the global 26-player cap');
+assert.ok(world.players.some(p=>p.club===clubs[0]&&p.squadStatus==='excess'),'overflow players must remain stored as excess records');
+assert.ok(world.players.some(p=>p.id===latePlayer.id),'late signings must remain in the world database even when outside the active squad');
 Engine.recordPlayerMatch(state,clubs[0],clubs[1],1,0,'default_25',competitions);
 const selectedIds=new Set(refreshed.players.map(p=>p.id));
 const registeredApps=world.players.filter(p=>selectedIds.has(p.id)&&(Number(p.apps)||0)>(appsBefore.get(p.id)||0)).length;
 const unregisteredApps=world.players.filter(p=>p.club===clubs[0]&&!selectedIds.has(p.id)&&(Number(p.apps)||0)>(appsBefore.get(p.id)||0)).length;
 assert.equal(registeredApps,11,'only registered starters may receive match appearances');
 assert.equal(unregisteredApps,0,'unregistered players must not appear in competition match stats');
-assert.equal(Engine.getSquad(state,clubs[0]).length,clubRosterBefore,'registration must not shrink the club squad');
+assert.equal(Engine.getSquad(state,clubs[0]).length,clubRosterBefore,'competition registration must not change the global senior squad size');
 console.log(JSON.stringify({ok:true,defaultLimit:a.limit,defaultRegistered:a.count,customLimit:b.limit,customRegistered:b.count,nestedLimit:c.limit,nestedRegistered:c.count,clubSquadSize:clubRosterBefore,lateSigningLockedUntilRefresh:true,registrationSurvivesSerialization:true,registeredStartersWithApps:registeredApps,unregisteredPlayersWithApps:unregisteredApps},null,2));
