@@ -55,7 +55,7 @@ old_tile = """        Column(Modifier.fillMaxSize(),verticalArrangement=Arrangem
             Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
                 Text(eyebrow,color=accent.copy(alpha=.92f),fontSize=8.sp,fontWeight=FontWeight.Bold,letterSpacing=1.25.sp)
                 Text(title,color=Color(0xFFF4F7FA),fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=.25.sp,lineHeight=17.sp)
-                Text(subtitle,color=Color(0xFF9EADBA),fontSize=9.sp,lineHeight=13.sp)
+                Text(subtitle,color=FutverseDesign.textSecondary,fontSize=9.sp,lineHeight=13.sp)
             }
             Box(Modifier.fillMaxWidth().height(3.dp).background(Color(0xFF263542),RoundedCornerShape(3.dp))) {
                 Box(Modifier.fillMaxWidth(.28f).height(3.dp).background(accent,RoundedCornerShape(3.dp)))
