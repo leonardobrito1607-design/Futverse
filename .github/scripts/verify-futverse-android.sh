@@ -88,4 +88,36 @@ if grep -Eq "FATAL EXCEPTION|Fatal signal|ANR in com\.futverse\.app" "$DIAG_DIR/
   echo "Fatal Android error detected during launcher/save navigation."
   exit 1
 fi
+# Verify the native "Nova carreira" action reaches the live career engine and returns
+# a real simulator snapshot to the native Compose dashboard.
+adb shell input tap 570 636
+sleep 4
+adb shell input tap 2080 961
+for attempt in $(seq 1 45); do
+  if adb logcat -d -s FUTVERSE_BOOT:I | grep -q 'FUTVERSE_NATIVE_CAREER_DASHBOARD_READY'; then
+    break
+  fi
+  sleep 1
+done
+if ! adb logcat -d -s FUTVERSE_BOOT:I | grep -q 'FUTVERSE_NATIVE_CAREER_DASHBOARD_READY'; then
+  adb logcat -d -v time > "$DIAG_DIR/career-creation-logcat.txt" || true
+  adb shell screencap -p /sdcard/futverse-career-creation-failed.png || true
+  adb pull /sdcard/futverse-career-creation-failed.png "$DIAG_DIR/" || true
+  echo "Native new-career action did not reach the Compose career dashboard."
+  exit 1
+fi
+sleep 3
+adb shell screencap -p /sdcard/futverse-native-career-dashboard.png
+adb pull /sdcard/futverse-native-career-dashboard.png "$DIAG_DIR/"
+test -s "$DIAG_DIR/futverse-native-career-dashboard.png"
+if cmp -s "$DIAG_DIR/futverse-save-selection.png" "$DIAG_DIR/futverse-native-career-dashboard.png"; then
+  echo "Career creation did not visibly leave the save selection screen."
+  exit 1
+fi
+adb logcat -d -b crash -v time > "$DIAG_DIR/crash-buffer-after-career.png.txt" || true
+if grep -Eq "FATAL EXCEPTION|Fatal signal|ANR in com\\.futverse\\.app" "$DIAG_DIR/crash-buffer-after-career.png.txt"; then
+  echo "Fatal Android error detected while creating a career."
+  exit 1
+fi
+echo "FUTVERSE_ANDROID_NATIVE_CAREER_CREATION_VERIFIED"
 echo "FUTVERSE_ANDROID_STARTUP_AND_SAVE_NAVIGATION_VERIFIED"
