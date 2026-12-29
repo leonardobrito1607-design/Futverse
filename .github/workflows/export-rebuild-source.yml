@@ -205,6 +205,21 @@ jobs:
           mkdir -p "$PROJECT/pwa" "$PROJECT/android/app/src/main/assets"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/pwa/v18-ui.css"
           cp patches/futverse-v18.0.0-ui.css "$PROJECT/android/app/src/main/assets/v18-ui.css"
+          # Resolve the Compose compiler plugin directly from its published Maven module.
+          # This avoids relying on the Gradle plugin-marker lookup, which failed in the runner.
+          python3 - "$PROJECT/android/settings.gradle.kts" <<'PY'
+          from pathlib import Path
+          import sys
+          p = Path(sys.argv[1])
+          s = p.read_text(encoding="utf-8")
+          marker = "    resolutionStrategy {\n        eachPlugin {\n            if (requested.id.id == \"org.jetbrains.kotlin.plugin.compose\") {\n                useModule(\"org.jetbrains.kotlin:compose-compiler-gradle-plugin:${requested.version}\")\n            }\n        }\n    }\n"
+          if "org.jetbrains.kotlin:compose-compiler-gradle-plugin:" not in s:
+              s = s.replace("pluginManagement {\n", "pluginManagement {\n" + marker, 1)
+          if "org.jetbrains.kotlin:compose-compiler-gradle-plugin:" not in s:
+              raise SystemExit("Could not install direct Compose compiler plugin resolution")
+          p.write_text(s, encoding="utf-8")
+          PY
+          grep -q 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:' "$PROJECT/android/settings.gradle.kts"
           echo "FUTVERSE_PROJECT=$PROJECT" >> "$GITHUB_ENV"
       - name: Large-world 1,645-club × 20-season stress (120-club × 200-season longevity is tested separately)
         timeout-minutes: 10
