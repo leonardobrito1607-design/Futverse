@@ -7,12 +7,12 @@ const presentation = path.join(root, 'android/app/src/main/java/com/futverse/app
 const files = fs.readdirSync(presentation).filter(name => name.endsWith('.kt'));
 assert.ok(files.length >= 5, 'expected multiple native presentation files');
 const forbidden = [
-  [/android\\.webkit\\.WebView/, 'WebView type'],
+  [/android\.webkit\.WebView/, 'WebView type'],
   [/evaluateJavascript/, 'JavaScript evaluation'],
   [/@JavascriptInterface/, 'JavaScript bridge annotation'],
   [/querySelector/, 'legacy DOM selector'],
-  [/document\\.querySelector/, 'legacy DOM access'],
-  [/window\\.FutverseShell/, 'legacy UI bridge'],
+  [/document\.querySelector/, 'legacy DOM access'],
+  [/window\.FutverseShell/, 'legacy UI bridge'],
   [/data-fv=/, 'legacy DOM action selector']
 ];
 for (const name of files) {
