@@ -25,22 +25,30 @@ if new not in source:
 start=source.index("@Composable\nprivate fun NativeCompetitionTable(")
 end=source.index("@Composable\nprivate fun NativeSeasonManagementPage(",start)
 source=source[:start]+r'''@Composable
-private fun NativeCompetitionTable(data:CareerSectionUi,onBack:()->Unit,onOpen:(String,String)->Unit) {
+private fun NativeCompetitionTable(data:CareerSectionUi,onBack:()->Unit,onOpen:(String,String)->Unit,onNavigate:(String)->Unit) {
  val hasStandings=data.items.any { it.id.startsWith("table-") && it.position>0 }
  Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),FutverseDesign.background,Color(0xFF030906)))).padding(horizontal=22.dp,vertical=12.dp)) {
+  var showCompetitionInfo by remember { mutableStateOf(false) }
   Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-   TextButton(onClick=onBack,contentPadding=PaddingValues(horizontal=8.dp,vertical=6.dp)){Text("‹  COMPETIÇÕES",color=FutverseDesign.accent,fontSize=12.sp,fontWeight=FontWeight.Black)}
-   Spacer(Modifier.weight(1f)); Text("TEMPORADA "+data.season.toString(),color=FutverseDesign.textSecondary,fontSize=10.sp,fontWeight=FontWeight.Bold)
-  }
-  Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-   Column(Modifier.weight(1f)) {
-    Text("CAMPEONATO",color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.8.sp)
-    Text(data.title,color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Black,maxLines=1)
-    Text(data.subtitle,color=FutverseDesign.textSecondary,fontSize=10.sp)
+   Box {
+    Button(onClick={showCompetitionInfo=true},colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF173A25)),contentPadding=PaddingValues(horizontal=16.dp,vertical=8.dp),modifier=Modifier.height(42.dp)){Text("☰",fontSize=20.sp,fontWeight=FontWeight.Black)}
+    DropdownMenu(expanded=showCompetitionInfo,onDismissRequest={showCompetitionInfo=false}){
+     DropdownMenuItem(text={Text("ARTILHARIA E ESTATÍSTICAS")},onClick={showCompetitionInfo=false;onNavigate("statistics")})
+     DropdownMenuItem(text={Text("NÚMEROS DA CARREIRA")},onClick={showCompetitionInfo=false;onNavigate("statistics")})
+    }
    }
-   Surface(color=Color(0xFF173A25),shape=RoundedCornerShape(12.dp)){Column(Modifier.padding(horizontal=16.dp,vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally){
-    Text(data.total.toString(),color=FutverseDesign.accent,fontSize=21.sp,fontWeight=FontWeight.Black)
-    Text("PARTICIPANTES",color=FutverseDesign.textSecondary,fontSize=8.sp,fontWeight=FontWeight.Bold)
+   Spacer(Modifier.width(10.dp))
+   Column(Modifier.weight(1f)){
+    Text(data.title,color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Black,maxLines=1)
+    Text(data.subtitle,color=FutverseDesign.textSecondary,fontSize=9.sp)
+   }
+   Text("TEMPORADA "+data.season.toString(),color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Bold)
+  }
+  Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+   Button(onClick=onBack,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF246C38)),contentPadding=PaddingValues(horizontal=14.dp,vertical=7.dp),modifier=Modifier.height(34.dp)){Text("COMPETIÇÃO  ▾",fontSize=10.sp,fontWeight=FontWeight.Black)}
+   Spacer(Modifier.weight(1f))
+   Surface(color=Color(0xFF173A25),shape=RoundedCornerShape(8.dp)){Row(Modifier.padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically){
+    Text(regionFlag(data.subtitle),fontSize=17.sp);Spacer(Modifier.width(6.dp));Text(data.total.toString()+" CLUBES",color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Black)
    }}
   }
   Spacer(Modifier.height(12.dp))
