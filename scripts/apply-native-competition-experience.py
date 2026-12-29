@@ -36,7 +36,7 @@ private fun NativeCompetitionTable(data:CareerSectionUi,onBack:()->Unit,onOpen:(
  Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),FutverseDesign.background,Color(0xFF030906)))).padding(horizontal=22.dp,vertical=12.dp)) {
   Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
    TextButton(onClick=onBack,contentPadding=PaddingValues(horizontal=8.dp,vertical=6.dp)){Text("‹  COMPETIÇÕES",color=FutverseDesign.accent,fontSize=12.sp,fontWeight=FontWeight.Black)}
-   Spacer(Modifier.weight(1f)); Text("TEMPORADA \${data.season}",color=FutverseDesign.textSecondary,fontSize=10.sp,fontWeight=FontWeight.Bold)
+   Spacer(Modifier.weight(1f)); Text("TEMPORADA "+data.season.toString(),color=FutverseDesign.textSecondary,fontSize=10.sp,fontWeight=FontWeight.Bold)
   }
   Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
    Column(Modifier.weight(1f)) {
@@ -55,7 +55,7 @@ private fun NativeCompetitionTable(data:CareerSectionUi,onBack:()->Unit,onOpen:(
     OutlinedButton(onClick={onOpen("competitions",data.previousCompetitionId)},enabled=data.previousCompetitionId.isNotBlank(),contentPadding=PaddingValues(horizontal=12.dp,vertical=7.dp)){Text("↑ ANTERIOR",fontSize=9.sp,fontWeight=FontWeight.Black)}
     Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally){
      Text(data.divisionCountry.uppercase(),color=FutverseDesign.textSecondary,fontSize=8.sp,fontWeight=FontWeight.Bold)
-     Text("\${data.divisionIndex+1}ª DIVISÃO / \${data.divisionTotal}",color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Black)
+     Text((data.divisionIndex+1).toString()+"ª DIVISÃO / "+data.divisionTotal.toString(),color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Black)
     }
     Button(onClick={onOpen("competitions",data.nextCompetitionId)},enabled=data.nextCompetitionId.isNotBlank(),colors=ButtonDefaults.buttonColors(containerColor=FutverseDesign.accent,contentColor=FutverseDesign.background),contentPadding=PaddingValues(horizontal=12.dp,vertical=7.dp)){Text("PRÓXIMA ↓",fontSize=9.sp,fontWeight=FontWeight.Black)}
    }
@@ -65,7 +65,7 @@ private fun NativeCompetitionTable(data:CareerSectionUi,onBack:()->Unit,onOpen:(
   else {
    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
     Text("FASES E RESULTADOS",color=FutverseDesign.accent,fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
-    Spacer(Modifier.weight(1f));Text("\${data.items.size} registros",color=FutverseDesign.textMuted,fontSize=9.sp)
+    Spacer(Modifier.weight(1f));Text(data.items.size.toString()+" registros",color=FutverseDesign.textMuted,fontSize=9.sp)
    }
    if(data.items.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center){Column(horizontalAlignment=Alignment.CenterHorizontally){
     Text("🏆",fontSize=36.sp);Text("A competição ainda não começou",color=Color.White,fontSize=15.sp,fontWeight=FontWeight.Bold)
