@@ -155,6 +155,45 @@ dump_native_ui() {
   test -s "$DIAG_DIR/futverse-current-ui.xml"
 }
 
+tap_native_text() {
+  local label="$1" bounds
+  bounds=$(python3 - "$DIAG_DIR/futverse-current-ui.xml" "$label" <<'PY'
+import sys,re,xml.etree.ElementTree as ET
+root=ET.parse(sys.argv[1]).getroot(); wanted=sys.argv[2]
+def visit(node, ancestors):
+    if node.attrib.get("text","").strip()==wanted:
+        for parent in reversed(ancestors+[node]):
+            if parent.attrib.get("clickable")=="true":
+                m=re.fullmatch(r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]",parent.attrib.get("bounds",""))
+                if m:
+                    x1,y1,x2,y2=map(int,m.groups()); print((x1+x2)//2,(y1+y2)//2); return True
+    return any(visit(child,ancestors+[node]) for child in list(node))
+visit(root,[])
+PY
+)
+  if [ -z "$bounds" ]; then echo "Native clickable text not found: $label"; exit 1; fi
+  adb shell input tap $bounds
+}
+
+# Verify launcher settings/about destinations are actually reachable and return cleanly.
+dump_native_ui
+tap_native_text "CONFIGURAÇÕES"
+sleep 3
+dump_native_ui
+if ! grep -qi "Configurações" "$DIAG_DIR/futverse-current-ui.xml"; then echo "Native settings screen did not open."; exit 1; fi
+tap_native_text "VOLTAR AO MENU"
+sleep 2
+dump_native_ui
+if ! grep -q "FUTVERSE" "$DIAG_DIR/futverse-current-ui.xml"; then echo "Settings back navigation failed."; exit 1; fi
+tap_native_text "SOBRE"
+sleep 3
+dump_native_ui
+if ! grep -q "VERSÃO 1.0 ALPHA" "$DIAG_DIR/futverse-current-ui.xml"; then echo "Native About screen did not identify Futverse 1.0 Alpha."; exit 1; fi
+tap_native_text "VOLTAR AO MENU"
+sleep 2
+dump_native_ui
+if ! grep -q "JOGAR" "$DIAG_DIR/futverse-current-ui.xml"; then echo "About back navigation failed."; exit 1; fi
+echo "FUTVERSE_ANDROID_SETTINGS_ABOUT_NAV_VERIFIED"
 
 adb shell input tap 570 636
 sleep 5
