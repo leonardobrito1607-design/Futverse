@@ -57,7 +57,6 @@ if "PRÓXIMOS COMPROMISSOS" not in d:
     if d.count(dashboard_anchor) != 1:
         raise SystemExit("Unknown dashboard fixture panel insertion point")
     fixture_panel = """
-        }
         Spacer(Modifier.height(10.dp))
         Column(
             Modifier.fillMaxWidth().weight(.22f)
