@@ -21,7 +21,7 @@ if "NativeCompetitionStandingsTable(visibleItems" not in source:
     close_anchor = '        }\n        Text("A navegação entre divisões será exibida quando o cadastro confirmar a ligação entre elas."'
     if source.count(close_anchor) != 1:
         raise SystemExit("Unknown native competition table closing anchor")
-    source = source.replace(close_anchor, '        }\\n        }', 1)
+    source = source.replace(close_anchor, '        }\n        }', 1)
     screen.write_text(source, encoding="utf-8")
 
 table = presentation / "NativeCompetitionStandingsTable.kt"
