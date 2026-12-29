@@ -205,7 +205,107 @@ verify_native_section 470 613 "ESTATÍSTICAS" "statistics"
 verify_native_section 1200 613 "CENTRAL DE NOTÍCIAS" "news"
 verify_native_section 1930 613 "RANKING GLOBAL" "strength"
 
+# Open a Brazilian league from the real registry and verify standings plus division arrows.
+adb shell input tap 1200 383
+sleep 4
+dump_native_ui
+if ! grep -q "CENTRAL DE COMPETIÇÕES" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Could not reopen the native competition hub."
+  exit 1
+fi
+LEAGUE_BOUNDS=$(python3 - "$DIAG_DIR/futverse-current-ui.xml" <<'PY'
+import sys, re, xml.etree.ElementTree as ET
+root=ET.parse(sys.argv[1]).getroot()
+def visit(node, ancestors):
+    if " • Liga" in node.attrib.get("text",""):
+        for parent in reversed(ancestors):
+            if parent.attrib.get("clickable")=="true":
+                match=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",parent.attrib.get("bounds",""))
+                if match:
+                    x1,y1,x2,y2=map(int,match.groups())
+                    print((x1+x2)//2,(y1+y2)//2)
+                    return True
+    return any(visit(child,ancestors+[node]) for child in list(node))
+visit(root,[])
+PY
+)
+if [ -z "$LEAGUE_BOUNDS" ]; then
+  echo "No real Brazilian league row was found in the native competition hub."
+  exit 1
+fi
+adb shell input tap $LEAGUE_BOUNDS
+sleep 4
+dump_native_ui
+if ! grep -q "TABELA DA COMPETIÇÃO" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "CLASSIFICAÇÃO" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "PJ" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "PTS" "$DIAG_DIR/futverse-current-ui.xml"; then
+  adb shell screencap -p /sdcard/futverse-competition-table-failed.png || true
+  adb pull /sdcard/futverse-competition-table-failed.png "$DIAG_DIR/" || true
+  echo "Real league standings table did not render all required columns."
+  exit 1
+fi
+if grep -q "CLUBE / CLASSIFICAÇÃO" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Duplicate standings header is still visible."
+  exit 1
+fi
+if ! grep -q "1ª DIVISÃO DE 4" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Brazilian league division relationship was not rendered."
+  exit 1
+fi
+tap_division_arrow() {
+  local symbol="$1" bounds
+  bounds=$(python3 - "$DIAG_DIR/futverse-current-ui.xml" "$symbol" <<'PY'
+import sys, re, xml.etree.ElementTree as ET
+root=ET.parse(sys.argv[1]).getroot()
+wanted=sys.argv[2]
+def visit(node, ancestors):
+    if node.attrib.get("text","").strip()==wanted:
+        for parent in reversed(ancestors):
+            if parent.attrib.get("clickable")=="true":
+                match=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",parent.attrib.get("bounds",""))
+                if match:
+                    x1,y1,x2,y2=map(int,match.groups())
+                    print((x1+x2)//2,(y1+y2)//2)
+                    return True
+    return any(visit(child,ancestors+[node]) for child in list(node))
+visit(root,[])
+PY
+)
+  if [ -z "$bounds" ]; then
+    echo "Competition division arrow is missing: $symbol"
+    exit 1
+  fi
+  adb shell input tap $bounds
+}
+tap_division_arrow "↓"
+sleep 4
+dump_native_ui
+if ! grep -q "2ª DIVISÃO DE 4" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Down arrow did not open the next registered Brazilian division."
+  exit 1
+fi
+tap_division_arrow "↑"
+sleep 4
+dump_native_ui
+if ! grep -q "1ª DIVISÃO DE 4" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Up arrow did not return to the top Brazilian division."
+  exit 1
+fi
+adb shell input keyevent 4
+sleep 3
+dump_native_ui
+if ! grep -q "CENTRAL DE COMPETIÇÕES" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Competition-table back navigation did not return to the competition hub."
+  exit 1
+fi
+adb shell input keyevent 4
+sleep 3
+dump_native_ui
+if ! grep -q "Central da carreira" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Competition-hub back navigation did not return to the career dashboard."
+  exit 1
+fi
+
 echo "FUTVERSE_ANDROID_NATIVE_DASHBOARD_SECTIONS_VERIFIED"
+echo "FUTVERSE_ANDROID_COMPETITION_TABLE_AND_DIVISION_NAV_VERIFIED"
 adb logcat -d -b crash -v time > "$DIAG_DIR/crash-buffer-after-career.png.txt" || true
 if grep -Eq "FATAL EXCEPTION|Fatal signal|ANR in com\\.futverse\\.app" "$DIAG_DIR/crash-buffer-after-career.png.txt"; then
   echo "Fatal Android error detected while creating a career."
