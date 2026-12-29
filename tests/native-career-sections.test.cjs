@@ -169,7 +169,7 @@ assert.match(screen, /FutverseDesign\.surface/);
 assert.match(screen, /FutverseDesign\.accent/);
 assert.match(screen, /LazyColumn/);
 assert.match(screen, /LazyRow/);
-assert.match(screen, /onNavigate\(tab.second\)/);
+assert.match(screen, /onNavigate\("competitions"\)/);
 assert.match(screen, /"Notícias" to "news"/);
 assert.match(screen, /onSearch\(query\)/);
 assert.match(screen, /VISÃO GERAL/);
