@@ -18,19 +18,21 @@ for (const rel of htmlFiles) {
   const match = html.match(/  function createCareer\(nameOverride\)\{[\s\S]*?\n  \}/);
   assert.ok(match, 'createCareer implementation must be extractable for contract testing');
   const saved = [];
-  const launched = [];
+  const opened = [];
   const context = {
     Date: { now: () => 123456789 },
     Math,
     $: () => ({ value: 'Legacy hidden input' }),
     makeSlotName: (id, name) => saved.push({ id, name }),
-    launchOrReload: id => launched.push(id)
+    enterCareer: id => opened.push(id),
+    launchOrReload: id => { throw new Error('Career creation must not reload the hidden WebView'); }
   };
   const createCareer = vm.runInNewContext('(' + match[0].trim() + ')', context);
   createCareer('  Minha Jornada  ');
   assert.equal(saved[0].name, 'Minha Jornada');
-  assert.equal(saved[0].id, launched[0]);
-  assert.equal(launched.length, 1);
+  assert.equal(saved[0].id, opened[0]);
+  assert.equal(opened.length, 1);
+  assert.equal(launched.length, 0);
   createCareer('x'.repeat(40));
   assert.equal(saved[1].name.length, 28);
 }
