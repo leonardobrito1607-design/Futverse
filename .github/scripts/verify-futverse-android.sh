@@ -119,11 +119,59 @@ if grep -Eq "FATAL EXCEPTION|Fatal signal|ANR in com\.futverse\.app" "$DIAG_DIR/
   echo "Fatal Android error detected during launcher/save navigation."
   exit 1
 fi
-# Verify the native "Nova carreira" action reaches the live career engine and returns
-# a real simulator snapshot to the native Compose dashboard.
+# Verify the native career-creation form, text input and live-engine handoff.
+dump_native_ui() {
+  local remote="/sdcard/futverse-current-ui.xml"
+  adb shell uiautomator dump "$remote" >/dev/null 2>&1 || true
+  adb pull "$remote" "$DIAG_DIR/futverse-current-ui.xml" >/dev/null 2>&1 || true
+  test -s "$DIAG_DIR/futverse-current-ui.xml"
+}
+
+tap_native_text() {
+  local wanted="$1"
+  local bounds
+  bounds=$(python3 - "$DIAG_DIR/futverse-current-ui.xml" "$wanted" <<'PY'
+import sys, re, xml.etree.ElementTree as ET
+root=ET.parse(sys.argv[1]).getroot()
+wanted=sys.argv[2].casefold()
+for node in root.iter("node"):
+    text=(node.attrib.get("text","")+" "+node.attrib.get("content-desc","")).casefold()
+    if wanted in text:
+        match=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",node.attrib.get("bounds",""))
+        if match:
+            x1,y1,x2,y2=map(int,match.groups())
+            print((x1+x2)//2,(y1+y2)//2)
+            break
+PY
+)
+  if [ -z "$bounds" ]; then
+    echo "Native UI element not found: $wanted"
+    return 1
+  fi
+  adb shell input tap $bounds
+}
+
 adb shell input tap 570 636
-sleep 4
-adb shell input tap 2080 961
+sleep 5
+dump_native_ui
+if ! grep -q "SUAS CARREIRAS" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "JOGAR did not reopen the native save-selection screen."
+  exit 1
+fi
+tap_native_text "NOVA CARREIRA"
+sleep 3
+dump_native_ui
+if ! grep -q "Nome da carreira" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "CRIAR CARREIRA" "$DIAG_DIR/futverse-current-ui.xml"; then
+  adb shell screencap -p /sdcard/futverse-career-form-failed.png || true
+  adb pull /sdcard/futverse-career-form-failed.png "$DIAG_DIR/" || true
+  echo "Native career-name form did not appear."
+  exit 1
+fi
+tap_native_text "Nome da carreira"
+adb shell input text 'Minha%20Carreira'
+sleep 1
+dump_native_ui
+tap_native_text "CRIAR CARREIRA"
 for attempt in $(seq 1 45); do
   if adb logcat -d -s FUTVERSE_BOOT:I | grep -q 'FUTVERSE_NATIVE_CAREER_DASHBOARD_READY'; then
     break
@@ -134,7 +182,7 @@ if ! adb logcat -d -s FUTVERSE_BOOT:I | grep -q 'FUTVERSE_NATIVE_CAREER_DASHBOAR
   adb logcat -d -v time > "$DIAG_DIR/career-creation-logcat.txt" || true
   adb shell screencap -p /sdcard/futverse-career-creation-failed.png || true
   adb pull /sdcard/futverse-career-creation-failed.png "$DIAG_DIR/" || true
-  echo "Native new-career action did not reach the Compose career dashboard."
+  echo "Native career form did not hand off to the live career dashboard."
   exit 1
 fi
 sleep 3
