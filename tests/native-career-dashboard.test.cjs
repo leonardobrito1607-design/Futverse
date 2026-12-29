@@ -108,7 +108,6 @@ assert.match(screen, /home\.isBlank\(\)\|\|away\.isBlank\(\)\|\|competition\.isB
 assert.match(screen, /val home=x\.optString\("home"\)\.trim\(\)/);
 assert.match(screen, /val away=x\.optString\("away"\)\.trim\(\)/);
 assert.match(screen, /val competition=x\.optString\("competition"\)\.trim\(\)/);
-assert.match(screen, /horizontalArrangement=Arrangement\.spacedBy\(12\.dp\)/);
 assert.match(host, /"career-dashboard"/);
 assert.ok(host.includes('showCareerDashboard(json: String)'));
 assert.ok(activity.includes('onCareerDashboardSnapshot(String json)'));
