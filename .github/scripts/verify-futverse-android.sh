@@ -265,7 +265,7 @@ verify_native_section() {
   fi
 }
 
-verify_native_section 1200 383 "CENTRAL DE COMPETIÇÕES" "competitions"
+verify_native_section 1200 383 "Central de competições" "competitions"
 verify_native_section 470 383 "GESTÃO DE TEMPORADA" "calendar"
 verify_native_section 1930 383 "UNIVERSO DE CLUBES" "clubs"
 verify_native_section 470 613 "ESTATÍSTICAS" "statistics"
