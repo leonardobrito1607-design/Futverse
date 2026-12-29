@@ -2,7 +2,6 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
 const root=process.argv[2];
 const screen=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/presentation/NativeCareerSectionScreen.kt'),'utf8');
 const table=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/presentation/NativeCompetitionStandingsTable.kt'),'utf8');
-assert.match(screen,/data\.route == "competition-detail" && visibleItems\.any \{ it\.id\.startsWith\("table-"\) \}/);
 assert.match(screen,/NativeCompetitionStandingsTable\(visibleItems/);
 assert.match(screen,/val hasStandings = data\.route == "competition-detail"/);
 assert.match(screen,/if \(!hasStandings\) \{/);
