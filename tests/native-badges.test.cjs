@@ -1,0 +1,60 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+
+const root = process.argv[2];
+assert.ok(root, 'project root is required');
+const pwa = fs.readFileSync(path.join(root,'pwa/index.html'),'utf8');
+const android = fs.readFileSync(path.join(root,'android/app/src/main/assets/index.html'),'utf8');
+const start = pwa.indexOf('  function nativeClubBadgeSnapshot(');
+const end = pwa.indexOf('  function nativeCareerSectionSnapshot(', start);
+assert.ok(start >= 0 && end > start, 'native crest bridge helpers must exist');
+const helpers = pwa.slice(start,end);
+assert.equal(android.slice(android.indexOf('  function nativeClubBadgeSnapshot('),android.indexOf('  function nativeCareerSectionSnapshot(')),helpers,'PWA and Android must share identical badge mapping helpers');
+
+const context = {
+  normalizeName: value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase(),
+  clubLogoCompetitionOverrides: { 'brA:santos':'https://logos.example/santos-br-a.png' },
+  clubLogoIndex: { palmeiras:'https://logos.example/palmeiras.png' },
+  clubLogoBackupIndex: { santos:'https://backup.example/santos.png', flamengo:'https://backup.example/flamengo.png' },
+  clubFallbackBadge: name => name==='Sport' ? 'club-fallbacks/abcdef12.png' : 'data:image/svg+xml;placeholder',
+  competitionLogoIndex: { brA:'https://logos.example/brasileirao.png', liberta:'https://logos.example/libertadores.png' },
+  competitionLogoFallbackIndex: { state_sp:'state-emblems/state_sp.png', copax:'data:image/svg+xml;placeholder' }
+};
+vm.createContext(context);
+vm.runInContext(helpers,context,{timeout:1000});
+const santos=context.nativeClubBadgeSnapshot('Santos','brA');
+assert.equal(santos.imageUrl,'https://logos.example/santos-br-a.png');
+assert.equal(santos.imageBackupUrl,'https://backup.example/santos.png');
+assert.equal(santos.imageKind,'club-image-source');
+const palmeiras=context.nativeClubBadgeSnapshot('Palmeiras');
+assert.equal(palmeiras.imageUrl,'https://logos.example/palmeiras.png');
+const sport=context.nativeClubBadgeSnapshot('Sport');
+assert.equal(sport.imageAsset,'club-fallbacks/abcdef12.png');
+assert.equal(sport.imageKind,'futverse-nonofficial-club-art');
+const liga=context.nativeCompetitionBadgeSnapshot({id:'brA',name:'Brasileirão Série A'});
+assert.equal(liga.imageUrl,'https://logos.example/brasileirao.png');
+const estadual=context.nativeCompetitionBadgeSnapshot({id:'state_sp',name:'Paulistão A1'});
+assert.equal(estadual.imageAsset,'state-emblems/state_sp.png');
+assert.equal(estadual.imageKind,'futverse-nonofficial-state-art');
+
+const screen=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/presentation/NativeCareerSectionScreen.kt'),'utf8');
+const table=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/presentation/NativeCompetitionStandingsTable.kt'),'utf8');
+const crest=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/presentation/NativeCrestMark.kt'),'utf8');
+for(const marker of ['imageUrl:String','imageBackupUrl:String','imageAsset:String','imageKind:String','item.optString("imageUrl")','json.optString("imageLabel")','NativeCrestMark(data.imageUrl','NativeCrestMark(row.imageUrl','FUTVERSE  /  UNIVERSO DE CLUBES','FUTVERSE  /  RANKING GLOBAL']) {
+  assert.ok(screen.includes(marker), 'native screen must support crest field or view: '+marker);
+}
+assert.match(table,/NativeCrestMark\(item\.imageUrl/,'league standings must display club marks');
+assert.match(screen,/NativeCrestMark\(row\.imageUrl/,'native lists must display club and competition marks');
+for(const marker of ['HttpURLConnection','https://','context.assets.open(path)','ContentScale.Fit','Arte alternativa não oficial']) assert.ok(crest.includes(marker),'native image loader missing '+marker);
+
+const registry=JSON.parse(fs.readFileSync(path.join(root,'pwa/local-fallback-art-registry.json'),'utf8'));
+assert.equal(registry.official,false,'original local art must never be represented as official badges');
+assert.equal(registry.clubFallbackCount,443);
+assert.equal(registry.stateFallbackCount,30);
+const clubFiles=fs.readdirSync(path.join(root,'android/app/src/main/assets/club-fallbacks')).filter(x=>x.endsWith('.png'));
+const stateFiles=fs.readdirSync(path.join(root,'android/app/src/main/assets/state-emblems')).filter(x=>x.endsWith('.png'));
+assert.equal(clubFiles.length,443,'all original club fallback PNGs must be included in Android assets');
+assert.equal(stateFiles.length,30,'all original state fallback PNGs must be included in Android assets');
+console.log('Native badge integration passed: source, backup, local fallback, directory, profile, strength, competitions and standings.');
