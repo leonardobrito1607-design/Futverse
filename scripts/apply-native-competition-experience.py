@@ -28,11 +28,11 @@ end=source.index("@Composable\nprivate fun NativeSeasonManagementPage(",start)
 source=source[:start]+r'''@Composable
 private fun NativeCompetitionTable(data:CareerSectionUi,onBack:()->Unit,onOpen:(String,String)->Unit,onNavigate:(String)->Unit) {
  val hasStandings=data.items.any { it.id.startsWith("table-") && it.position>0 }
- Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),FutverseDesign.background,Color(0xFF030906)))).padding(horizontal=22.dp,vertical=12.dp)) {
+ Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),FutverseDesign.background,Color(0xFF030906)))).padding(horizontal=18.dp,vertical=6.dp)) {
   var showCompetitionInfo by remember { mutableStateOf(false) }
   Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
    Box {
-    Button(onClick={showCompetitionInfo=true},colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF173A25)),contentPadding=PaddingValues(horizontal=16.dp,vertical=8.dp),modifier=Modifier.height(42.dp)){Text("☰",fontSize=20.sp,fontWeight=FontWeight.Black)}
+    Button(onClick={showCompetitionInfo=true},colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF173A25)),contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp),modifier=Modifier.height(34.dp)){Text("☰",fontSize=20.sp,fontWeight=FontWeight.Black)}
     DropdownMenu(expanded=showCompetitionInfo,onDismissRequest={showCompetitionInfo=false}){
      DropdownMenuItem(text={Text("GOLS E ESTATÍSTICAS")},onClick={showCompetitionInfo=false;onNavigate("statistics")})
      DropdownMenuItem(text={Text("NÚMEROS DA CARREIRA")},onClick={showCompetitionInfo=false;onNavigate("statistics")})
@@ -40,30 +40,30 @@ private fun NativeCompetitionTable(data:CareerSectionUi,onBack:()->Unit,onOpen:(
    }
    Spacer(Modifier.width(10.dp))
    Column(Modifier.weight(1f)){
-    Text("CAMPEONATO",color=FutverseDesign.accent,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=1.4.sp)
-    Text(data.title,color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Black,maxLines=1)
-    Text(data.subtitle,color=FutverseDesign.textSecondary,fontSize=9.sp)
+    Text("CAMPEONATO",color=FutverseDesign.accent,fontSize=7.sp,fontWeight=FontWeight.Black,letterSpacing=1.4.sp)
+    Text(data.title,color=Color.White,fontSize=19.sp,fontWeight=FontWeight.Black,maxLines=1)
+    Text(data.subtitle,color=FutverseDesign.textSecondary,fontSize=8.sp)
    }
    Text("TEMPORADA "+data.season.toString(),color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Bold)
   }
   Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-   Button(onClick=onBack,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF246C38)),contentPadding=PaddingValues(horizontal=14.dp,vertical=7.dp),modifier=Modifier.height(34.dp)){Text("COMPETIÇÃO  ▾",fontSize=10.sp,fontWeight=FontWeight.Black)}
+   Button(onClick=onBack,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF246C38)),contentPadding=PaddingValues(horizontal=10.dp,vertical=4.dp),modifier=Modifier.height(30.dp)){Text("COMPETIÇÃO  ▾",fontSize=10.sp,fontWeight=FontWeight.Black)}
    Spacer(Modifier.weight(1f))
    Surface(color=Color(0xFF173A25),shape=RoundedCornerShape(8.dp)){Row(Modifier.padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically){
     Text(regionFlag(data.subtitle),fontSize=17.sp);Spacer(Modifier.width(6.dp));Text(data.total.toString()+" CLUBES",color=FutverseDesign.accent,fontSize=9.sp,fontWeight=FontWeight.Black)
    }}
   }
-  Spacer(Modifier.height(12.dp))
+  Spacer(Modifier.height(6.dp))
   if(data.divisionTotal>1) {
-   Row(Modifier.fillMaxWidth().background(Color(0xFF10251B),RoundedCornerShape(12.dp)).border(1.dp,Color(0xFF294735),RoundedCornerShape(12.dp)).padding(8.dp),verticalAlignment=Alignment.CenterVertically) {
-    OutlinedButton(onClick={onOpen("competitions",data.previousCompetitionId)},enabled=data.previousCompetitionId.isNotBlank(),contentPadding=PaddingValues(horizontal=12.dp,vertical=7.dp)){Text("↑ ANTERIOR",fontSize=9.sp,fontWeight=FontWeight.Black)}
+   Row(Modifier.fillMaxWidth().background(Color(0xFF10251B),RoundedCornerShape(12.dp)).border(1.dp,Color(0xFF294735),RoundedCornerShape(12.dp)).padding(horizontal=7.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically) {
+    OutlinedButton(onClick={onOpen("competitions",data.previousCompetitionId)},enabled=data.previousCompetitionId.isNotBlank(),contentPadding=PaddingValues(horizontal=9.dp,vertical=4.dp)){Text("↑ ANTERIOR",fontSize=8.sp,fontWeight=FontWeight.Black)}
     Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally){
-     Text(data.divisionCountry.uppercase(),color=FutverseDesign.textSecondary,fontSize=8.sp,fontWeight=FontWeight.Bold)
-     Text((data.divisionIndex+1).toString()+"ª DIVISÃO / "+data.divisionTotal.toString(),color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Black)
+     Text(data.divisionCountry.uppercase(),color=FutverseDesign.textSecondary,fontSize=7.sp,fontWeight=FontWeight.Bold)
+     Text((data.divisionIndex+1).toString()+"ª DIVISÃO / "+data.divisionTotal.toString(),color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Black)
     }
-    Button(onClick={onOpen("competitions",data.nextCompetitionId)},enabled=data.nextCompetitionId.isNotBlank(),colors=ButtonDefaults.buttonColors(containerColor=FutverseDesign.accent,contentColor=FutverseDesign.background),contentPadding=PaddingValues(horizontal=12.dp,vertical=7.dp)){Text("PRÓXIMA ↓",fontSize=9.sp,fontWeight=FontWeight.Black)}
+    Button(onClick={onOpen("competitions",data.nextCompetitionId)},enabled=data.nextCompetitionId.isNotBlank(),colors=ButtonDefaults.buttonColors(containerColor=FutverseDesign.accent,contentColor=FutverseDesign.background),contentPadding=PaddingValues(horizontal=9.dp,vertical=4.dp)){Text("PRÓXIMA ↓",fontSize=8.sp,fontWeight=FontWeight.Black)}
    }
-   Spacer(Modifier.height(10.dp))
+   Spacer(Modifier.height(5.dp))
   }
   if(hasStandings) NativeCompetitionStandingsTable(data.items,Modifier.weight(1f).fillMaxWidth())
   else {
@@ -138,17 +138,17 @@ fun NativeCompetitionStandingsTable(rows:List<CareerSectionRowUi>,modifier:Modif
  val zones=ordered.map{it.zone}.filter{it.isNotBlank()}.distinct()
  val competitionRegion=ordered.firstOrNull()?.region.orEmpty()
  Column(modifier.background(TableBg,RoundedCornerShape(14.dp)).border(1.dp,TableLine,RoundedCornerShape(14.dp))){
-  Row(Modifier.fillMaxWidth().background(Color(0xFF173A25),RoundedCornerShape(topStart=14.dp,topEnd=14.dp)).padding(horizontal=14.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically){
-   Column(Modifier.weight(1f)){Text("CLASSIFICAÇÃO",color=TableText,fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=1.2.sp);Text("Posição • desempenho • pontuação",color=TableMuted,fontSize=9.sp)}
+  Row(Modifier.fillMaxWidth().background(Color(0xFF173A25),RoundedCornerShape(topStart=14.dp,topEnd=14.dp)).padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically){
+   Column(Modifier.weight(1f)){Text("CLASSIFICAÇÃO",color=TableText,fontSize=12.sp,fontWeight=FontWeight.Black,letterSpacing=1.2.sp);Text("Posição • desempenho • pontuação",color=TableMuted,fontSize=7.sp)}
    Text("PONTOS",color=TableLime,fontSize=9.sp,fontWeight=FontWeight.Black)
   }
-  Row(Modifier.fillMaxWidth().background(Color(0xFF0D2116)).padding(horizontal=10.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically){
+  Row(Modifier.fillMaxWidth().background(Color(0xFF0D2116)).padding(horizontal=8.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically){
    Head("#",36.dp);Box(Modifier.weight(1f),contentAlignment=Alignment.CenterStart){Text("CLUBE",color=TableMuted,fontSize=8.sp,fontWeight=FontWeight.Black)};Head("PJ",48.dp);Head("V",42.dp);Head("E",42.dp);Head("D",42.dp);Head("GP",48.dp);Head("GC",48.dp);Head("SG",48.dp);Head("PTS",58.dp,Alignment.CenterHorizontally,TableLime)
   }
-  LazyColumn(Modifier.weight(1f).fillMaxWidth().heightIn(min=90.dp),verticalArrangement=Arrangement.spacedBy(2.dp),contentPadding=PaddingValues(horizontal=6.dp,vertical=5.dp)){
+  LazyColumn(Modifier.weight(1f).fillMaxWidth().heightIn(min=90.dp),verticalArrangement=Arrangement.spacedBy(1.dp),contentPadding=PaddingValues(horizontal=5.dp,vertical=3.dp)){
    items(ordered,key={it.id}){item->
     val accent=zoneColor(item.zone)
-    Row(Modifier.fillMaxWidth().background(if(item.position%2==0)TableAlt else TablePanel,RoundedCornerShape(7.dp)).border(1.dp,if(accent==Color.Transparent)Color.Transparent else accent.copy(alpha=.65f),RoundedCornerShape(7.dp)).padding(vertical=8.dp,horizontal=3.dp),verticalAlignment=Alignment.CenterVertically){
+    Row(Modifier.fillMaxWidth().background(if(item.position%2==0)TableAlt else TablePanel,RoundedCornerShape(7.dp)).border(1.dp,if(accent==Color.Transparent)Color.Transparent else accent.copy(alpha=.65f),RoundedCornerShape(7.dp)).padding(vertical=4.dp,horizontal=2.dp),verticalAlignment=Alignment.CenterVertically){
      Box(Modifier.width(36.dp),contentAlignment=Alignment.Center){Surface(color=if(accent==Color.Transparent)Color(0xFF20372A)else accent,shape=RoundedCornerShape(6.dp)){Text(item.position.toString(),Modifier.padding(horizontal=6.dp,vertical=4.dp),color=if(item.zone=="zone-intl-primary"||item.zone=="zone-direct-relegation")Color.White else Color(0xFF06120A),fontSize=10.sp,fontWeight=FontWeight.Black)}}
      Row(Modifier.weight(1f).padding(start=6.dp),verticalAlignment=Alignment.CenterVertically){
       Surface(color=Color(0xFF294735),shape=RoundedCornerShape(50),modifier=Modifier.size(23.dp)){Box(contentAlignment=Alignment.Center){Text(item.title.substringAfter(". ",item.title).take(2).uppercase(),color=TableText,fontSize=7.sp,fontWeight=FontWeight.Black)}}
@@ -160,13 +160,11 @@ fun NativeCompetitionStandingsTable(rows:List<CareerSectionRowUi>,modifier:Modif
     }
    }
   }
-  if(zones.isNotEmpty())Column(Modifier.fillMaxWidth().background(Color(0xFF0D2116)).padding(horizontal=12.dp,vertical=9.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-   Text("ZONAS DA COMPETIÇÃO",color=TableMuted,fontSize=8.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
-   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){
-    zones.forEach{zone->Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)){
-     Box(Modifier.size(8.dp).background(zoneColor(zone),RoundedCornerShape(3.dp)));Text(zoneLabel(zone,competitionRegion),color=TableMuted,fontSize=8.sp)
-    }}
-   }
+  if(zones.isNotEmpty())Row(Modifier.fillMaxWidth().background(Color(0xFF0D2116)).padding(horizontal=9.dp,vertical=5.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically){
+   Text("ZONAS",color=TableMuted,fontSize=7.sp,fontWeight=FontWeight.Black,letterSpacing=.5.sp)
+   zones.forEach{zone->Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)){
+    Box(Modifier.size(7.dp).background(zoneColor(zone),RoundedCornerShape(3.dp)));Text(zoneLabel(zone,competitionRegion),color=TableMuted,fontSize=7.sp,maxLines=1)
+   }}
   }
  }
 }
