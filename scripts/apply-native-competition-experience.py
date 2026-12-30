@@ -150,7 +150,7 @@ fun NativeCompetitionStandingsTable(rows:List<CareerSectionRowUi>,modifier:Modif
     Row(Modifier.fillMaxWidth().background(if(item.position%2==0)TableAlt else TablePanel,RoundedCornerShape(7.dp)).border(1.dp,if(accent==Color.Transparent)Color.Transparent else accent.copy(alpha=.65f),RoundedCornerShape(7.dp)).padding(vertical=2.dp,horizontal=2.dp),verticalAlignment=Alignment.CenterVertically){
      Box(Modifier.width(36.dp),contentAlignment=Alignment.Center){Surface(color=if(accent==Color.Transparent)Color(0xFF20372A)else accent,shape=RoundedCornerShape(6.dp)){Text(item.position.toString(),Modifier.padding(horizontal=5.dp,vertical=3.dp),color=if(item.zone=="zone-intl-primary"||item.zone=="zone-direct-relegation")Color.White else Color(0xFF06120A),fontSize=9.sp,fontWeight=FontWeight.Black)}}
      Row(Modifier.weight(1f).padding(start=6.dp),verticalAlignment=Alignment.CenterVertically){
-      Surface(color=Color(0xFF294735),shape=RoundedCornerShape(50),modifier=Modifier.size(20.dp)){Box(contentAlignment=Alignment.Center){Text(item.title.substringAfter(". ",item.title).take(2).uppercase(),color=TableText,fontSize=7.sp,fontWeight=FontWeight.Black)}}
+      NativeCrestMark(item.imageUrl,item.imageBackupUrl,item.imageAsset,item.imageLabel.ifBlank { item.title.substringAfter(". ",item.title) },item.imageKind,Modifier.size(22.dp))
       Spacer(Modifier.width(6.dp));Text(item.title.substringAfter(". ",item.title),color=TableText,fontSize=9.sp,fontWeight=FontWeight.SemiBold,maxLines=1)
      }
      Cell(item.played,48.dp);Cell(item.wins,42.dp);Cell(item.draws,42.dp);Cell(item.losses,42.dp);Cell(item.goalsFor,48.dp);Cell(item.goalsAgainst,48.dp)
