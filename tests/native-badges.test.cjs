@@ -35,7 +35,11 @@ for (const item of crestCatalog.items || []) {
 }
 vm.createContext(context);
 vm.runInContext(helpers,context,{timeout:1000});
-const globalCatalogStats=vm.runInContext("({count:Object.keys(externalClubLogoCatalog).length,hasLiverpool:Object.prototype.hasOwnProperty.call(externalClubLogoCatalog,'liverpool'),hasNacional:Object.prototype.hasOwnProperty.call(externalClubLogoCatalog,'nacional')})",context);
+const globalCatalogStats = {
+  count: Object.keys(context.externalClubLogoCatalog).length,
+  hasLiverpool: Object.prototype.hasOwnProperty.call(context.externalClubLogoCatalog,'liverpool'),
+  hasNacional: Object.prototype.hasOwnProperty.call(context.externalClubLogoCatalog,'nacional')
+};
 assert.ok(globalCatalogStats.count>2000,'global crest catalog should include more than 2,000 unambiguous names');
 assert.equal(globalCatalogStats.hasLiverpool,false,'ambiguous Liverpool names must never be auto-mapped');
 assert.equal(globalCatalogStats.hasNacional,false,'ambiguous Nacional names must never be auto-mapped');
