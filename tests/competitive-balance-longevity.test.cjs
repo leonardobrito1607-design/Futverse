@@ -70,7 +70,7 @@ function record(table,home,away,homeGoals,awayGoals){
   else if(homeGoals<awayGoals){a.w++;h.l++;a.pts+=3;}
   else{h.d++;a.d++;h.pts++;a.pts++;}
 }
-const champions={},championsByPyramid=[{},{}];
+const champions={},championsByPyramid=Array.from({length:pyramids.length},()=>({}));
 let giantRelegations=0,underdogReachedTop=false;
 const started=Date.now();
 for(let season=0;season<200;season++){
