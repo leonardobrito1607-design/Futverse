@@ -31,6 +31,16 @@ assert.equal(santos.imageBackupUrl,'https://backup.example/santos.png');
 assert.equal(santos.imageKind,'club-image-source');
 const palmeiras=context.nativeClubBadgeSnapshot('Palmeiras');
 assert.equal(palmeiras.imageUrl,'https://logos.example/palmeiras.png');
+const verifiedExternalCrests={
+  'Slovan Bratislava':'https://assets.football-logos.cc/logos/slovakia/256x256/s-bratislava.dd35f4ab.png',
+  'Sabah':'https://assets.football-logos.cc/logos/azerbaijan/256x256/sabah.020bde4e.png',
+  'Ferencváros':'https://assets.football-logos.cc/logos/hungary/256x256/ferencvaros.750030f0.png',
+  'Dinamo Zagreb':'https://assets.football-logos.cc/logos/croatia/256x256/dinamo-zagreb.3e622a37.png',
+  "Hapoel Be'er Sheva":'https://assets.football-logos.cc/logos/israel/256x256/hapoel-beer-sheva.fd4d9b31.png'
+};
+for(const [club,url] of Object.entries(verifiedExternalCrests)){
+  assert.equal(context.nativeClubBadgeSnapshot(club).imageUrl,url,'verified crest must map to its exact club: '+club);
+}
 const sport=context.nativeClubBadgeSnapshot('Sport');
 assert.equal(sport.imageAsset,'club-fallbacks/abcdef12.png');
 assert.equal(sport.imageKind,'futverse-nonofficial-club-art');
