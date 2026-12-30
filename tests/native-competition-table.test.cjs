@@ -3,7 +3,7 @@ const root=process.argv[2];
 const screen=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/presentation/NativeCareerSectionScreen.kt'),'utf8');
 const table=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futverse/app/presentation/NativeCompetitionStandingsTable.kt'),'utf8');
 assert.match(screen,/NativeCompetitionStandingsTable\(visibleItems/);
-assert.match(screen,/val hasStandings=data\.items\.any/);
+assert.match(screen,/val hasStandings=data\.items\.any \{ it\.id\.startsWith\("table-"\) && it\.position>0 \}/);
 assert.match(screen,/if\(hasStandings\)/);
 assert.match(screen,/if\(hasStandings\)/);
 for(const token of ['CLASSIFICAÇÃO','CLUBE','"PJ"','"V"','"E"','"D"','"GP"','"GC"','"SG"','"PTS"']) assert.ok(table.includes(token), 'missing table column '+token);
