@@ -5,7 +5,7 @@ const table=fs.readFileSync(path.join(root,'android/app/src/main/java/com/futver
 assert.match(screen,/NativeCompetitionStandingsTable\(visibleItems/);
 assert.match(screen,/val hasStandings = data\.route == "competition-detail" && data\.items\.any \{ it\.id\.startsWith\("table-"\) \}/);
 assert.match(screen,/if \(hasStandings\)/);
-assert.match(screen,/if\(hasStandings\)/);
+assert.match(screen,/if\s*\(\s*hasStandings\s*\)/);
 for(const token of ['CLASSIFICAÇÃO','CLUBE','"PJ"','"V"','"E"','"D"','"GP"','"GC"','"SG"','"PTS"']) assert.ok(table.includes(token), 'missing table column '+token);
 for(const token of ['item.goalsFor-item.goalsAgainst','item.position','LazyColumn','item.points','NativeCrestMark(item.imageUrl']) assert.ok(table.includes(token), 'missing standings behavior '+token);
 console.log('Native competition standings layout contract passed.');
