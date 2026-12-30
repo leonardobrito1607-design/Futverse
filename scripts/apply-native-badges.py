@@ -65,20 +65,16 @@ for rel in ("pwa/index.html","android/app/src/main/assets/index.html"):
 base=root/"android/app/src/main/java/com/futverse/app/presentation"
 screen=base/"NativeCareerSectionScreen.kt"
 s=screen.read_text(encoding="utf-8")
-new_model='''data class CareerSectionRowUi(
+old_model='''data class CareerSectionRowUi(
  val id:String,val title:String,val subtitle:String,val tag:String,val detail:String,
  val position:Int=-1,val played:Int=-1,val wins:Int=-1,val draws:Int=-1,val losses:Int=-1,
- val goalsFor:Int=-1,val goalsAgainst:Int=-1,val points:Int=-1,val zone:String="",val scope:String="",val region:String="",val competitionType:String="",
- val imageUrl:String="",val imageBackupUrl:String="",val imageAsset:String="",val imageLabel:String="",val imageKind:String="",
- val homeImageUrl:String="",val homeImageAsset:String="",val awayImageUrl:String="",val awayImageAsset:String=""
+ val goalsFor:Int=-1,val goalsAgainst:Int=-1,val points:Int=-1,val zone:String="",val scope:String="",val region:String="",val competitionType:String=""
 )
-data class CareerSectionUi(
- val route:String,val title:String,val subtitle:String,val season:Int,val total:Int,val parentRoute:String,val items:List<CareerSectionRowUi>,
- val divisionCountry:String="",val divisionIndex:Int=-1,val divisionTotal:Int=1,val previousCompetitionId:String="",val nextCompetitionId:String="",
- val imageUrl:String="",val imageBackupUrl:String="",val imageAsset:String="",val imageLabel:String="",val imageKind:String=""
-) {'''
+data class CareerSectionUi(val route:String,val title:String,val subtitle:String,val season:Int,val total:Int,val parentRoute:String,val items:List<CareerSectionRowUi>,val divisionCountry:String="",val divisionIndex:Int=-1,val divisionTotal:Int=1,val previousCompetitionId:String="",val nextCompetitionId:String="") {'''
 new_model='''data class CareerSectionRowUi(
     val id:String,val title:String,val subtitle:String,val tag:String,val detail:String,
+    val position:Int=-1,val played:Int=-1,val wins:Int=-1,val draws:Int=-1,val losses:Int=-1,
+    val goalsFor:Int=-1,val goalsAgainst:Int=-1,val points:Int=-1,val zone:String="",val scope:String="",val region:String="",val competitionType:String="",
     val imageUrl:String="",val imageBackupUrl:String="",val imageAsset:String="",val imageLabel:String="",val imageKind:String="",
     val homeImageUrl:String="",val homeImageAsset:String="",val awayImageUrl:String="",val awayImageAsset:String=""
 )
@@ -88,17 +84,22 @@ data class CareerSectionUi(
     val imageUrl:String="",val imageBackupUrl:String="",val imageAsset:String="",val imageLabel:String="",val imageKind:String=""
 ) {'''
 s=once(s,old_model,new_model,"native section data models")
+old_row='''CareerSectionRowUi(item.optString("id"),item.optString("title"),item.optString("subtitle"),item.optString("tag"),item.optString("detail"),
+ item.optInt("position",-1),item.optInt("played",-1),item.optInt("wins",-1),item.optInt("draws",-1),item.optInt("losses",-1),
+ item.optInt("goalsFor",-1),item.optInt("goalsAgainst",-1),item.optInt("points",-1),item.optString("zone"),item.optString("scope"),item.optString("region"),item.optString("competitionType"))'''
 new_row='''CareerSectionRowUi(item.optString("id"),item.optString("title"),item.optString("subtitle"),item.optString("tag"),item.optString("detail"),
  item.optInt("position",-1),item.optInt("played",-1),item.optInt("wins",-1),item.optInt("draws",-1),item.optInt("losses",-1),
  item.optInt("goalsFor",-1),item.optInt("goalsAgainst",-1),item.optInt("points",-1),item.optString("zone"),item.optString("scope"),item.optString("region"),item.optString("competitionType"),
  item.optString("imageUrl"),item.optString("imageBackupUrl"),item.optString("imageAsset"),item.optString("imageLabel"),item.optString("imageKind"),
  item.optString("homeImageUrl"),item.optString("homeImageAsset"),item.optString("awayImageUrl"),item.optString("awayImageAsset"))'''
-new_row='''CareerSectionRowUi(
+new_row_code='''CareerSectionRowUi(
                     item.optString("id"),item.optString("title"),item.optString("subtitle"),item.optString("tag"),item.optString("detail"),
+                    item.optInt("position",-1),item.optInt("played",-1),item.optInt("wins",-1),item.optInt("draws",-1),item.optInt("losses",-1),
+                    item.optInt("goalsFor",-1),item.optInt("goalsAgainst",-1),item.optInt("points",-1),item.optString("zone"),item.optString("scope"),item.optString("region"),item.optString("competitionType"),
                     item.optString("imageUrl"),item.optString("imageBackupUrl"),item.optString("imageAsset"),item.optString("imageLabel"),item.optString("imageKind"),
                     item.optString("homeImageUrl"),item.optString("homeImageAsset"),item.optString("awayImageUrl"),item.optString("awayImageAsset")
                 )'''
-s=once(s,old_row,new_row,"native row image parser")
+s=once(s,old_row,new_row_code,"native row image parser")
 old_return='''return CareerSectionUi(route,json.optString("title","Carreira"),json.optString("subtitle"),json.optInt("season",2027),json.optInt("total",items.size),json.optString("parentRoute"),items,json.optString("divisionCountry"),json.optInt("divisionIndex",-1),json.optInt("divisionTotal",1),json.optString("divisionPrevious"),json.optString("divisionNext"))'''
 new_return='''return CareerSectionUi(
                 route,json.optString("title","Carreira"),json.optString("subtitle"),json.optInt("season",2027),json.optInt("total",items.size),
@@ -156,20 +157,6 @@ s=replace_in_block(
                         Text(row.title,color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Black)''',
  "calendar fixture crests")
 screen.write_text(s,encoding="utf-8")
-
-# Competition card is generated by the competition experience script; patch the generated screen now.
-s=screen.read_text(encoding="utf-8")
-old_card='''  Text(regionFlag(row.region),fontSize=23.sp);Spacer(Modifier.width(12.dp))'''
-new_card='''  NativeCrestMark(row.imageUrl,row.imageBackupUrl,row.imageAsset,row.imageLabel.ifBlank { row.title },row.imageKind,Modifier.size(36.dp));Spacer(Modifier.width(12.dp))'''
-s=once(s,old_card,new_card,"competition card emblem")
-screen.write_text(s,encoding="utf-8")
-
-table=base/"NativeCompetitionStandingsTable.kt"
-t=table.read_text(encoding="utf-8")
-old_crest='''      Surface(color=Color(0xFF294735),shape=RoundedCornerShape(50),modifier=Modifier.size(20.dp)){Box(contentAlignment=Alignment.Center){Text(item.title.substringAfter(". ",item.title).take(2).uppercase(),color=TableText,fontSize=7.sp,fontWeight=FontWeight.Black)}}'''
-new_crest='''      NativeCrestMark(item.imageUrl,item.imageBackupUrl,item.imageAsset,item.imageLabel.ifBlank { item.title.substringAfter(". ",item.title) },item.imageKind,Modifier.size(22.dp))'''
-t=once(t,old_crest,new_crest,"league table crest")
-table.write_text(t,encoding="utf-8")
 
 crest_file=base/"NativeCrestMark.kt"
 crest_file.write_text(r'''package com.futverse.app.presentation
