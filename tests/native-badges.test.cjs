@@ -79,6 +79,14 @@ assert.equal(uecl.imageUrl,'https://assets.football-logos.cc/logos/tournaments/2
 const cwc=context.nativeCompetitionBadgeSnapshot({id:'fifa_cwc',name:'FIFA Club World Cup'});
 assert.equal(cwc.imageUrl,'https://assets.football-logos.cc/logos/tournaments/256x256/fifa-club-world-cup.3496d669.png');
 const gauchao=context.nativeCompetitionBadgeSnapshot({id:'state_rs',name:'Gauchão 2027'});
+const alagoano=context.nativeCompetitionBadgeSnapshot({id:'state_al',name:'Campeonato Alagoano 2027'});
+assert.equal(alagoano.imageUrl,'https://upload.wikimedia.org/wikipedia/commons/7/7f/Alagoano2027.png');
+const paraibano=context.nativeCompetitionBadgeSnapshot({id:'state_pb',name:'Campeonato Paraibano 2027'});
+assert.equal(paraibano.imageUrl,'https://upload.wikimedia.org/wikipedia/commons/1/1f/Logo_do_Campeonato_Paraibano_%282027-%29.png');
+const capixabao=context.nativeCompetitionBadgeSnapshot({id:'state_es',name:'Capixabão 2025'});
+assert.equal(capixabao.imageUrl,'https://commons.wikimedia.org/wiki/Special:FilePath/Logotipo_Capixab%C3%A3o.png');
+const sulmatogrossense=context.nativeCompetitionBadgeSnapshot({id:'state_ms',name:'Sul-Mato-Grossense Série A 2026'});
+assert.equal(sulmatogrossense.imageUrl,'https://upload.wikimedia.org/wikipedia/commons/1/1c/Logomarca_S%C3%A9rie_A_2026.png');
 assert.equal(gauchao.imageUrl,'https://assets.football-logos.cc/logos/brazil/256x256/campeonato-gaucho.f9257137.png');
 assert.equal(cwc.imageUrl,'https://assets.football-logos.cc/logos/tournaments/256x256/fifa-club-world-cup.3496d669.png');
 const serieB=context.nativeCompetitionBadgeSnapshot({id:'brB',name:'Brasileirão Série B'});
