@@ -15,6 +15,7 @@ assert.equal(android.slice(android.indexOf('  function nativeClubBadgeSnapshot('
 
 const context = {
   normalizeName: value => String(value || '').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,''),
+  nativeOfflineBadgeHash: value => { let h=2166136261; for (const ch of String(value || '')) { h ^= ch.codePointAt(0); h = Math.imul(h,16777619); } return (h >>> 0).toString(16).padStart(8,'0'); },
   clubLogoCompetitionOverrides: {},
   clubLogoIndex: { santos:'https://logos.example/santos.png', palmeiras:'https://logos.example/palmeiras.png' },
   clubLogoBackupIndex: { santos:'https://backup.example/santos.png', flamengo:'https://backup.example/flamengo.png' },
