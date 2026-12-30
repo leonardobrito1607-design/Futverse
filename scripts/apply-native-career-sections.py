@@ -171,14 +171,13 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
     old = "    if(['calendar','competitions','clubs','strength','news','statistics','save'].includes(value)){navigate(value);return true;}return false;"
     legacy_old = "    if(['calendar','competitions','clubs','strength','save'].includes(value)){navigate(value);return true;}return false;"
     new = """    if(action==='navigate'&&value==='home'){
-      currentView='home';
+      global.__futverseNativeSectionRoute='';
       if(global.FutverseAndroid?.onCareerDashboardSnapshot){try{global.FutverseAndroid.onCareerDashboardSnapshot(JSON.stringify(nativeCareerDashboardSnapshot()));}catch(error){console.warn('Native dashboard sync deferred.',error);}}
       return true;
     }
     if(action==='navigate'&&['calendar','competitions','clubs','strength','news','statistics'].includes(value)){
-      // Keep the hidden simulator view in sync with the visible Compose route.
-      // Otherwise its periodic dashboard refresh overwrites the section screen.
-      currentView=value;
+      // Suppress periodic dashboard snapshots while a native section is visible.
+      global.__futverseNativeSectionRoute=value;
       if(global.FutverseAndroid?.onCareerSectionSnapshot){try{global.FutverseAndroid.onCareerSectionSnapshot(value,JSON.stringify(nativeCareerSectionSnapshot(value)));}catch(error){console.warn('Native section sync deferred.',error);}}
       return true;
     }
