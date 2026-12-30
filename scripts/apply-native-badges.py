@@ -9,13 +9,14 @@ import unicodedata
 root=Path(sys.argv[1] if len(sys.argv)>1 else ".")
 catalog_path=Path(__file__).resolve().parents[1]/"assets"/"football-logo-catalog.json"
 external_catalog={}
+ambiguous_name_keys={"liverpool","nacional","inter","portuguesa","racing","united","real","barcelona","riverplate","america","deportivo","universidad","central","atletico","vitoria","santos","botafogo","sport","athletic"}
 if catalog_path.exists():
     payload=json.loads(catalog_path.read_text(encoding="utf-8"))
     for item in payload.get("items",[]):
         name=str(item.get("name",""))
         url=str(item.get("url",""))
         key=re.sub(r"[^a-z0-9]","",unicodedata.normalize("NFD",name).encode("ascii","ignore").decode("ascii").lower())
-        if key and url.startswith("https://") and key not in external_catalog:
+        if key and key not in ambiguous_name_keys and url.startswith("https://") and key not in external_catalog:
             external_catalog[key]=url
 helpers=r"""
   function nativeOfflineBadgeHash(value){
