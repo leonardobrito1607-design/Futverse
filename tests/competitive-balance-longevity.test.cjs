@@ -33,12 +33,12 @@ const hooks=moduleObj.exports.__testHooks;
 assert.ok(hooks&&typeof hooks.playMatch==='function'&&typeof hooks.updateClubEcosystem==='function');
 const pyramids=[['epl','championship','leagueone']];
 const competitions=[];
-for(let p=0;p<2;p++)for(let tier=0;tier<3;tier++){
+for(let p=0;p<pyramids.length;p++)for(let tier=0;tier<3;tier++){
   competitions.push({id:pyramids[p][tier],type:'league',region:`Pyramid ${p+1}`,teams:Array.from({length:12},(_,i)=>`P${p+1}T${tier+1} Club ${String(i+1).padStart(2,'0')}`)});
 }
 const state={season:2027,profiles:{},standings:{},cupResults:{},history:[],scorers:{},matches:0};
 const revision=hooks.getRatingRevision();
-for(let p=0;p<2;p++)for(let tier=0;tier<3;tier++)for(let i=0;i<12;i++){
+for(let p=0;p<pyramids.length;p++)for(let tier=0;tier<3;tier++)for(let i=0;i<12;i++){
   const name=competitions[p*3+tier].teams[i];
   const strength=(tier===0?69:tier===1?53:39)+(i%6)*2+Math.floor(i/6);
   state.profiles[name]={
@@ -88,7 +88,7 @@ for(let season=0;season<200;season++){
     }
     state.standings[comp.id]=[...table.values()].sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.name.localeCompare(b.name));
   }
-  for(let p=0;p<2;p++){
+  for(let p=0;p<pyramids.length;p++){
     const top=competitions[p*3],middle=competitions[p*3+1],bottom=competitions[p*3+2];
     const topRows=state.standings[top.id],middleRows=state.standings[middle.id],bottomRows=state.standings[bottom.id];
     const upMiddle=middleRows.slice(0,2).map(x=>x.name),downTop=topRows.slice(-2).map(x=>x.name);
@@ -102,7 +102,7 @@ for(let season=0;season<200;season++){
     }
   }
   hooks.updateClubEcosystem(moves);
-  for(let p=0;p<2;p++){
+  for(let p=0;p<pyramids.length;p++){
     const top=competitions[p*3],middle=competitions[p*3+1],bottom=competitions[p*3+2];
     const A=state.standings[top.id],B=state.standings[middle.id],C=state.standings[bottom.id];
     top.teams=[...A.slice(0,10).map(x=>x.name),...B.slice(0,2).map(x=>x.name)];
