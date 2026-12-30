@@ -57,4 +57,14 @@ const clubFiles=fs.readdirSync(path.join(root,'android/app/src/main/assets/club-
 const stateFiles=fs.readdirSync(path.join(root,'android/app/src/main/assets/state-emblems')).filter(x=>x.endsWith('.png'));
 assert.equal(clubFiles.length,443,'all original club fallback PNGs must be included in Android assets');
 assert.equal(stateFiles.length,30,'all original state fallback PNGs must be included in Android assets');
+const offlineRegistry=JSON.parse(fs.readFileSync(path.join(root,'pwa/native-offline-badge-registry.json'),'utf8'));
+assert.equal(offlineRegistry.official,false,'generated offline fallbacks must remain explicitly non-official');
+assert.equal(offlineRegistry.clubCount,1648,'every distinct club in the competition database must have an offline fallback');
+assert.equal(offlineRegistry.competitionCount,145,'every registered competition must have an offline fallback');
+const offlineClubs=fs.readdirSync(path.join(root,'android/app/src/main/assets/club-offline-fallbacks')).filter(x=>x.endsWith('.png'));
+const offlineCompetitions=fs.readdirSync(path.join(root,'android/app/src/main/assets/competition-offline-fallbacks')).filter(x=>x.endsWith('.png'));
+assert.equal(offlineClubs.length,1648,'every club offline badge must be packaged');
+assert.equal(offlineCompetitions.length,145,'every competition offline badge must be packaged');
+assert.ok(helpers.includes('club-offline-fallbacks/'),'native club bridge must provide a generated offline fallback');
+assert.ok(helpers.includes('competition-offline-fallbacks/'),'native competition bridge must provide a generated offline fallback');
 console.log('Native badge integration passed: source, backup, local fallback, directory, profile, strength, competitions and standings.');
