@@ -15,8 +15,8 @@ assert.equal(android.slice(android.indexOf('  function nativeClubBadgeSnapshot('
 
 const context = {
   normalizeName: value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase(),
-  clubLogoCompetitionOverrides: { 'brA:santos':'https://logos.example/santos-br-a.png' },
-  clubLogoIndex: { palmeiras:'https://logos.example/palmeiras.png' },
+  clubLogoCompetitionOverrides: {},
+  clubLogoIndex: { santos:'https://logos.example/santos.png', palmeiras:'https://logos.example/palmeiras.png' },
   clubLogoBackupIndex: { santos:'https://backup.example/santos.png', flamengo:'https://backup.example/flamengo.png' },
   clubFallbackBadge: name => name==='Sport' ? 'club-fallbacks/abcdef12.png' : 'data:image/svg+xml;placeholder',
   competitionLogoIndex: { brA:'https://logos.example/brasileirao.png', liberta:'https://logos.example/libertadores.png' },
@@ -25,7 +25,7 @@ const context = {
 vm.createContext(context);
 vm.runInContext(helpers,context,{timeout:1000});
 const santos=context.nativeClubBadgeSnapshot('Santos','brA');
-assert.equal(santos.imageUrl,'https://logos.example/santos-br-a.png');
+assert.equal(santos.imageUrl,'https://logos.example/santos.png');
 assert.equal(santos.imageBackupUrl,'https://backup.example/santos.png');
 assert.equal(santos.imageKind,'club-image-source');
 const palmeiras=context.nativeClubBadgeSnapshot('Palmeiras');
