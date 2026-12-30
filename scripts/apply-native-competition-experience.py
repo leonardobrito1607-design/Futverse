@@ -161,7 +161,7 @@ fun NativeCompetitionStandingsTable(rows:List<CareerSectionRowUi>,modifier:Modif
    }
   }
   if(zones.isNotEmpty())Row(Modifier.fillMaxWidth().background(Color(0xFF0D2116)).padding(horizontal=9.dp,vertical=5.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically){
-   Text("ZONAS",color=TableMuted,fontSize=7.sp,fontWeight=FontWeight.Black,letterSpacing=.5.sp)
+   Text("ZONAS DA COMPETIÇÃO",color=TableMuted,fontSize=7.sp,fontWeight=FontWeight.Black,letterSpacing=.25.sp,maxLines=1)
    zones.forEach{zone->Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)){
     Box(Modifier.size(7.dp).background(zoneColor(zone),RoundedCornerShape(3.dp)));Text(zoneLabel(zone,competitionRegion),color=TableMuted,fontSize=7.sp,maxLines=1)
    }}
