@@ -36,7 +36,11 @@ def once(text,old,new,label):
 for rel in ("pwa/index.html","android/app/src/main/assets/index.html"):
     p=root/rel
     s=p.read_text(encoding="utf-8")
-    if "function nativeClubBadgeSnapshot(" not in s:
+    start=s.find("  function nativeClubBadgeSnapshot(")
+    end=s.find("  function nativeCareerSectionSnapshot(",start)
+    if start >= 0 and end > start:
+        s=s[:start]+helpers+"\n"+s[end:]
+    else:
         anchor="  function nativeCareerSectionSnapshot(route, query='', entity='', parent=''){"
         s=once(s,anchor,helpers+"\n"+anchor,"native snapshot helper")
     pairs=[
