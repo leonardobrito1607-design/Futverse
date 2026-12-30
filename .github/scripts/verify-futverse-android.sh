@@ -251,6 +251,14 @@ if cmp -s "$DIAG_DIR/futverse-save-selection.png" "$DIAG_DIR/futverse-native-car
 fi
 
 # Exercise every dashboard destination through the native Compose host and return.
+# Refresh accessibility semantics after the dashboard is visible; the previous dump belonged to the career form.
+dump_native_ui
+if ! grep -q "Central da carreira" "$DIAG_DIR/futverse-current-ui.xml"; then
+  adb shell screencap -p /sdcard/futverse-dashboard-semantics-failed.png || true
+  adb pull /sdcard/futverse-dashboard-semantics-failed.png "$DIAG_DIR/" || true
+  echo "Career dashboard semantics were not refreshed after career creation."
+  exit 1
+fi
 verify_native_section() {
   local label="$1" expected="$2" slug="$3"
   # Locate the real clickable Compose ancestor from accessibility bounds instead of fixed screen coordinates.
