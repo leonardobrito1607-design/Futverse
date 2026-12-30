@@ -99,6 +99,9 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
             }
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick=onMenu,colors=ButtonDefaults.outlinedButtonColors(contentColor=Color(0xFFDCE7EC)),border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFF334452)),shape=RoundedCornerShape(11.dp),contentPadding=PaddingValues(horizontal=16.dp,vertical=10.dp)) { Text("‹  MENU",fontSize=10.sp,fontWeight=FontWeight.Bold) }
+                OutlinedButton(onClick={onAction("simulate-season",null)},colors=ButtonDefaults.outlinedButtonColors(contentColor=Color(0xFFEAF4ED)),border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFF4C8E5B)),shape=RoundedCornerShape(12.dp),contentPadding=PaddingValues(horizontal=18.dp,vertical=13.dp)) {
+                    Text("SIMULAR UMA TEMPORADA",fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=.25.sp)
+                }
                 Button(onClick={onAction("simulate-all",null)},colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF55D95F),contentColor=Color(0xFF06110A)),shape=RoundedCornerShape(12.dp),contentPadding=PaddingValues(horizontal=24.dp,vertical=13.dp)) {
                     Text("▶   CONTINUAR / AVANÇAR",fontSize=12.sp,fontWeight=FontWeight.Black,letterSpacing=.4.sp)
                 }
