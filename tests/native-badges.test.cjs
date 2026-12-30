@@ -45,6 +45,8 @@ const verifiedExternalCrests={
 for(const [club,url] of Object.entries(verifiedExternalCrests)){
   assert.equal(context.nativeClubBadgeSnapshot(club).imageUrl,url,'verified crest must map to its exact club: '+club);
 }
+assert.equal(context.nativeClubBadgeSnapshot('Liverpool').imageUrl,'https://assets.football-logos.cc/logos/england/256x256/liverpool.99c48ae3.png');
+assert.equal(context.nativeClubBadgeSnapshot('Liverpool (Uruguai)').imageUrl,'https://assets.football-logos.cc/logos/uruguay/256x256/liverpool.63811610.png');
 const brazilianCrestChecks={
   'Amazonas':'https://assets.football-logos.cc/logos/brazil/256x256/amazonas.c47d0b8c.png',
   'Athletico-PR':'https://assets.football-logos.cc/logos/brazil/256x256/athletico-paranaense.15469cc7.png',
