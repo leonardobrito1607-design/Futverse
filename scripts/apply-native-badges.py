@@ -110,7 +110,8 @@ helpers=r"""
       copa_del_rey:'https://assets.football-logos.cc/logos/spain/256x256/copa-del-rey.1bc6178d.png',
       coppa_italia:'https://assets.football-logos.cc/logos/italy/256x256/coppa-italia.ef86d7e0.png',
       fa_cup:'https://assets.football-logos.cc/logos/england/256x256/emirates-fa-cup.a5da3afb.png',
-      fifa_cwc:'https://assets.football-logos.cc/logos/tournaments/256x256/fifa-club-world-cup.3496d669.png'
+      fifa_cwc:'https://assets.football-logos.cc/logos/tournaments/256x256/fifa-club-world-cup.3496d669.png',
+      state_rs:'https://assets.football-logos.cc/logos/brazil/256x256/campeonato-gaucho.f9257137.png'
     };
     const primary=competitionLogoIndex?.[comp.id]||verifiedCompetitionMarkSources[comp.id]||'';
     const backup=competitionLogoFallbackIndex?.[comp.id]||'';
