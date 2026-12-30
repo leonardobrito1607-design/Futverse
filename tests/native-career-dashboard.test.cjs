@@ -84,7 +84,7 @@ assert.equal(context.FutverseNativeCareer.action('simulate-all', null), true);
 assert.deepEqual(actions.pop(), ['legacy', 'simulate-all']);
 assert.equal(context.FutverseNativeCareer.action('simulate-season', null), true);
 assert.deepEqual(actions.pop(), ['legacy', 'finish-season']);
-context.nativeCareerSectionSnapshot = route => ({ route, fixture: 'test' });
+vm.runInContext("nativeCareerSectionSnapshot = route => ({ route, fixture: 'test' });", context);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'clubs'), true);
 assert.deepEqual(sectionActions.pop(), ['clubs', { route: 'clubs', fixture: 'test' }]);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'home'), true);
