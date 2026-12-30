@@ -56,6 +56,15 @@ const brazilianCrestChecks={
 for(const [club,url] of Object.entries(brazilianCrestChecks)){
   assert.equal(context.nativeClubBadgeSnapshot(club).imageUrl,url,'Brazilian club crest must map to the exact club: '+club);
 }
+const globalCatalogChecks={
+  'Aston Villa':'https://assets.football-logos.cc/logos/england/256x256/aston-villa.07a2646c.png',
+  'Real Madrid':'https://assets.football-logos.cc/logos/spain/256x256/real-madrid.5ce15611.png',
+  'Benfica':'https://assets.football-logos.cc/logos/portugal/256x256/benfica.3e4d3034.png',
+  'Bayern München':'https://assets.football-logos.cc/logos/germany/256x256/bayern-munchen.6c38f13a.png'
+};
+for(const [club,url] of Object.entries(globalCatalogChecks)){
+  assert.equal(context.nativeClubBadgeSnapshot(club).imageUrl,url,'unique global catalog crest must map to the exact club: '+club);
+}
 const sport=context.nativeClubBadgeSnapshot('Unmapped Lower Division Club');
 assert.equal(sport.imageAsset,'club-fallbacks/abcdef12.png');
 assert.equal(sport.imageKind,'futverse-nonofficial-club-art');
