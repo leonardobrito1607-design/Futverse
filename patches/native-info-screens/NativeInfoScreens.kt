@@ -69,7 +69,15 @@ fun NativeAboutScreen(onBack: () -> Unit) {
             Text("Um simulador de futebol com clubes, competições, temporadas e um mundo dinâmico que evolui a cada decisão.", color = InfoMuted, fontSize = 15.sp, textAlign = TextAlign.Center, lineHeight = 23.sp)
             Spacer(Modifier.height(18.dp))
             Text("VERSÃO 1.0 ALPHA", color = InfoLime, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(14.dp))
+            Text(
+                "Créditos de escudos: football-logos.cc, TheSportsDB, Wikimedia Commons e fontes oficiais. As marcas pertencem aos respectivos clubes e competições. O Futverse é um projeto independente, sem afiliação ou endosso dessas entidades.",
+                color = InfoMuted,
+                fontSize = 10.sp,
+                lineHeight = 15.sp,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(22.dp))
             Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = InfoLime, contentColor = InfoBg)) { Text("VOLTAR AO MENU", fontWeight = FontWeight.ExtraBold) }
         }
         Text("FUTVERSE • SOBRE", Modifier.align(Alignment.BottomCenter), color = InfoMuted, fontSize = 10.sp, letterSpacing = 1.5.sp)
