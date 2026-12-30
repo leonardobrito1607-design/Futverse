@@ -99,12 +99,20 @@ helpers=r"""
   }
   function nativeCompetitionBadgeSnapshot(comp){
     if(!comp)return {imageUrl:'',imageBackupUrl:'',imageAsset:'',imageLabel:'',imageKind:'generic-fallback'};
-    const verifiedBrazilianCompetitionMarks={
+    const verifiedCompetitionMarkSources={
       brA:'https://assets.football-logos.cc/logos/brazil/256x256/brazilian-serie-a.f6ec92f8.png',
       brB:'https://assets.football-logos.cc/logos/brazil/256x256/brazilian-serie-b.d3b0aafc.png',
-      copa_brasil:'https://assets.football-logos.cc/logos/brazil/256x256/copa-do-brasil.7306a59b.png'
+      copa_brasil:'https://assets.football-logos.cc/logos/brazil/256x256/copa-do-brasil.7306a59b.png',
+      ucl:'https://assets.football-logos.cc/logos/tournaments/256x256/uefa-champions-league.9cf50c73.png',
+      uel:'https://assets.football-logos.cc/logos/tournaments/256x256/uefa-europa-league.b9b0820b.png',
+      uecl:'https://assets.football-logos.cc/logos/tournaments/256x256/uefa-conference-league.da91e9a1.png',
+      liberta:'https://assets.football-logos.cc/logos/tournaments/256x256/conmebol-libertadores.e25a1311.png',
+      copa_del_rey:'https://assets.football-logos.cc/logos/spain/256x256/copa-del-rey.1bc6178d.png',
+      coppa_italia:'https://assets.football-logos.cc/logos/italy/256x256/coppa-italia.ef86d7e0.png',
+      fa_cup:'https://assets.football-logos.cc/logos/england/256x256/emirates-fa-cup.a5da3afb.png',
+      fifa_cwc:'https://assets.football-logos.cc/logos/tournaments/256x256/fifa-club-world-cup.3496d669.png'
     };
-    const primary=competitionLogoIndex?.[comp.id]||verifiedBrazilianCompetitionMarks[comp.id]||'';
+    const primary=competitionLogoIndex?.[comp.id]||verifiedCompetitionMarkSources[comp.id]||'';
     const backup=competitionLogoFallbackIndex?.[comp.id]||'';
     const imageUrl=/^https?:\/\//i.test(primary)?primary:(/^https?:\/\//i.test(backup)?backup:'');
     const imageBackupUrl=imageUrl&&imageUrl===primary&&backup&&backup!==primary&&/^https?:\/\//i.test(backup)?backup:'';
