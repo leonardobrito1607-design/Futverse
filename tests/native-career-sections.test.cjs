@@ -185,7 +185,7 @@ assert.match(screen, /LazyColumn/);
 assert.match(screen, /LazyRow/);
 assert.match(screen, /onNavigate\("competitions"\)/);
 assert.match(screen, /"news" -> NativeNewsCenterPage\(data,onBack\)/);
-assert.match(screen, /onSearch\(query\)/);
+assert.match(screen, /onOpen\("competitions",row\.id\)/);
 assert.match(screen, /VISÃO GERAL/);
 assert.match(screen, /news/);
 assert.match(screen, /newsCategory/);
