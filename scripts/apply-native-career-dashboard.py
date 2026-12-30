@@ -35,7 +35,7 @@ for path in html_files:
         pos = text.find(marker)
         if pos < 0: raise SystemExit(f"Unknown dashboard render marker: {path}")
         end = text.find("\n", pos)
-        text = text[:end] + "\n    if(document.body.classList.contains('career-active')&&currentView==='home'&&global.FutverseAndroid?.onCareerDashboardSnapshot){try{global.FutverseAndroid.onCareerDashboardSnapshot(JSON.stringify(nativeCareerDashboardSnapshot()));}catch(error){console.warn('Native dashboard sync deferred.',error);}}" + text[end:]
+        text = text[:end] + "\n    if(document.body.classList.contains('career-active')&&currentView==='home'&&!global.__futverseNativeSectionRoute&&global.FutverseAndroid?.onCareerDashboardSnapshot){try{global.FutverseAndroid.onCareerDashboardSnapshot(JSON.stringify(nativeCareerDashboardSnapshot()));}catch(error){console.warn('Native dashboard sync deferred.',error);}}" + text[end:]
     path.write_text(text, encoding="utf-8")
 
 base = root / "android/app/src/main/java/com/futverse/app"
