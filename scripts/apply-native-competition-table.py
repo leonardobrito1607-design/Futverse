@@ -53,7 +53,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -79,7 +78,12 @@ private data class ParsedStanding(
     val losses: Int,
     val goalsFor: Int,
     val goalsAgainst: Int,
-    val points: Int
+    val points: Int,
+    val imageUrl: String,
+    val imageBackupUrl: String,
+    val imageAsset: String,
+    val imageLabel: String,
+    val imageKind: String
 ) {
     val goalDifference: Int get() = goalsFor - goalsAgainst
 }
@@ -99,7 +103,12 @@ private fun parseStanding(row: CareerSectionRowUi): ParsedStanding {
         losses = stats.getOrElse(3) { 0 },
         goalsFor = goals.getOrElse(0) { 0 },
         goalsAgainst = goals.getOrElse(1) { 0 },
-        points = points
+        points = points,
+        imageUrl = row.imageUrl,
+        imageBackupUrl = row.imageBackupUrl,
+        imageAsset = row.imageAsset,
+        imageLabel = row.imageLabel,
+        imageKind = row.imageKind
     )
 }
 
@@ -141,11 +150,7 @@ fun NativeCompetitionStandingsTable(rows: List<CareerSectionRowUi>, modifier: Mo
                     ) {
                         BodyCell(item.position.toString(), 42.dp, color = StandingsMuted, bold = true)
                         Row(Modifier.width(210.dp).padding(start = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Surface(color = Color(0xFF24445A), shape = RoundedCornerShape(50), modifier = Modifier.size(25.dp)) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Text(item.club.take(2).uppercase(), color = StandingsText, fontSize = 8.sp, fontWeight = FontWeight.Black)
-                                }
-                            }
+                            NativeCrestMark(item.imageUrl, item.imageBackupUrl, item.imageAsset, item.imageLabel.ifBlank { item.club }, item.imageKind, Modifier.size(25.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(item.club, color = StandingsText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
