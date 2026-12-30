@@ -111,7 +111,11 @@ helpers=r"""
       coppa_italia:'https://assets.football-logos.cc/logos/italy/256x256/coppa-italia.ef86d7e0.png',
       fa_cup:'https://assets.football-logos.cc/logos/england/256x256/emirates-fa-cup.a5da3afb.png',
       fifa_cwc:'https://assets.football-logos.cc/logos/tournaments/256x256/fifa-club-world-cup.3496d669.png',
-      state_rs:'https://assets.football-logos.cc/logos/brazil/256x256/campeonato-gaucho.f9257137.png'
+      state_rs:'https://assets.football-logos.cc/logos/brazil/256x256/campeonato-gaucho.f9257137.png',
+      state_al:'https://upload.wikimedia.org/wikipedia/commons/7/7f/Alagoano2027.png',
+      state_pb:'https://upload.wikimedia.org/wikipedia/commons/1/1f/Logo_do_Campeonato_Paraibano_%282027-%29.png',
+      state_es:'https://commons.wikimedia.org/wiki/Special:FilePath/Logotipo_Capixab%C3%A3o.png',
+      state_ms:'https://upload.wikimedia.org/wikipedia/commons/1/1c/Logomarca_S%C3%A9rie_A_2026.png'
     };
     const primary=competitionLogoIndex?.[comp.id]||verifiedCompetitionMarkSources[comp.id]||'';
     const backup=competitionLogoFallbackIndex?.[comp.id]||'';
