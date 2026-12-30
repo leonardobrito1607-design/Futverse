@@ -29,7 +29,7 @@ helpers=r"""
     const imageBackupUrl=imageUrl&&imageUrl===primary&&backup&&backup!==primary&&/^https?:\/\//i.test(backup)?backup:'';
     const stateAsset=/^state-emblems\/[a-z0-9_-]+\.png$/i.test(backup)?backup:'';
     const imageAsset=stateAsset||('competition-offline-fallbacks/'+nativeOfflineBadgeHash(comp.id)+'.png');
-    const imageKind=imageUrl?'competition-image-source':'futverse-generated-competition-mark';
+    const imageKind=imageUrl?'competition-image-source':(stateAsset?'futverse-nonofficial-state-art':'futverse-generated-competition-mark');
     return {imageUrl,imageBackupUrl,imageAsset,imageLabel:String(comp.name||''),imageKind};
   }
 """
