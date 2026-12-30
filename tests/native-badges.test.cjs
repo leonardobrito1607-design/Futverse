@@ -19,7 +19,7 @@ const context = {
   clubLogoCompetitionOverrides: {},
   clubLogoIndex: { santos:'https://logos.example/santos.png', palmeiras:'https://logos.example/palmeiras.png' },
   clubLogoBackupIndex: { santos:'https://backup.example/santos.png', flamengo:'https://backup.example/flamengo.png' },
-  clubFallbackBadge: name => name==='Sport' ? 'club-fallbacks/abcdef12.png' : 'data:image/svg+xml;placeholder',
+  clubFallbackBadge: name => name==='Unmapped Lower Division Club' ? 'club-fallbacks/abcdef12.png' : 'data:image/svg+xml;placeholder',
   competitionLogoIndex: { brA:'https://logos.example/brasileirao.png', liberta:'https://logos.example/libertadores.png' },
   competitionLogoFallbackIndex: { state_sp:'state-emblems/state_sp.png', copax:'data:image/svg+xml;placeholder' }
 };
@@ -56,7 +56,7 @@ const brazilianCrestChecks={
 for(const [club,url] of Object.entries(brazilianCrestChecks)){
   assert.equal(context.nativeClubBadgeSnapshot(club).imageUrl,url,'Brazilian club crest must map to the exact club: '+club);
 }
-const sport=context.nativeClubBadgeSnapshot('Sport');
+const sport=context.nativeClubBadgeSnapshot('Unmapped Lower Division Club');
 assert.equal(sport.imageAsset,'club-fallbacks/abcdef12.png');
 assert.equal(sport.imageKind,'futverse-nonofficial-club-art');
 const liga=context.nativeCompetitionBadgeSnapshot({id:'brA',name:'Brasileirão Série A'});
