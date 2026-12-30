@@ -23,7 +23,8 @@ const context = {
   competitionLogoIndex: { brA:'https://logos.example/brasileirao.png', liberta:'https://logos.example/libertadores.png' },
   competitionLogoFallbackIndex: { state_sp:'state-emblems/state_sp.png', copax:'data:image/svg+xml;placeholder' }
 };
-const crestCatalog = JSON.parse(fs.readFileSync(path.join(root,'assets/football-logo-catalog.json'),'utf8'));
+const catalogRoot = process.env.GITHUB_WORKSPACE || process.cwd();
+const crestCatalog = JSON.parse(fs.readFileSync(path.join(catalogRoot,'assets/football-logo-catalog.json'),'utf8'));
 const ambiguousCatalogNames = new Set(['liverpool','nacional','inter','portuguesa','racing','united','real','barcelona','riverplate','america','deportivo','universidad','central','atletico','vitoria','santos','botafogo','sport','athletic']);
 context.externalClubLogoCatalog = {};
 for (const item of crestCatalog.items || []) {
