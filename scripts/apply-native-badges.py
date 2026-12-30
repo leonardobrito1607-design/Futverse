@@ -30,6 +30,7 @@ helpers=r"""
     // Catalog PNG URLs are matched to normalized club identities; they only fill missing catalog entries.
     const verifiedFanSourceClubLogos={
       slovanbratislava:'https://assets.football-logos.cc/logos/slovakia/256x256/s-bratislava.dd35f4ab.png',
+      astonvilla:'https://assets.football-logos.cc/logos/england/256x256/aston-villa.07a2646c.png',
       sabah:'https://assets.football-logos.cc/logos/azerbaijan/256x256/sabah.020bde4e.png',
       ferencvaros:'https://assets.football-logos.cc/logos/hungary/256x256/ferencvaros.750030f0.png',
       dinamozagreb:'https://assets.football-logos.cc/logos/croatia/256x256/dinamo-zagreb.3e622a37.png',
