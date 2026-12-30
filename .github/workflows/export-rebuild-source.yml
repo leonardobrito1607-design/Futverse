@@ -39,6 +39,7 @@ on:
       - 'scripts/apply-native-competition-experience.py'
       - 'tests/native-competition-experience.test.cjs'
       - 'scripts/apply-native-badges.py'
+      - 'scripts/generate-native-offline-badges.cjs'
       - 'tests/native-badges.test.cjs'
       - 'scripts/apply-native-game-ui-polish.py'
       - 'scripts/apply-native-career-creation.py'
@@ -131,6 +132,8 @@ jobs:
           node "$PROJECT/scripts/generate-local-fallback-pngs.cjs"
           cp -a "$PROJECT/pwa/club-fallbacks" "$PROJECT/android/app/src/main/assets/"
           cp -a "$PROJECT/pwa/state-emblems" "$PROJECT/android/app/src/main/assets/"
+          cp "$GITHUB_WORKSPACE/scripts/generate-native-offline-badges.cjs" "$PROJECT/scripts/generate-native-offline-badges.cjs"
+          node "$PROJECT/scripts/generate-native-offline-badges.cjs"
           cp "$GITHUB_WORKSPACE/tests/living-world-benchmark.cjs" "$PROJECT/tests/living-world-benchmark.cjs"
           cp "$GITHUB_WORKSPACE/tests/living-world-longevity.test.cjs" "$PROJECT/tests/living-world-longevity.test.cjs"
           cp "$GITHUB_WORKSPACE/tests/living-world-scale.test.cjs" "$PROJECT/tests/living-world-scale.test.cjs"
@@ -225,9 +228,12 @@ jobs:
           cp "$PROJECT/living-world-engine.js" "$PROJECT/android/app/src/main/assets/living-world-engine.js"
           cp "$PROJECT/pwa/manifest.webmanifest" "$PROJECT/android/app/src/main/assets/manifest.webmanifest"
           cp "$PROJECT/pwa/local-fallback-art-registry.json" "$PROJECT/android/app/src/main/assets/local-fallback-art-registry.json"
-          rm -rf "$PROJECT/android/app/src/main/assets/club-fallbacks" "$PROJECT/android/app/src/main/assets/state-emblems"
+          cp "$PROJECT/pwa/native-offline-badge-registry.json" "$PROJECT/android/app/src/main/assets/native-offline-badge-registry.json"
+          rm -rf "$PROJECT/android/app/src/main/assets/club-fallbacks" "$PROJECT/android/app/src/main/assets/state-emblems" "$PROJECT/android/app/src/main/assets/club-offline-fallbacks" "$PROJECT/android/app/src/main/assets/competition-offline-fallbacks"
           cp -a "$PROJECT/pwa/club-fallbacks" "$PROJECT/android/app/src/main/assets/club-fallbacks"
           cp -a "$PROJECT/pwa/state-emblems" "$PROJECT/android/app/src/main/assets/state-emblems"
+          cp -a "$PROJECT/pwa/club-offline-fallbacks" "$PROJECT/android/app/src/main/assets/club-offline-fallbacks"
+          cp -a "$PROJECT/pwa/competition-offline-fallbacks" "$PROJECT/android/app/src/main/assets/competition-offline-fallbacks"
           cmp "$PROJECT/pwa/index.html" "$PROJECT/android/app/src/main/assets/index.html"
           cmp "$PROJECT/living-world-engine.js" "$PROJECT/pwa/living-world-engine.js"
           cmp "$PROJECT/living-world-engine.js" "$PROJECT/android/app/src/main/assets/living-world-engine.js"
