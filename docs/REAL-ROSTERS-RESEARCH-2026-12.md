@@ -4,6 +4,9 @@
 **Clube:** Santos Futebol Clube (Brasil)  
 **Status:** levantamento inicial conferido; **não marcar como concluído** até conciliar lista oficial do clube, registros federativos e movimentações de janeiro de 2027.
 
+### Regra especial de integridade histórica — Diógenes
+Diógenes deve permanecer exclusivamente como registro histórico/homenagem do Santos no Futverse. **Não o importar como jogador ativo, não o inserir no elenco jogável e não criar um novo registro de atleta para a homenagem.** A presença do nome na fotografia histórica da página consultada abaixo é apenas evidência da fonte na data da consulta; não autoriza sua inclusão no elenco atual do jogo. A tela de homenagem deve ser aberta somente por ação explícita do usuário na página do Santos e não pode alterar elencos, carreira ou saves.
+
 ### Critério aplicado
 Foi usada a página dinâmica de elenco do ge, consultada em 26/12/2026, como fotografia mais recente disponível nesta pesquisa. A lista é cruzada com a página da CBF referente ao Santos no Campeonato Brasileiro de 2026 e com a notícia de 25/12/2026 sobre a manutenção da base do elenco para 2027. Jogadores emprestados devem permanecer no clube que os relaciona no elenco de destino, com clube de origem e natureza do vínculo anotados quando confirmados. Inscrições em competição, isoladamente, não provam que o atleta segue no elenco atual.
 
