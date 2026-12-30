@@ -267,7 +267,7 @@ fun NativeCrestMark(
     val backgrounds = listOf(Color(0xFF173C2B), Color(0xFF173B68), Color(0xFF572B36), Color(0xFF244D5C), Color(0xFF503B76), Color(0xFF274C3A))
     val background = backgrounds[(hash % backgrounds.size).toInt()]
     val description = when {
-        imageKind.contains("nonofficial") -> "Arte alternativa não oficial do Futverse para " + label
+        imageKind.contains("nonofficial") || imageKind.contains("competition-mark") -> "Arte alternativa não oficial do Futverse para " + label
         imageKind.contains("source") -> "Emblema carregado do catálogo para " + label
         else -> "Identificação visual provisória de " + label
     }
