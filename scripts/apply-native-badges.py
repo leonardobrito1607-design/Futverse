@@ -85,7 +85,12 @@ helpers=r"""
   }
   function nativeCompetitionBadgeSnapshot(comp){
     if(!comp)return {imageUrl:'',imageBackupUrl:'',imageAsset:'',imageLabel:'',imageKind:'generic-fallback'};
-    const primary=competitionLogoIndex?.[comp.id]||'';
+    const verifiedBrazilianCompetitionMarks={
+      brA:'https://assets.football-logos.cc/logos/brazil/256x256/brazilian-serie-a.f6ec92f8.png',
+      brB:'https://assets.football-logos.cc/logos/brazil/256x256/brazilian-serie-b.d3b0aafc.png',
+      copa_brasil:'https://assets.football-logos.cc/logos/brazil/256x256/copa-do-brasil.7306a59b.png'
+    };
+    const primary=competitionLogoIndex?.[comp.id]||verifiedBrazilianCompetitionMarks[comp.id]||'';
     const backup=competitionLogoFallbackIndex?.[comp.id]||'';
     const imageUrl=/^https?:\/\//i.test(primary)?primary:(/^https?:\/\//i.test(backup)?backup:'');
     const imageBackupUrl=imageUrl&&imageUrl===primary&&backup&&backup!==primary&&/^https?:\/\//i.test(backup)?backup:'';
