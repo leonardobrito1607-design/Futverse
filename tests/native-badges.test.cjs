@@ -25,6 +25,10 @@ const context = {
 };
 vm.createContext(context);
 vm.runInContext(helpers,context,{timeout:1000});
+const globalCatalogStats=vm.runInContext("({count:Object.keys(externalClubLogoCatalog).length,hasLiverpool:Object.prototype.hasOwnProperty.call(externalClubLogoCatalog,'liverpool'),hasNacional:Object.prototype.hasOwnProperty.call(externalClubLogoCatalog,'nacional')})",context);
+assert.ok(globalCatalogStats.count>2000,'global crest catalog should include more than 2,000 unambiguous names');
+assert.equal(globalCatalogStats.hasLiverpool,false,'ambiguous Liverpool names must never be auto-mapped');
+assert.equal(globalCatalogStats.hasNacional,false,'ambiguous Nacional names must never be auto-mapped');
 const santos=context.nativeClubBadgeSnapshot('Santos','brA');
 assert.equal(santos.imageUrl,'https://logos.example/santos.png');
 assert.equal(santos.imageBackupUrl,'https://backup.example/santos.png');
