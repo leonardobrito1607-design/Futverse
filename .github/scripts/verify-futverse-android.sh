@@ -321,6 +321,9 @@ fi
 tap_native_text "LIGAS"
 sleep 2
 dump_native_ui
+cp "$DIAG_DIR/futverse-current-ui.xml" "$DIAG_DIR/futverse-brazil-leagues-before-tap.xml"
+adb shell screencap -p /sdcard/futverse-brazil-leagues-before-tap.png
+adb pull /sdcard/futverse-brazil-leagues-before-tap.png "$DIAG_DIR/" >/dev/null
 LEAGUE_BOUNDS=$(python3 - "$DIAG_DIR/futverse-current-ui.xml" <<'PY'
 import sys, re, xml.etree.ElementTree as ET
 root=ET.parse(sys.argv[1]).getroot()
@@ -341,9 +344,16 @@ if [ -z "$LEAGUE_BOUNDS" ]; then
   echo "No real Brazilian league row was found in the native competition hub."
   exit 1
 fi
+echo "Futverse league row tap bounds: $LEAGUE_BOUNDS"
+adb shell screencap -p /sdcard/futverse-before-league-tap.png
+adb pull /sdcard/futverse-before-league-tap.png "$DIAG_DIR/" >/dev/null
 adb shell input tap $LEAGUE_BOUNDS
 sleep 4
 dump_native_ui
+cp "$DIAG_DIR/futverse-current-ui.xml" "$DIAG_DIR/futverse-after-league-tap.xml"
+adb shell screencap -p /sdcard/futverse-after-league-tap.png
+adb pull /sdcard/futverse-after-league-tap.png "$DIAG_DIR/" >/dev/null
+adb logcat -d -v time -s FUTVERSE_NATIVE:V FUTVERSE_BOOT:V AndroidRuntime:E > "$DIAG_DIR/competition-detail-bridge-logcat.txt" || true
 if ! grep -q "CAMPEONATO" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "CLASSIFICAÇÃO" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "PJ" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "PTS" "$DIAG_DIR/futverse-current-ui.xml"; then
   adb shell screencap -p /sdcard/futverse-competition-table-failed.png || true
   adb pull /sdcard/futverse-competition-table-failed.png "$DIAG_DIR/" || true
