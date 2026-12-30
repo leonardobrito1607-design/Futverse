@@ -13,7 +13,7 @@ helpers=r"""
   function nativeClubBadgeSnapshot(name, competitionId=''){
     const key=normalizeName(String(name||''));
     const override=competitionId ? (clubLogoCompetitionOverrides?.[competitionId+':'+key]||'') : '';
-    // Exact PNG URLs below were checked against individual club pages; they only fill missing catalog entries.
+    // Catalog PNG URLs are matched to normalized club identities; they only fill missing catalog entries.
     const verifiedFanSourceClubLogos={
       slovanbratislava:'https://assets.football-logos.cc/logos/slovakia/256x256/s-bratislava.dd35f4ab.png',
       sabah:'https://assets.football-logos.cc/logos/azerbaijan/256x256/sabah.020bde4e.png',
