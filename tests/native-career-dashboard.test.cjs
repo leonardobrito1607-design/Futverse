@@ -83,9 +83,9 @@ assert.deepEqual(actions.pop(), ['legacy', 'simulate-all']);
 assert.equal(context.FutverseNativeCareer.action('simulate-season', null), true);
 assert.deepEqual(actions.pop(), ['legacy', 'finish-season']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'clubs'), true);
-assert.equal(context.__futverseNativeSectionRoute, 'clubs', 'native section route must suppress dashboard snapshot refresh');
+assert.deepEqual(actions.pop(), ['navigate', 'clubs']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'home'), true);
-assert.equal(context.__futverseNativeSectionRoute, '', 'returning home must clear the active native section route');
+assert.deepEqual(actions.pop(), ['navigate', 'home']);
 assert.ok(dashboardActions.length === 1, 'returning home must refresh the native dashboard snapshot');
 assert.equal(context.FutverseNativeCareer.action('navigate', 'unknown'), false);
 
