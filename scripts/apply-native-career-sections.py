@@ -536,7 +536,7 @@ if '"career-section" ->' not in h:
                             section,
                             onBack = { actions.onCareerDashboardAction("navigate", section.parentRoute) },
                             onSearch = { query -> actions.onCareerDashboardAction("search-section", section.route + "|" + query) },
-                            onOpen = { parent, id -> actions.onCareerDashboardAction("open-detail", parent + "|" + id) },
+                            onOpen = { parent, id -> Log.i("FUTVERSE_NATIVE", "Compose open-detail parent=" + parent + " id=" + id); actions.onCareerDashboardAction("open-detail", parent + "|" + id) },
                             onNavigate = { route -> actions.onCareerDashboardAction("navigate", route) }
                         )
                     }
@@ -660,8 +660,12 @@ start = a.find("    private void runNativeCareerDashboardAction(")
 end = a.find("    private void showNativeCareerMenu()", start)
 if start < 0 or end < 0: raise SystemExit("Unknown native career action methods")
 replacement = '''    private void runNativeCareerDashboardAction(String action, String value) {
+        Log.i("FUTVERSE_NATIVE", "Activity career action=" + action + " value=" + String.valueOf(value));
         WebView current = webView;
-        if (current == null || !pageReady) return;
+        if (current == null || !pageReady) {
+            Log.w("FUTVERSE_NATIVE", "Activity career action ignored: WebView not ready.");
+            return;
+        }
         if ("simulate-all".equals(action)) {
             current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;api.action('simulate-all',null);return true;})()", result -> {
                 if ("false".equals(result)) Toast.makeText(this, "Não foi possível simular a rodada.", Toast.LENGTH_LONG).show();
@@ -686,7 +690,8 @@ replacement = '''    private void runNativeCareerDashboardAction(String action, 
             if(split<1||split>=value.length()-1)return;
             String parent=value.substring(0,split),entity=value.substring(split+1);
             if(!("clubs".equals(parent)||"competitions".equals(parent)||"strength".equals(parent))||entity.length()>160)return;
-            current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;return api.action('open-detail'," + org.json.JSONObject.quote(parent) + "," + org.json.JSONObject.quote(entity) + ");})()", null);
+            current.evaluateJavascript("(function(){var api=window.FutverseNativeCareer;if(!api)return false;return api.action('open-detail'," + org.json.JSONObject.quote(parent) + "," + org.json.JSONObject.quote(entity) + ");})()", result ->
+                Log.i("FUTVERSE_NATIVE", "JavaScript open-detail result=" + result + " parent=" + parent + " entity=" + entity));
         }
     }
 
