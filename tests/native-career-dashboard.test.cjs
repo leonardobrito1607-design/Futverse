@@ -22,6 +22,7 @@ assert.ok(start >= 0 && end > start, 'dashboard data contract must be present in
 const contract = html.slice(start, end);
 const actions = [];
 const dashboardActions = [];
+const sectionActions = [];
 const context = {
   state: {
     season: 2027,
@@ -51,10 +52,12 @@ const context = {
     a: 'Santos', b: 'Flamengo', comp: { name: 'Brasileirão' }, round: 9, group: ''
   }],
   globalClubDirectory: () => [{ name: 'Santos' }, { name: 'Palmeiras' }, { name: 'Flamengo' }],
+  nativeCareerSectionSnapshot: route => ({ route, fixture: 'test' }),
   doAction: (...args) => actions.push(['legacy', ...args]),
   navigate: (...args) => actions.push(['navigate', ...args]),
   console,
   FutverseAndroid: {
+    onCareerSectionSnapshot: (route, json) => sectionActions.push([route, JSON.parse(json)]),
     onCareerDashboardSnapshot: json => dashboardActions.push(JSON.parse(json))
   },
   global: {}
@@ -83,9 +86,8 @@ assert.deepEqual(actions.pop(), ['legacy', 'simulate-all']);
 assert.equal(context.FutverseNativeCareer.action('simulate-season', null), true);
 assert.deepEqual(actions.pop(), ['legacy', 'finish-season']);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'clubs'), true);
-assert.deepEqual(actions.pop(), ['navigate', 'clubs']);
+assert.deepEqual(sectionActions.pop(), ['clubs', { route: 'clubs', fixture: 'test' }]);
 assert.equal(context.FutverseNativeCareer.action('navigate', 'home'), true);
-assert.deepEqual(actions.pop(), ['navigate', 'home']);
 assert.ok(dashboardActions.length === 1, 'returning home must refresh the native dashboard snapshot');
 assert.equal(context.FutverseNativeCareer.action('navigate', 'unknown'), false);
 
