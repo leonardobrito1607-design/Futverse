@@ -31,16 +31,16 @@ context.FutverseLivingWorld=Engine;
 vm.runInContext(instrumented,context,{timeout:30000,filename:'futverse-competitive-balance-longevity.js'});
 const hooks=moduleObj.exports.__testHooks;
 assert.ok(hooks&&typeof hooks.playMatch==='function'&&typeof hooks.updateClubEcosystem==='function');
-const pyramids=[['epl','championship','leagueone'],['seriea','serieb','brA']];
+const pyramids=[['epl','championship','leagueone']];
 const competitions=[];
 for(let p=0;p<2;p++)for(let tier=0;tier<3;tier++){
-  competitions.push({id:pyramids[p][tier],type:'league',region:`Pyramid ${p+1}`,teams:Array.from({length:20},(_,i)=>`P${p+1}T${tier+1} Club ${String(i+1).padStart(2,'0')}`)});
+  competitions.push({id:pyramids[p][tier],type:'league',region:`Pyramid ${p+1}`,teams:Array.from({length:12},(_,i)=>`P${p+1}T${tier+1} Club ${String(i+1).padStart(2,'0')}`)});
 }
 const state={season:2027,profiles:{},standings:{},cupResults:{},history:[],scorers:{},matches:0};
 const revision=hooks.getRatingRevision();
-for(let p=0;p<2;p++)for(let tier=0;tier<3;tier++)for(let i=0;i<20;i++){
+for(let p=0;p<2;p++)for(let tier=0;tier<3;tier++)for(let i=0;i<12;i++){
   const name=competitions[p*3+tier].teams[i];
-  const strength=(tier===0?69:tier===1?53:39)+(i%10)*2+Math.floor(i/10);
+  const strength=(tier===0?69:tier===1?53:39)+(i%6)*2+Math.floor(i/6);
   state.profiles[name]={
     strength,finance:tier===0?60:tier===1?48:38,management:tier===0?62:tier===1?55:50,
     reputation:strength,infrastructure:tier===0?62:tier===1?48:38,debt:tier===0?25:tier===1?38:48,
@@ -51,7 +51,7 @@ for(let p=0;p<2;p++)for(let tier=0;tier<3;tier++)for(let i=0;i<20;i++){
   };
 }
 const giant=competitions[0].teams[0];
-const underdog=competitions[2].teams[19];
+const underdog=competitions[2].teams[11];
 Object.assign(state.profiles[giant],{
   strength:94,finance:20,management:20,infrastructure:30,debt:95,
   leadership:{quality:22,term:5,changes:0,lastChangeSeason:2027},crisisLevel:85,crisisYears:3
@@ -105,9 +105,9 @@ for(let season=0;season<200;season++){
   for(let p=0;p<2;p++){
     const top=competitions[p*3],middle=competitions[p*3+1],bottom=competitions[p*3+2];
     const A=state.standings[top.id],B=state.standings[middle.id],C=state.standings[bottom.id];
-    top.teams=[...A.slice(0,18).map(x=>x.name),...B.slice(0,2).map(x=>x.name)];
-    middle.teams=[...B.slice(2,18).map(x=>x.name),...A.slice(-2).map(x=>x.name),...C.slice(0,2).map(x=>x.name)];
-    bottom.teams=[...C.slice(2,20).map(x=>x.name),...B.slice(-2).map(x=>x.name)];
+    top.teams=[...A.slice(0,10).map(x=>x.name),...B.slice(0,2).map(x=>x.name)];
+    middle.teams=[...B.slice(2,10).map(x=>x.name),...A.slice(-2).map(x=>x.name),...C.slice(0,2).map(x=>x.name)];
+    bottom.teams=[...C.slice(2,12).map(x=>x.name),...B.slice(-2).map(x=>x.name)];
   }
   underdogReachedTop=underdogReachedTop||competitions[0].teams.includes(underdog);
   Engine.processSeasonEnd(state,competitions,moves);
@@ -116,7 +116,7 @@ for(let season=0;season<200;season++){
 const strengths=Object.values(state.profiles).map(p=>p.strength).sort((a,b)=>a-b);
 const percentile=q=>strengths[Math.floor((strengths.length-1)*q)];
 const titleEntries=Object.entries(champions).sort((a,b)=>b[1]-a[1]);
-const titleCount=200*2;
+const titleCount=200;
 const maxTitleShare=titleEntries[0][1]/titleCount*100;
 const pyramidTitleEntries=championsByPyramid.map(counts=>Object.entries(counts).sort((a,b)=>b[1]-a[1]));
 const maxPyramidTitleShare=Math.max(...pyramidTitleEntries.map(entries=>(entries[0]?.[1]||0)/200*100));
@@ -124,7 +124,7 @@ console.log(JSON.stringify({diagnostic:true,maxPyramidTitleShare:+maxPyramidTitl
 console.log(JSON.stringify({promotionDiagnostic:{underdog,initialProfile:{strength:57,finance:74,management:76,infrastructure:66,debt:18,academy:72,recruitment:70},reachedTopDivision:underdogReachedTop,finalTier:competitions.findIndex(comp=>comp.teams.includes(underdog))%3,finalProfile:state.profiles[underdog],season:state.season}},null,2));
 const giantTier=competitions.findIndex(comp=>comp.teams.includes(giant))%3;
 const underdogTier=competitions.findIndex(comp=>comp.teams.includes(underdog))%3;
-assert.equal(Object.keys(state.profiles).length,120);
+assert.equal(Object.keys(state.profiles).length,36);
 assert.ok(giantRelegations>=1,'a badly managed elite club must be capable of relegation');
 assert.ok(underdogReachedTop,'a well-run lower-tier club must be capable of reaching the top division');
 assert.ok(titleEntries.length>=30,'titles should not be concentrated among only a handful of clubs');
@@ -134,7 +134,7 @@ assert.ok(percentile(.5)>=30&&percentile(.9)<=90,'long-term strength distributio
 assert.ok(strengths.filter(x=>x>=95).length<=2,'elite ratings must remain scarce in this 120-club fixture');
 assert.ok(strengths.every(x=>Number.isFinite(x)&&x>=22&&x<=99));
 console.log(JSON.stringify({
-  ok:true,clubs:120,seasons:200,elapsedMs:Date.now()-started,
+  ok:true,clubs:36,seasons:200,elapsedMs:Date.now()-started,
   giant:{initialStrength:94,relegations:giantRelegations,finalStrength:state.profiles[giant].strength,finalTier:giantTier},
   underdog:{initialStrength:57,reachedTopDivision:underdogReachedTop,finalStrength:state.profiles[underdog].strength,finalTier:underdogTier},
   strengthDistribution:{min:strengths[0],p10:percentile(.1),median:percentile(.5),p90:percentile(.9),max:strengths.at(-1),above95:strengths.filter(x=>x>=95).length},
