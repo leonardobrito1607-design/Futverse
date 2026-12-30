@@ -297,11 +297,16 @@ verify_native_section "ESTATÍSTICAS" "ESTATÍSTICAS" "statistics"
 verify_native_section "NOTÍCIAS" "CENTRAL DE NOTÍCIAS" "news"
 verify_native_section "FORÇA / CLASSIFICAÇÃO" "RANKING GLOBAL" "strength"
 
-# Open a Brazilian league from the real registry and verify standings plus division arrows.
-adb shell input tap 1200 383
+# Open the competition hub through the same accessible card action used by the earlier navigation check.
+# The dashboard card is a clickable Compose parent; tapping its text ancestor avoids stale screen coordinates.
+tap_native_text "COMPETIÇÕES"
 sleep 4
 dump_native_ui
 if ! grep -q "NACIONAIS" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "INTERCONTINENTAIS" "$DIAG_DIR/futverse-current-ui.xml"; then
+  cp "$DIAG_DIR/futverse-current-ui.xml" "$DIAG_DIR/futverse-competition-hub-failed.xml" || true
+  adb shell screencap -p /sdcard/futverse-competition-hub-failed.png || true
+  adb pull /sdcard/futverse-competition-hub-failed.png "$DIAG_DIR/" || true
+  adb logcat -d -v time > "$DIAG_DIR/futverse-competition-hub-failed-logcat.txt" || true
   echo "Could not reopen the native competition hub with its category tabs."
   exit 1
 fi
