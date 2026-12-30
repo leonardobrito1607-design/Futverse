@@ -41,6 +41,21 @@ const verifiedExternalCrests={
 for(const [club,url] of Object.entries(verifiedExternalCrests)){
   assert.equal(context.nativeClubBadgeSnapshot(club).imageUrl,url,'verified crest must map to its exact club: '+club);
 }
+const brazilianCrestChecks={
+  'Amazonas':'https://assets.football-logos.cc/logos/brazil/256x256/amazonas.c47d0b8c.png',
+  'Athletico-PR':'https://assets.football-logos.cc/logos/brazil/256x256/athletico-paranaense.15469cc7.png',
+  'Atlético-GO':'https://assets.football-logos.cc/logos/brazil/256x256/atletico-goianiense.4eadd950.png',
+  'Atlético-MG':'https://assets.football-logos.cc/logos/brazil/256x256/atletico-mineiro.c5c81922.png',
+  'Botafogo-SP':'https://assets.football-logos.cc/logos/brazil/256x256/botafogo-sp.50f2da52.png',
+  'Clube do Remo':'https://assets.football-logos.cc/logos/brazil/256x256/clube-do-remo.b65728ef.png',
+  'Novorizontino':'https://assets.football-logos.cc/logos/brazil/256x256/novorizontino.689cca10.png',
+  'Paysandu':'https://assets.football-logos.cc/logos/brazil/256x256/paysandu.d4c75168.png',
+  'Sport':'https://assets.football-logos.cc/logos/brazil/256x256/sport-recife.42103cc4.png',
+  'Vila Nova':'https://assets.football-logos.cc/logos/brazil/256x256/vila-nova.cbb31747.png'
+};
+for(const [club,url] of Object.entries(brazilianCrestChecks)){
+  assert.equal(context.nativeClubBadgeSnapshot(club).imageUrl,url,'Brazilian club crest must map to the exact club: '+club);
+}
 const sport=context.nativeClubBadgeSnapshot('Sport');
 assert.equal(sport.imageAsset,'club-fallbacks/abcdef12.png');
 assert.equal(sport.imageKind,'futverse-nonofficial-club-art');
