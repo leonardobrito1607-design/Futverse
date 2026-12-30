@@ -227,7 +227,15 @@ if ! grep -q "CRIAR CARREIRA" "$DIAG_DIR/futverse-current-ui.xml"; then
   echo "Career confirmation button is not visible after entering the name."
   exit 1
 fi
-adb shell input tap 2080 960
+echo "FUTVERSE_ANDROID_CAREER_FORM_READY"
+# Use the form's own accessible action rather than a fixed landscape coordinate.
+tap_native_text "CRIAR CARREIRA"
+sleep 2
+dump_native_ui
+cp "$DIAG_DIR/futverse-current-ui.xml" "$DIAG_DIR/futverse-after-create-career-tap.xml"
+adb shell screencap -p /sdcard/futverse-after-create-career-tap.png || true
+adb pull /sdcard/futverse-after-create-career-tap.png "$DIAG_DIR/" >/dev/null || true
+echo "FUTVERSE_ANDROID_CAREER_CREATE_TAP_SENT"
 for attempt in $(seq 1 45); do
   if adb logcat -d -s FUTVERSE_BOOT:I | grep -q 'FUTVERSE_NATIVE_CAREER_DASHBOARD_READY'; then
     break
