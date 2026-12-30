@@ -23,6 +23,15 @@ const context = {
   competitionLogoIndex: { brA:'https://logos.example/brasileirao.png', liberta:'https://logos.example/libertadores.png' },
   competitionLogoFallbackIndex: { state_sp:'state-emblems/state_sp.png', copax:'data:image/svg+xml;placeholder' }
 };
+const crestCatalog = JSON.parse(fs.readFileSync(path.join(root,'assets/football-logo-catalog.json'),'utf8'));
+const ambiguousCatalogNames = new Set(['liverpool','nacional','inter','portuguesa','racing','united','real','barcelona','riverplate','america','deportivo','universidad','central','atletico','vitoria','santos','botafogo','sport','athletic']);
+context.externalClubLogoCatalog = {};
+for (const item of crestCatalog.items || []) {
+  const key = String(item.name || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,'').toLowerCase();
+  if (key && !ambiguousCatalogNames.has(key) && String(item.url || '').startsWith('https://') && !context.externalClubLogoCatalog[key]) {
+    context.externalClubLogoCatalog[key] = item.url;
+  }
+}
 vm.createContext(context);
 vm.runInContext(helpers,context,{timeout:1000});
 const globalCatalogStats=vm.runInContext("({count:Object.keys(externalClubLogoCatalog).length,hasLiverpool:Object.prototype.hasOwnProperty.call(externalClubLogoCatalog,'liverpool'),hasNacional:Object.prototype.hasOwnProperty.call(externalClubLogoCatalog,'nacional')})",context);
