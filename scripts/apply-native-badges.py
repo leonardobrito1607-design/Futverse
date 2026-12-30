@@ -156,6 +156,9 @@ s=replace_in_block(
                     Column(Modifier.weight(1f)) {
                         Text(row.title,color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Black)''',
  "calendar fixture crests")
+old_card='''  Text(regionFlag(row.region),fontSize=23.sp);Spacer(Modifier.width(12.dp))'''
+new_card='''  NativeCrestMark(row.imageUrl,row.imageBackupUrl,row.imageAsset,row.imageLabel.ifBlank { row.title },row.imageKind,Modifier.size(36.dp));Spacer(Modifier.width(12.dp))'''
+s=once(s,old_card,new_card,"competition choice card emblem")
 screen.write_text(s,encoding="utf-8")
 
 crest_file=base/"NativeCrestMark.kt"
