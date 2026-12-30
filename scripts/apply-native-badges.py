@@ -13,7 +13,15 @@ helpers=r"""
   function nativeClubBadgeSnapshot(name, competitionId=''){
     const key=normalizeName(String(name||''));
     const override=competitionId ? (clubLogoCompetitionOverrides?.[competitionId+':'+key]||'') : '';
-    const primary=override||clubLogoIndex[key]||'';
+    // Exact PNG URLs below were checked against individual club pages; they only fill missing catalog entries.
+    const verifiedFanSourceClubLogos={
+      slovanbratislava:'https://assets.football-logos.cc/logos/slovakia/256x256/s-bratislava.dd35f4ab.png',
+      sabah:'https://assets.football-logos.cc/logos/azerbaijan/256x256/sabah.020bde4e.png',
+      ferencvaros:'https://assets.football-logos.cc/logos/hungary/256x256/ferencvaros.750030f0.png',
+      dinamozagreb:'https://assets.football-logos.cc/logos/croatia/256x256/dinamo-zagreb.3e622a37.png',
+      hapoelbeersheva:'https://assets.football-logos.cc/logos/israel/256x256/hapoel-beer-sheva.fd4d9b31.png'
+    };
+    const primary=override||clubLogoIndex[key]||verifiedFanSourceClubLogos[key]||'';
     const backup=clubLogoBackupIndex[key]||'';
     const legacyFallback=clubFallbackBadge(String(name||''));
     const imageUrl=/^https?:\/\//i.test(primary)?primary:(/^https?:\/\//i.test(backup)?backup:'');
