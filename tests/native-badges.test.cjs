@@ -78,6 +78,9 @@ const uecl=context.nativeCompetitionBadgeSnapshot({id:'uecl',name:'UEFA Conferen
 assert.equal(uecl.imageUrl,'https://assets.football-logos.cc/logos/tournaments/256x256/uefa-conference-league.da91e9a1.png');
 const cwc=context.nativeCompetitionBadgeSnapshot({id:'fifa_cwc',name:'FIFA Club World Cup'});
 assert.equal(cwc.imageUrl,'https://assets.football-logos.cc/logos/tournaments/256x256/fifa-club-world-cup.3496d669.png');
+const gauchao=context.nativeCompetitionBadgeSnapshot({id:'state_rs',name:'Gauchão 2027'});
+assert.equal(gauchao.imageUrl,'https://assets.football-logos.cc/logos/brazil/256x256/campeonato-gaucho.f9257137.png');
+assert.equal(cwc.imageUrl,'https://assets.football-logos.cc/logos/tournaments/256x256/fifa-club-world-cup.3496d669.png');
 const serieB=context.nativeCompetitionBadgeSnapshot({id:'brB',name:'Brasileirão Série B'});
 assert.equal(serieB.imageUrl,'https://assets.football-logos.cc/logos/brazil/256x256/brazilian-serie-b.d3b0aafc.png');
 const copaBrasil=context.nativeCompetitionBadgeSnapshot({id:'copa_brasil',name:'Copa do Brasil'});
