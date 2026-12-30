@@ -21,7 +21,8 @@ helpers=r"""
       dinamozagreb:'https://assets.football-logos.cc/logos/croatia/256x256/dinamo-zagreb.3e622a37.png',
       hapoelbeersheva:'https://assets.football-logos.cc/logos/israel/256x256/hapoel-beer-sheva.fd4d9b31.png'
     };
-    const primary=override||clubLogoIndex[key]||verifiedFanSourceClubLogos[key]||'';
+    Object.assign(clubLogoIndex,verifiedFanSourceClubLogos);
+    const primary=override||clubLogoIndex[key]||'';
     const backup=clubLogoBackupIndex[key]||'';
     const legacyFallback=clubFallbackBadge(String(name||''));
     const imageUrl=/^https?:\/\//i.test(primary)?primary:(/^https?:\/\//i.test(backup)?backup:'');
