@@ -14,7 +14,7 @@ const helpers = pwa.slice(start,end);
 assert.equal(android.slice(android.indexOf('  function nativeClubBadgeSnapshot('),android.indexOf('  function nativeCareerSectionSnapshot(')),helpers,'PWA and Android must share identical badge mapping helpers');
 
 const context = {
-  normalizeName: value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase(),
+  normalizeName: value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''),
   clubLogoCompetitionOverrides: {},
   clubLogoIndex: { santos:'https://logos.example/santos.png', palmeiras:'https://logos.example/palmeiras.png' },
   clubLogoBackupIndex: { santos:'https://backup.example/santos.png', flamengo:'https://backup.example/flamengo.png' },
