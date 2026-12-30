@@ -367,7 +367,7 @@ cp "$DIAG_DIR/futverse-current-ui.xml" "$DIAG_DIR/futverse-after-league-tap.xml"
 adb shell screencap -p /sdcard/futverse-after-league-tap.png
 adb pull /sdcard/futverse-after-league-tap.png "$DIAG_DIR/" >/dev/null
 adb logcat -d -v time -s FUTVERSE_NATIVE:V FUTVERSE_BOOT:V AndroidRuntime:E > "$DIAG_DIR/competition-detail-bridge-logcat.txt" || true
-if ! grep -q "CAMPEONATO" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "CLASSIFICAÇÃO" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "PJ" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "PTS" "$DIAG_DIR/futverse-current-ui.xml"; then
+if ! grep -q "Brasileirão" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "CLASSIFICAÇÃO" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "PJ" "$DIAG_DIR/futverse-current-ui.xml" || ! grep -q "PTS" "$DIAG_DIR/futverse-current-ui.xml"; then
   adb shell screencap -p /sdcard/futverse-competition-table-failed.png || true
   adb pull /sdcard/futverse-competition-table-failed.png "$DIAG_DIR/" || true
   echo "Real league standings table did not render all required columns."
