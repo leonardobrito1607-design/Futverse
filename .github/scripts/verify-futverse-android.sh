@@ -229,7 +229,7 @@ if ! grep -q "CRIAR CARREIRA" "$DIAG_DIR/futverse-current-ui.xml"; then
 fi
 echo "FUTVERSE_ANDROID_CAREER_FORM_READY"
 # Use the form's own accessible action rather than a fixed landscape coordinate.
-tap_native_text "CRIAR CARREIRA"
+tap_native_text "CRIAR CARREIRA  →"
 sleep 2
 dump_native_ui
 cp "$DIAG_DIR/futverse-current-ui.xml" "$DIAG_DIR/futverse-after-create-career-tap.xml"
