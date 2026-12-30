@@ -28,7 +28,7 @@ const crestCatalog = JSON.parse(fs.readFileSync(path.join(catalogRoot,'assets/fo
 const ambiguousCatalogNames = new Set(['liverpool','nacional','inter','portuguesa','racing','united','real','barcelona','riverplate','america','deportivo','universidad','central','atletico','vitoria','santos','botafogo','sport','athletic']);
 context.externalClubLogoCatalog = {};
 for (const item of crestCatalog.items || []) {
-  const key = String(item.name || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,'').toLowerCase();
+  const key = String(item.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'').toLowerCase();
   if (key && !ambiguousCatalogNames.has(key) && String(item.url || '').startsWith('https://') && !context.externalClubLogoCatalog[key]) {
     context.externalClubLogoCatalog[key] = item.url;
   }
