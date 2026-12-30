@@ -5,16 +5,21 @@ import sys
 
 root=Path(sys.argv[1] if len(sys.argv)>1 else ".")
 helpers=r"""
+  function nativeOfflineBadgeHash(value){
+    let hash=2166136261;
+    for(const ch of String(value||'')){hash^=ch.codePointAt(0);hash=Math.imul(hash,16777619);}
+    return (hash>>>0).toString(16).padStart(8,'0');
+  }
   function nativeClubBadgeSnapshot(name, competitionId=''){
     const key=normalizeName(String(name||''));
     const override=competitionId ? (clubLogoCompetitionOverrides?.[competitionId+':'+key]||'') : '';
     const primary=override||clubLogoIndex[key]||'';
     const backup=clubLogoBackupIndex[key]||'';
-    const fallback=clubFallbackBadge(String(name||''));
+    const legacyFallback=clubFallbackBadge(String(name||''));
     const imageUrl=/^https?:\/\//i.test(primary)?primary:(/^https?:\/\//i.test(backup)?backup:'');
     const imageBackupUrl=imageUrl&&imageUrl===primary&&backup&&backup!==primary&&/^https?:\/\//i.test(backup)?backup:'';
-    const imageAsset=/^club-fallbacks\/[a-f0-9]+\.png$/i.test(fallback)?fallback:'';
-    return {imageUrl,imageBackupUrl,imageAsset,imageLabel:String(name||''),imageKind:imageUrl?'club-image-source':(imageAsset?'futverse-nonofficial-club-art':'generic-fallback')};
+    const imageAsset=/^club-fallbacks\/[a-f0-9]+\.png$/i.test(legacyFallback)?legacyFallback:'club-offline-fallbacks/'+nativeOfflineBadgeHash(key)+'.png';
+    return {imageUrl,imageBackupUrl,imageAsset,imageLabel:String(name||''),imageKind:imageUrl?'club-image-source':'futverse-nonofficial-club-art'};
   }
   function nativeCompetitionBadgeSnapshot(comp){
     if(!comp)return {imageUrl:'',imageBackupUrl:'',imageAsset:'',imageLabel:'',imageKind:'generic-fallback'};
@@ -22,8 +27,9 @@ helpers=r"""
     const backup=competitionLogoFallbackIndex?.[comp.id]||'';
     const imageUrl=/^https?:\/\//i.test(primary)?primary:(/^https?:\/\//i.test(backup)?backup:'');
     const imageBackupUrl=imageUrl&&imageUrl===primary&&backup&&backup!==primary&&/^https?:\/\//i.test(backup)?backup:'';
-    const imageAsset=/^state-emblems\/[a-z0-9_-]+\.png$/i.test(backup)?backup:'';
-    const imageKind=imageUrl?'competition-image-source':(imageAsset?'futverse-nonofficial-state-art':'futverse-generated-competition-mark');
+    const stateAsset=/^state-emblems\/[a-z0-9_-]+\.png$/i.test(backup)?backup:'';
+    const imageAsset=stateAsset||('competition-offline-fallbacks/'+nativeOfflineBadgeHash(comp.id)+'.png');
+    const imageKind=imageUrl?'competition-image-source':'futverse-generated-competition-mark';
     return {imageUrl,imageBackupUrl,imageAsset,imageLabel:String(comp.name||''),imageKind};
   }
 """
