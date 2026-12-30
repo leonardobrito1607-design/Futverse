@@ -11,6 +11,7 @@ for(const [ok,msg] of [
  [screens.includes('fun NativeSettingsScreen(')&&screens.includes('fun NativeAboutScreen('),'Native screen composables missing'],
  [screens.includes('VERSÃO 1.0 ALPHA')&&!screens.includes('RECONSTRUÇÃO NATIVA EM DESENVOLVIMENTO'),'About screen must identify the intended Alpha release accurately'],
  [screens.includes('football-logos.cc')&&screens.includes('TheSportsDB')&&screens.includes('Wikimedia Commons'),'About screen must visibly attribute the third-party crest sources'],
+ [screens.includes('LocalUriHandler')&&screens.includes('https://football-logos.cc'),'About screen must provide a clickable link to the primary crest source'],
  [screens.includes('Paisagem fixa')&&screens.includes('Tela imersiva'),'Settings must accurately describe Android behavior'],
  [!screens.includes('ABRIR CENTRAL DE INTEGRIDADE')&&!host.includes('"integrity"'),'Settings must not expose a diagnostics destination that is not implemented natively'],
  [!activity.includes('onSettings() { showLegacyMenuAction("settings"); }')&&!activity.includes('onAbout() { showLegacyMenuAction("about"); }'),'About/settings should not be routed through the legacy menu'],
