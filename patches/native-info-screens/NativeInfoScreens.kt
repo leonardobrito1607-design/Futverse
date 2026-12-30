@@ -2,6 +2,7 @@ package com.futverse.app.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -15,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -61,6 +63,7 @@ private fun SettingInfoCard(title: String, value: String, description: String) {
 
 @Composable
 fun NativeAboutScreen(onBack: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
     Box(Modifier.fillMaxSize().background(InfoBg).padding(36.dp)) {
         Column(Modifier.align(Alignment.Center).fillMaxWidth(0.78f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("FUTVERSE", color = InfoText, fontSize = 38.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
@@ -75,6 +78,14 @@ fun NativeAboutScreen(onBack: () -> Unit) {
                 color = InfoMuted,
                 fontSize = 10.sp,
                 lineHeight = 15.sp,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                "Fonte principal dos escudos: football-logos.cc",
+                Modifier.clickable { uriHandler.openUri("https://football-logos.cc") }.padding(top = 4.dp),
+                color = InfoLime,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(22.dp))
