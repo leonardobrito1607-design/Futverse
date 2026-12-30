@@ -7,7 +7,5 @@ assert.match(screen,/val hasStandings=data\.items\.any/);
 assert.match(screen,/if\(hasStandings\)/);
 assert.match(screen,/if\(hasStandings\)/);
 for(const token of ['CLASSIFICAÇÃO','CLUBE','"PJ"','"V"','"E"','"D"','"GP"','"GC"','"SG"','"PTS"']) assert.ok(table.includes(token), 'missing table column '+token);
-for(const token of ['goalsFor - goalsAgainst','row.subtitle','row.detail','row.tag','horizontalScroll','rememberScrollState']) assert.ok(table.includes(token), 'missing standings behavior '+token);
-assert.match(table,/item\.goalDifference/);
-assert.match(table,/item\.points/);
+for(const token of ['item.goalsFor-item.goalsAgainst','item.position','LazyColumn','item.points','NativeCrestMark(item.imageUrl']) assert.ok(table.includes(token), 'missing standings behavior '+token);
 console.log('Native competition standings layout contract passed.');
