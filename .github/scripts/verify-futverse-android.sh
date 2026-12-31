@@ -506,5 +506,55 @@ if grep -Eq "FATAL EXCEPTION|Fatal signal|ANR in com\\.futverse\\.app" "$DIAG_DI
   echo "Fatal Android error detected while creating a career."
   exit 1
 fi
+
+# Validate a compact landscape viewport with enlarged system text. This catches
+# clipped controls and navigation regressions before the APK is considered releasable.
+adb shell wm size 1600x720
+adb shell wm density 320
+adb shell settings put system font_scale 1.3
+sleep 4
+dump_native_ui
+if ! grep -q "Central da carreira" "$DIAG_DIR/futverse-current-ui.xml"; then
+  adb logcat -d -v time > "$DIAG_DIR/small-screen-font-scale-logcat.txt" || true
+  echo "Career dashboard did not survive compact landscape mode with enlarged text."
+  exit 1
+fi
+python3 - "$DIAG_DIR/futverse-current-ui.xml" <<'PY'
+import sys,re,xml.etree.ElementTree as ET
+root=ET.parse(sys.argv[1]).getroot()
+m=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",root.attrib.get("bounds",""))
+if not m: raise SystemExit("Could not read compact viewport bounds")
+width,height=map(int,m.groups()[2:])
+for node in root.iter("node"):
+    if node.attrib.get("className") not in ("android.widget.TextView","android.widget.Button","android.widget.EditText"):
+        continue
+    bounds=node.attrib.get("bounds","")
+    if not bounds: continue
+    q=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",bounds)
+    if not q: continue
+    x1,y1,x2,y2=map(int,q.groups())
+    if x1<0 or y1<0 or x2>width or y2>height:
+        raise SystemExit("Visible native control exceeds compact viewport: "+node.attrib.get("text",""))
+PY
+tap_native_text "COMPETIÇÕES"
+sleep 3
+dump_native_ui
+if ! grep -q "Central de competições" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Competition navigation failed at compact landscape size and enlarged font."
+  exit 1
+fi
+adb shell input keyevent 4
+sleep 2
+dump_native_ui
+if ! grep -q "Central da carreira" "$DIAG_DIR/futverse-current-ui.xml"; then
+  echo "Back navigation failed at compact landscape size and enlarged font."
+  exit 1
+fi
+adb shell settings put system font_scale 1.0
+adb shell wm density 420
+adb shell wm size 2400x1080
+sleep 2
+echo "FUTVERSE_ANDROID_COMPACT_LANDSCAPE_LARGE_FONT_VERIFIED"
+
 echo "FUTVERSE_ANDROID_NATIVE_CAREER_CREATION_VERIFIED"
 echo "FUTVERSE_ANDROID_STARTUP_AND_SAVE_NAVIGATION_VERIFIED"
