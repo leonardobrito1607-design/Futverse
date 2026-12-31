@@ -94,7 +94,9 @@ data class CareerDashboardUi(val season:Int,val clubs:Int,val competitions:Int,v
 fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)->Unit,onMenu:()->Unit) {
     val bg=Color(0xFF070B12)
     val lime=Color(0xFF69E66E)
-    BoxWithConstraints(Modifier.fillMaxSize()) {\n        val compact=maxHeight<430.dp\n        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101B25),bg,Color(0xFF05080D)))).padding(horizontal=if(compact) 12.dp else 24.dp, vertical=if(compact) 8.dp else 14.dp)) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val compact=maxHeight<430.dp
+        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101B25),bg,Color(0xFF05080D)))).padding(horizontal=if(compact) 12.dp else 24.dp, vertical=if(compact) 8.dp else 14.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
             Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 Text("FUTVERSE  /  CARREIRA",color=lime,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp)
