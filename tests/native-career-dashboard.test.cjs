@@ -98,7 +98,7 @@ assert.match(screen, /Color\(0xFFB45AE8\)/);
 assert.match(screen, /Color\(0xFFE9F0F4\)/);
 assert.match(screen, /onAction\("simulate-all",null\)/);
 assert.match(screen, /Brush\.linearGradient/);
-assert.match(screen, /RoundedCornerShape\(17\.dp\)/);
+assert.match(screen, /RoundedCornerShape\(if\(compact\) 12\.dp else 17\.dp\)/, 'dashboard keeps the premium desktop radius and tightens compact cards');
 assert.match(screen, /CONTINUAR \/ AVANÇAR/);
 assert.match(screen, /Modifier.weight\(\.72f\)/);
 assert.match(screen, /Modifier.weight\(1f\)/);
