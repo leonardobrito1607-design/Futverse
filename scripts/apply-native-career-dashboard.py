@@ -94,7 +94,7 @@ data class CareerDashboardUi(val season:Int,val clubs:Int,val competitions:Int,v
 fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)->Unit,onMenu:()->Unit) {
     val bg=Color(0xFF070B12)
     val lime=Color(0xFF69E66E)
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101B25),bg,Color(0xFF05080D)))).padding(horizontal=24.dp, vertical=14.dp)) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {\n        val compact=maxHeight<430.dp\n        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101B25),bg,Color(0xFF05080D)))).padding(horizontal=if(compact) 12.dp else 24.dp, vertical=if(compact) 8.dp else 14.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
             Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 Text("FUTVERSE  /  CARREIRA",color=lime,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp)
@@ -114,7 +114,7 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
         Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(14.dp)) {
             Column(Modifier.weight(1f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                CareerTile("GESTÃO DE TEMPORADA","Calendário, agenda e decisões da temporada","CALENDÁRIO", "▦",Color(0xFF32D66B),Modifier.weight(1f)){onAction("navigate","calendar")}
+                CareerTile("GESTÃO DE TEMPORADA","Calendário, agenda e decisões da temporada","CALENDÁRIO", "▦",Color(0xFF32D66B),Modifier.weight(1f),compact){onAction("navigate","calendar")}
                 CareerTile("ESTATÍSTICAS","Números, desempenho e históricos","DADOS DA CARREIRA","▥",Color(0xFFB45AE8),Modifier.weight(1f)){onAction("navigate","statistics")}
             }
             Column(Modifier.weight(.72f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
@@ -130,7 +130,7 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
 }
 
 @Composable
-private fun CareerTile(title:String,subtitle:String,eyebrow:String,glyph:String,accent:Color,modifier:Modifier=Modifier,onClick:()->Unit) {
+private fun CareerTile(title:String,subtitle:String,eyebrow:String,glyph:String,accent:Color,modifier:Modifier=Modifier,compact:Boolean=false,onClick:()->Unit) {
     val shape=RoundedCornerShape(17.dp)
     Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,accent.copy(alpha=.64f),shape).semantics(mergeDescendants=true) { contentDescription=title; role=Role.Button }.clickable(onClick=onClick).padding(17.dp)) {
         Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.SpaceBetween) {
