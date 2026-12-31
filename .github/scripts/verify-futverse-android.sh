@@ -526,7 +526,9 @@ if ! grep -q "Central da carreira" "$DIAG_DIR/futverse-current-ui.xml"; then
 fi
 python3 - "$DIAG_DIR/futverse-current-ui.xml" <<'PY'
 import sys,re,xml.etree.ElementTree as ET
-root=ET.parse(sys.argv[1]).getroot()
+hierarchy=ET.parse(sys.argv[1]).getroot()
+root=hierarchy.find("node")
+if root is None: raise SystemExit("Could not find compact viewport root node")
 m=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",root.attrib.get("bounds",""))
 if not m: raise SystemExit("Could not read compact viewport bounds")
 width,height=map(int,m.groups()[2:])
