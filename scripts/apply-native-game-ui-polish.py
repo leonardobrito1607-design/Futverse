@@ -98,7 +98,7 @@ d = d.replace(
     "Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,accent.copy(alpha=.64f),shape)",
     "Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF183B28),Color(0xFF0D1D14),Color(0xFF10251B))),shape).border(1.dp,Color(0xFF31563A),shape)"
 )
-dashboard_anchor = "\n    }\n}\n\n@Composable\nprivate fun CareerTile"
+dashboard_anchor = "\n    }\n}\n}\n\n@Composable\nprivate fun CareerTile"
 if "PRÓXIMOS COMPROMISSOS" not in d:
     if d.count(dashboard_anchor) != 1:
         raise SystemExit("Unknown dashboard fixture panel insertion point")
