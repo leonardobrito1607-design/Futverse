@@ -283,7 +283,7 @@ if "onCareerDashboardAction(String action" not in s:
             if (json == null || json.length() > 100000) return;
             Log.i(TAG, "FUTVERSE_NATIVE_CAREER_DASHBOARD_READY");
             runOnUiThread(() -> {
-                if (nativeShell == null || webView == null || !pageReady) return;
+                if (nativeShell == null || webView == null) return;
                 webView.setAlpha(0f);
                 nativeShell.showCareerDashboard(json);
             });
