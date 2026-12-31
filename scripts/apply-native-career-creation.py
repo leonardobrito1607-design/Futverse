@@ -21,6 +21,18 @@ for rel in ("pwa/index.html", "android/app/src/main/assets/index.html"):
     // Activate the newly created save in memory; reloading the hidden WebView
     // races the native dashboard snapshot handshake during the first career entry.
     enterCareer(id);
+    // Push the first native dashboard snapshot explicitly. The regular render
+    // callback remains a subsequent refresh, not the only handoff mechanism.
+    try {
+      const nativeBridge=global.FutverseAndroid;
+      const dashboardApi=global.FutverseNativeCareer;
+      if(nativeBridge?.onCareerDashboardSnapshot && dashboardApi?.snapshot) {
+        nativeBridge.onCareerDashboardSnapshot(JSON.stringify(dashboardApi.snapshot()));
+      }
+    } catch(error) {
+      console.error('Native career dashboard handoff failed.',error);
+    }
+    return true;
   }"""
     if new not in source:
         if source.count(old) != 1:
