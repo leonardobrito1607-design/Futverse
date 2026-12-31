@@ -42,7 +42,7 @@ d = d.replace(
 )
 d = d.replace(
     "Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),bg,Color(0xFF030906)))).padding(horizontal=24.dp, vertical=14.dp)) {",
-    "BoxWithConstraints(Modifier.fillMaxSize()) {\\n        val compact=maxHeight<430.dp\\n        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),bg,Color(0xFF030906)))).padding(horizontal=if(compact) 12.dp else 24.dp, vertical=if(compact) 8.dp else 14.dp)) {"
+    "BoxWithConstraints(Modifier.fillMaxSize()) {\n        val compact=maxHeight<430.dp\n        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),bg,Color(0xFF030906)))).padding(horizontal=if(compact) 12.dp else 24.dp, vertical=if(compact) 8.dp else 14.dp)) {"
 )
 d = d.replace('Text("FUTVERSE  /  CARREIRA",color=lime,fontSize=10.sp', 'Text("FUTVERSE  /  CARREIRA",color=lime,fontSize=if(compact) 7.sp else 10.sp')
 d = d.replace('Text("Central da carreira",color=Color.White,fontSize=25.sp', 'Text("Central da carreira",color=Color.White,fontSize=if(compact) 18.sp else 25.sp')
@@ -227,7 +227,7 @@ l = l.replace('versionLabel: String = "RECONSTRUÇÃO NATIVA"',
 l = l.replace('Text("O MUNDO DO FUTEBOL NAS SUAS MÃOS",',
               'Text("O UNIVERSO DO FUTEBOL",')
 l = l.replace('Text("Sua carreira. Suas decisões. Sua história.", color = FutverseText, fontSize = 25.sp, fontWeight = FontWeight.Bold, lineHeight = 31.sp)',
-              'Text("Sua carreira.\\nSuas decisões.\\nSua história.", color = FutverseText, fontSize = 29.sp, fontWeight = FontWeight.Black, lineHeight = 33.sp)')
+              'Text("Sua carreira.\nSuas decisões.\nSua história.", color = FutverseText, fontSize = 29.sp, fontWeight = FontWeight.Black, lineHeight = 33.sp)')
 l = l.replace('Brush.linearGradient(listOf(Color(0xFF102D20), FutverseBlack, Color(0xFF071A12)))',
               'Brush.linearGradient(listOf(Color(0xFF153B27), Color(0xFF0A1A11), FutverseBlack, Color(0xFF102B1D)))')
 # Replace the former floating football artwork with a drawn pitch panel.
