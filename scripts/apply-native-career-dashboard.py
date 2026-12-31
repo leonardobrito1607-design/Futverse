@@ -115,18 +115,19 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
         Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(14.dp)) {
             Column(Modifier.weight(1f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 CareerTile("GESTÃO DE TEMPORADA","Calendário, agenda e decisões da temporada","CALENDÁRIO", "▦",Color(0xFF32D66B),Modifier.weight(1f),compact){onAction("navigate","calendar")}
-                CareerTile("ESTATÍSTICAS","Números, desempenho e históricos","DADOS DA CARREIRA","▥",Color(0xFFB45AE8),Modifier.weight(1f)){onAction("navigate","statistics")}
+                CareerTile("ESTATÍSTICAS","Números, desempenho e históricos","DADOS DA CARREIRA","▥",Color(0xFFB45AE8),Modifier.weight(1f),compact){onAction("navigate","statistics")}
             }
             Column(Modifier.weight(.72f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                CareerTile("COMPETIÇÕES","Classificação da última competição selecionada","ÚLTIMA TABELA","♜",Color(0xFFFFC83D),Modifier.weight(1f)){onAction("navigate","competitions")}
-                CareerTile("NOTÍCIAS","Acontecimentos do mundo do futebol","GIRO DO FUTEBOL","▤",Color(0xFFFF554E),Modifier.weight(1f)){onAction("navigate","news")}
+                CareerTile("COMPETIÇÕES","Classificação da última competição selecionada","ÚLTIMA TABELA","♜",Color(0xFFFFC83D),Modifier.weight(1f),compact){onAction("navigate","competitions")}
+                CareerTile("NOTÍCIAS","Acontecimentos do mundo do futebol","GIRO DO FUTEBOL","▤",Color(0xFFFF554E),Modifier.weight(1f),compact){onAction("navigate","news")}
             }
             Column(Modifier.weight(1f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                CareerTile("CLUBES","Diretório e informações dos clubes","UNIVERSO DE CLUBES","⚽",Color(0xFF258AFF),Modifier.weight(1f)){onAction("navigate","clubs")}
-                CareerTile("FORÇA / CLASSIFICAÇÃO","Ranking de clubes e, futuramente, seleções","RANKING GLOBAL","★",Color(0xFFE9F0F4),Modifier.weight(1f)){onAction("navigate","strength")}
+                CareerTile("CLUBES","Diretório e informações dos clubes","UNIVERSO DE CLUBES","⚽",Color(0xFF258AFF),Modifier.weight(1f),compact){onAction("navigate","clubs")}
+                CareerTile("FORÇA / CLASSIFICAÇÃO","Ranking de clubes e, futuramente, seleções","RANKING GLOBAL","★",Color(0xFFE9F0F4),Modifier.weight(1f),compact){onAction("navigate","strength")}
             }
         }
     }
+}
 }
 
 @Composable
