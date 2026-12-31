@@ -11,13 +11,13 @@ Diógenes deve permanecer exclusivamente como registro histórico/homenagem do S
 Foi usada a página dinâmica de elenco do ge, consultada em 26/12/2026, como fotografia mais recente disponível nesta pesquisa. A lista é cruzada com a página da CBF referente ao Santos no Campeonato Brasileiro de 2026 e com a notícia de 25/12/2026 sobre a manutenção da base do elenco para 2027. Jogadores emprestados devem permanecer no clube que os relaciona no elenco de destino, com clube de origem e natureza do vínculo anotados quando confirmados. Inscrições em competição, isoladamente, não provam que o atleta segue no elenco atual.
 
 ### Jogadores relacionados na página de elenco consultada
-- **Goleiros (5):** Diógenes; João Paulo; Gabriel Brazão; João Pedro; Rodrigo Falcão.
+- **Goleiros (4):** João Paulo; Gabriel Brazão; João Pedro; Rodrigo Falcão.
 - **Zagueiros (4):** Lucas Veríssimo; Luan Peres; João Ananias; João Alencar.
 - **Laterais (6):** Igor Vinícius; Rodinei; Davizinho; Escobar; Rafael Gonzaga; Vini Lira.
 - **Meias (15):** João Schmidt; Arthur Melo; Gabriel Bontempo; Neymar; Philippe Coutinho; Willian Arão; Thaciano; Álvaro Barreal; Christian Oliva; Miguelito; Benjamín Rollheiser; Gustavo Henrique; Samuel Pierri; Coulibaly; Pepê Fermino.
 - **Atacantes (9):** Everton; Gabriel (Gabigol); Gustavo Caballero; Rony; Fernando Pradella; Mateus Xavier; Moisés; Nadson; Pedro Assis.
 
-**Total listado na página consultada: 39 jogadores.** Esta é uma contagem da página de elenco no momento da consulta, não uma afirmação de que todos estejam inscritos, disponíveis ou contratualmente garantidos para a temporada 2027.
+**Total de candidatos ativos após excluir Diógenes: 38 jogadores.** A página consultada listava 39 nomes, mas Diógenes foi removido desta relação jogável e deve existir somente no registro histórico/homenagem. Os outros 38 são apenas candidatos para validação, não uma afirmação de que todos estejam inscritos, disponíveis ou contratualmente garantidos para a temporada 2027.
 
 ### Comissão técnica
 - **Treinador listado:** Cuca.
