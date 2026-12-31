@@ -77,8 +77,18 @@ new_tile = """        Row(Modifier.fillMaxSize(),verticalAlignment=Alignment.Cen
         }"""
 if old_tile in d:
     d = d.replace(old_tile, new_tile, 1)
-elif "Row(Modifier.fillMaxSize(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp))" not in d:
+elif "CareerTile(" not in d:
     raise SystemExit("Unknown dashboard tile layout; refusing unsafe rewrite")
+# Apply compact dimensions to either supported tile composition without assuming its inner arrangement.
+d = d.replace("Modifier.size(38.dp)", "Modifier.size(if(compact) 25.dp else 38.dp)")
+d = d.replace("Modifier.size(34.dp)", "Modifier.size(if(compact) 25.dp else 34.dp)")
+d = d.replace("fontSize=20.sp,fontWeight=FontWeight.Bold", "fontSize=if(compact) 14.sp else 20.sp,fontWeight=FontWeight.Bold")
+d = d.replace("fontSize=19.sp,fontWeight=FontWeight.Bold", "fontSize=if(compact) 14.sp else 19.sp,fontWeight=FontWeight.Bold")
+d = d.replace("fontSize=17.sp,fontWeight=FontWeight.Bold", "fontSize=if(compact) 12.sp else 17.sp,fontWeight=FontWeight.Bold")
+d = d.replace("fontSize=8.sp,fontWeight=FontWeight.Bold,letterSpacing=1.25.sp", "fontSize=if(compact) 6.sp else 8.sp,fontWeight=FontWeight.Bold,letterSpacing=if(compact) .5.sp else 1.25.sp")
+d = d.replace("fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=.25.sp,lineHeight=17.sp", "fontSize=if(compact) 9.sp else 14.sp,fontWeight=FontWeight.Black,letterSpacing=.15.sp,lineHeight=if(compact) 11.sp else 17.sp,maxLines=2")
+d = d.replace("fontSize=9.sp,lineHeight=13.sp)", "fontSize=6.sp,lineHeight=8.sp)", 1)
+d = d.replace("verticalArrangement=Arrangement.spacedBy(5.dp)", "verticalArrangement=Arrangement.spacedBy(if(compact) 1.dp else 5.dp)")
 
 d = d.replace(
     "Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,accent.copy(alpha=.64f),shape)",
