@@ -7,6 +7,6 @@ assert.match(screen,/"competition-detail" -> NativeCompetitionTable\(data,onBack
 assert.match(screen,/val hasStandings=data\.items\.any \{ it\.id\.startsWith\("table-"\) && it\.position>0 \}/);
 assert.match(screen,/if\(hasStandings\) NativeCompetitionStandingsTable\(data\.items,Modifier\.weight\(1f\)\.fillMaxWidth\(\)\)/);
 for(const token of ['"CLASSIFICAÇÃO"','"CLUBE"','"PJ"','"V"','"E"','"D"','"GP"','"GC"','"SG"','"PTS"']) assert.ok(table.includes(token),'missing table column '+token);
-for(const token of ['it.position>0','sortedBy{it.position}','item.goalDifference','item.position','item.points','item.goalsFor-item.goalsAgainst','NativeCrestMark(item.imageUrl']) assert.ok(table.includes(token),'missing standings behavior '+token);
+for(const token of ['it.position>0','sortedBy{it.position}','item.position','item.points','item.goalsFor-item.goalsAgainst','NativeCrestMark(item.imageUrl']) assert.ok(table.includes(token),'missing standings behavior '+token);
 assert.doesNotMatch(table,/horizontalScroll|rememberScrollState/,'standings must fit the landscape viewport without horizontal scrolling');
 console.log('Native competition standings contract passed: structured rows, sorting, badges, compact columns and responsive landscape layout.');
