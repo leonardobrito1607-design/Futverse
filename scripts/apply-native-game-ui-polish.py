@@ -40,23 +40,30 @@ d = d.replace(
     "Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101B25),bg,Color(0xFF05080D)))).padding(horizontal=24.dp,vertical=14.dp)) {",
     "Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),bg,Color(0xFF030906)))).padding(horizontal=24.dp, vertical=14.dp)) {"
 )
+d = d.replace(
+    "Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),bg,Color(0xFF030906)))).padding(horizontal=24.dp, vertical=14.dp)) {",
+    "BoxWithConstraints(Modifier.fillMaxSize()) {\\n        val compact=maxHeight<430.dp\\n        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),bg,Color(0xFF030906)))).padding(horizontal=if(compact) 12.dp else 24.dp, vertical=if(compact) 8.dp else 14.dp)) {"
+)
+d = d.replace('Text("FUTVERSE  /  CARREIRA",color=lime,fontSize=10.sp', 'Text("FUTVERSE  /  CARREIRA",color=lime,fontSize=if(compact) 7.sp else 10.sp')
+d = d.replace('Text("Central da carreira",color=Color.White,fontSize=25.sp', 'Text("Central da carreira",color=Color.White,fontSize=if(compact) 18.sp else 25.sp')
+d = d.replace('fontSize=9.sp,fontWeight=FontWeight.SemiBold,letterSpacing=.7.sp)', 'fontSize=if(compact) 6.sp else 9.sp,fontWeight=FontWeight.SemiBold,letterSpacing=.5.sp)', 1)
+d = d.replace('Spacer(Modifier.height(14.dp))', 'Spacer(Modifier.height(if(compact) 6.dp else 14.dp))', 1)
+d = d.replace('Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(14.dp)', 'Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(if(compact) 6.dp else 14.dp)', 1)
+d = d.replace('verticalArrangement=Arrangement.spacedBy(14.dp)', 'verticalArrangement=Arrangement.spacedBy(if(compact) 6.dp else 14.dp)', 3)
+d = d.replace('Modifier.weight(1f)){onAction(', 'Modifier.weight(1f),compact){onAction(')
+d = d.replace('modifier:Modifier=Modifier,onClick:()->Unit)', 'modifier:Modifier=Modifier,compact:Boolean=false,onClick:()->Unit)')
+d = d.replace('.clickable(onClick=onClick).padding(17.dp)', '.clickable(onClick=onClick).padding(if(compact) 8.dp else 17.dp)')
 # Keep the dashboard row at its natural weighted height; the fixtures panel below sizes to content.
 # Keep the dashboard tiles legible on landscape phones: icon and label share a compact row.
-old_tile = """        Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.SpaceBetween) {
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.Top) {
-                Box(Modifier.size(38.dp).background(accent.copy(alpha=.14f),RoundedCornerShape(11.dp)).border(1.dp,accent.copy(alpha=.38f),RoundedCornerShape(11.dp)),contentAlignment=Alignment.Center) {
-                    Text(glyph,color=accent,fontSize=20.sp,fontWeight=FontWeight.Bold)
-                }
-                Text("↗",color=Color(0xFF8294A3),fontSize=17.sp,fontWeight=FontWeight.Bold)
+old_tile = """        Row(Modifier.fillMaxSize(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(if(compact) 6.dp else 12.dp)) {
+            Box(Modifier.size(if(compact) 25.dp else 34.dp).background(accent.copy(alpha=.14f),RoundedCornerShape(10.dp)).border(1.dp,accent.copy(alpha=.38f),RoundedCornerShape(10.dp)),contentAlignment=Alignment.Center) {
+                Text(glyph,color=accent,fontSize=if(compact) 14.sp else 19.sp,fontWeight=FontWeight.Bold)
             }
-            Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                Text(eyebrow,color=accent.copy(alpha=.92f),fontSize=8.sp,fontWeight=FontWeight.Bold,letterSpacing=1.25.sp)
-                Text(title,color=Color(0xFFF4F7FA),fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=.25.sp,lineHeight=17.sp)
-                Text(subtitle,color=FutverseDesign.textSecondary,fontSize=9.sp,lineHeight=13.sp)
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(if(compact) 1.dp else 3.dp)) {
+                Text(eyebrow,color=accent.copy(alpha=.92f),fontSize=if(compact) 6.sp else 8.sp,fontWeight=FontWeight.Bold,letterSpacing=if(compact) .5.sp else 1.1.sp,maxLines=1)
+                Text(title,color=Color(0xFFF4F7FA),fontSize=if(compact) 9.sp else 12.sp,fontWeight=FontWeight.Black,letterSpacing=.15.sp,lineHeight=if(compact) 11.sp else 14.sp,maxLines=2)
             }
-            Box(Modifier.fillMaxWidth().height(3.dp).background(Color(0xFF263542),RoundedCornerShape(3.dp))) {
-                Box(Modifier.fillMaxWidth(.28f).height(3.dp).background(accent,RoundedCornerShape(3.dp)))
-            }
+            if(!compact) Text("↗",color=Color(0xFF8294A3),fontSize=16.sp,fontWeight=FontWeight.Bold)
         }"""
 new_tile = """        Row(Modifier.fillMaxSize(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(34.dp).background(accent.copy(alpha=.14f),RoundedCornerShape(10.dp)).border(1.dp,accent.copy(alpha=.38f),RoundedCornerShape(10.dp)),contentAlignment=Alignment.Center) {
@@ -82,6 +89,7 @@ if "PRÓXIMOS COMPROMISSOS" not in d:
     if d.count(dashboard_anchor) != 1:
         raise SystemExit("Unknown dashboard fixture panel insertion point")
     fixture_panel = """
+        if(!compact) {
         Spacer(Modifier.height(10.dp))
         Column(
             Modifier.fillMaxWidth()
@@ -104,7 +112,9 @@ if "PRÓXIMOS COMPROMISSOS" not in d:
                 }
             }
         }
+        }
     }
+}
 }
  
 @Composable
