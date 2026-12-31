@@ -23,6 +23,17 @@ Foi usada a página dinâmica de elenco do ge, consultada em 26/12/2026, como fo
 - **Treinador listado:** Cuca.
 - A notícia de 25/12/2026 informa que Cuca deve iniciar 2027 com a base titular mantida. A situação de Philippe Coutinho ainda era descrita como acordo para permanecer, com anúncio oficial pendente; a situação de Gabriel/Gabigol também era apontada como incerta. Portanto, ambos exigem nova validação antes de fechar o elenco de 2027.
 
+### Atualização de mercado — 30/12/2026
+
+A consulta posterior à fotografia inicial altera alguns pontos importantes para a temporada 2027:
+
+- **Treinador confirmado:** Cuca renovou com o Santos até 31/12/2027. Não deve mais ser tratado como pendência de permanência. Fonte: ge, 14/12/2026 — https://ge.globo.com/sp/santos-e-regiao/futebol/times/santos/noticia/2026/12/14/cuca-chega-a-acordo-com-santos-e-renova-por-mais-uma-temporada.ghtml
+- **Saídas já encaminhadas:** Gabriel Menino e Lima retornam aos clubes de origem; Nathan, Hayner e Patrick não terão os vínculos renovados para 2027. Não importar esses nomes como atletas do elenco santista 2027 sem nova confirmação de vínculo. Fonte: Gazeta Esportiva, 14/12/2026 — https://www.gazetaesportiva.com/times/santos/santos-encaminha-saida-cinco-jogadores-temporada-2027/
+- **Renovações confirmadas na fotografia de 27/12:** Neymar, Everton Cebolinha e Arthur Melo aparecem como renovados. A nomenclatura “Everton” da lista inicial precisa ser conciliada com o nome completo antes da importação. Fonte: UOL, 27/12/2026 — https://www.uol.com.br/esporte/futebol/ultimas-noticias/2026/12/27/santos-fecha-2026-com-neymanager-vingadores-e-vaga-na-libertadores.ghtm
+- **Pendências contratuais:** Philippe Coutinho e Gabigol ainda exigem conferência de formalização. Em 29/12, a permanência de Gabigol era descrita como próxima, mas ainda dependente de documentos e trâmites; não marcar como contrato concluído. Fonte: UOL, 29/12/2026 — https://www.uol.com.br/esporte/colunas/bruno-lima/2026/12/29/o-que-falta-para-o-santos-assinar-a-renovacao-de-emprestimo-de-gabigol.ghtm
+
+Esta atualização melhora a triagem, mas **não transforma os 38 candidatos em elenco 2027 validado**. Cada jogador ainda precisa de conciliação de nome, vínculo, empréstimo, posição e condição de disponibilidade.
+
 ### Pendências de validação
 1. Confirmar cada vínculo contratual e eventuais empréstimos na data de corte da base do Futverse.
 2. Separar atletas do elenco profissional, jovens integrados e jogadores apenas registrados/inscritos em competição.
