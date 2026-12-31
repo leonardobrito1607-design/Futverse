@@ -120,6 +120,7 @@ fun NativeCareerCreationScreen(onCreate: (String) -> Unit, onBack: () -> Unit) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Button(
                 onClick = { onCreate(careerName.trim()) },
+                enabled = careerName.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(containerColor = FutverseDesign.accent, contentColor = FutverseDesign.background),
                 shape = RoundedCornerShape(12.dp),
                 contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp)
