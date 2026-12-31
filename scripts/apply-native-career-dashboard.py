@@ -57,6 +57,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -128,7 +132,7 @@ fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)
 @Composable
 private fun CareerTile(title:String,subtitle:String,eyebrow:String,glyph:String,accent:Color,modifier:Modifier=Modifier,onClick:()->Unit) {
     val shape=RoundedCornerShape(17.dp)
-    Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,accent.copy(alpha=.64f),shape).clickable(onClick=onClick).padding(17.dp)) {
+    Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,accent.copy(alpha=.64f),shape).semantics(mergeDescendants=true) { contentDescription=title; role=Role.Button }.clickable(onClick=onClick).padding(17.dp)) {
         Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.SpaceBetween) {
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.Top) {
                 Box(Modifier.size(38.dp).background(accent.copy(alpha=.14f),RoundedCornerShape(11.dp)).border(1.dp,accent.copy(alpha=.38f),RoundedCornerShape(11.dp)),contentAlignment=Alignment.Center) {
