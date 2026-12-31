@@ -42,7 +42,7 @@ d = d.replace(
 )
 d = d.replace(
     "Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),bg,Color(0xFF030906)))).padding(horizontal=24.dp, vertical=14.dp)) {",
-    "BoxWithConstraints(Modifier.fillMaxSize()) {\\n        val compact=maxHeight<430.dp\\n        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),bg,Color(0xFF030906)))).padding(horizontal=if(compact) 12.dp else 24.dp, vertical=if(compact) 8.dp else 14.dp)) {"
+    "BoxWithConstraints(Modifier.fillMaxSize()) {\n        val compact=maxHeight<430.dp\n        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),bg,Color(0xFF030906)))).padding(horizontal=if(compact) 12.dp else 24.dp, vertical=if(compact) 8.dp else 14.dp)) {"
 )
 d = d.replace(
     "Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0B2116),bg,Color(0xFF030906)))).padding(horizontal=24.dp, vertical=14.dp)) {",
