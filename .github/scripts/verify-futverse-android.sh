@@ -161,7 +161,7 @@ tap_native_text() {
 import sys,re,xml.etree.ElementTree as ET
 root=ET.parse(sys.argv[1]).getroot(); wanted=sys.argv[2]
 def visit(node, ancestors):
-    if node.attrib.get("text","").strip()==wanted:
+    if node.attrib.get("text","").strip()==wanted or node.attrib.get("content-desc","").strip()==wanted:
         for parent in reversed(ancestors+[node]):
             if parent.attrib.get("clickable")=="true":
                 m=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",parent.attrib.get("bounds",""))
