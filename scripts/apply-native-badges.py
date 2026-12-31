@@ -136,7 +136,7 @@ helpers=r"""
     return {imageUrl,imageBackupUrl,imageAsset,imageLabel:String(comp.name||''),imageKind};
   }
 """
-helpers=helpers.replace("  function nativeOfflineBadgeHash(value){", "  const externalClubLogoCatalog="+json.dumps(external_catalog, ensure_ascii=False, separators=(",",":"))+";\\n  function nativeOfflineBadgeHash(value){", 1)
+helpers=helpers.replace("  function nativeOfflineBadgeHash(value){", "  const externalClubLogoCatalog="+json.dumps(external_catalog, ensure_ascii=False, separators=(",",":"))+";\n  function nativeOfflineBadgeHash(value){", 1)
 def once(text,old,new,label):
     n=text.count(old)
     if n==0 and new in text:return text
