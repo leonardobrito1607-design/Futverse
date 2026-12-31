@@ -98,12 +98,26 @@ if "private void runLegacyShellAction(" not in source:
     anchor = "    /** Exposes a strictly read-only legacy save inventory to the native migration flow. */\n"
     methods = r'''    private void runLegacyShellAction(String action, String id) {
         WebView current = webView;
-        if (current == null || !pageReady) return;
+        if (current == null) {
+            Toast.makeText(this, "O motor da carreira ainda não está disponível.", Toast.LENGTH_LONG).show();
+            return;
+        }
         if (nativeShell != null) nativeShell.setVisibility(View.VISIBLE);
         current.setAlpha(0f);
         String argument = id == null ? "" : org.json.JSONObject.quote(id);
-        current.evaluateJavascript("(function(){var s=window.FutverseShell;if(!s||typeof s[" + org.json.JSONObject.quote(action) + "]!=='function')return false;return s[" + org.json.JSONObject.quote(action) + "](" + argument + ");})()", result -> {
-            if ("false".equals(result)) Toast.makeText(this, "Não foi possível abrir essa carreira.", Toast.LENGTH_LONG).show();
+        runLegacyShellActionAttempt(current, action, argument, 0);
+    }
+
+    private void runLegacyShellActionAttempt(WebView current, String action, String argument, int attempt) {
+        if (current != webView) return;
+        String quotedAction = org.json.JSONObject.quote(action);
+        String script = "(function(){var s=window.FutverseShell;if(!s||typeof s[" + quotedAction + "]!=='function')return null;var result=s[" + quotedAction + "](" + argument + ");return result===false?false:true;})()";
+        current.evaluateJavascript(script, result -> {
+            if ("null".equals(result) && attempt < 40) {
+                current.postDelayed(() -> runLegacyShellActionAttempt(current, action, argument, attempt + 1), 250);
+            } else if (!"true".equals(result)) {
+                Toast.makeText(this, "Não foi possível concluir essa ação da carreira.", Toast.LENGTH_LONG).show();
+            }
         });
     }
 
