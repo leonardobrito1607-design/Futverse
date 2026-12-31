@@ -444,6 +444,15 @@ if ! grep -q "Central da carreira" "$DIAG_DIR/futverse-current-ui.xml"; then
   exit 1
 fi
 
+# Apply compact landscape metrics and enlarged system text before launching the
+# activity. Android recreates activities for font-scale/configuration changes;
+# launching after the change verifies the actual large-font layout without
+# mistaking the expected recreation for loss of the career screen.
+adb shell wm size 1600x720
+adb shell wm density 320
+adb shell settings put system font_scale 1.3
+sleep 4
+
 # Restart the Android process and prove that the newly created career survives
 # a full close/reopen cycle and can be opened again from the native save list.
 adb shell am force-stop com.futverse.app
@@ -509,10 +518,6 @@ fi
 
 # Validate a compact landscape viewport with enlarged system text. This catches
 # clipped controls and navigation regressions before the APK is considered releasable.
-adb shell wm size 1600x720
-adb shell wm density 320
-adb shell settings put system font_scale 1.3
-sleep 4
 dump_native_ui
 if ! grep -q "Central da carreira" "$DIAG_DIR/futverse-current-ui.xml"; then
   adb logcat -d -v time > "$DIAG_DIR/small-screen-font-scale-logcat.txt" || true
