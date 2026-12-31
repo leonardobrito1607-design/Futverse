@@ -206,8 +206,6 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/apply-native-game-ui-polish.py" "$PROJECT"
           # Apply the standings patch AFTER all screen generators/polish scripts so it
           # cannot be silently overwritten before its regression test or Android build.
-          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-competition-table.py"
-          python3 "$GITHUB_WORKSPACE/scripts/apply-native-competition-table.py" "$PROJECT"
           cp "$GITHUB_WORKSPACE/tests/native-competition-table.test.cjs" "$PROJECT/tests/native-competition-table.test.cjs"
           node "$PROJECT/tests/native-competition-table.test.cjs" "$PROJECT"
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/apply-native-career-creation.py"
