@@ -25,10 +25,11 @@ for(const token of ['Libertadores','Pré-Libertadores','Champions League','Vaga 
 for(const token of ['"PJ"','"V"','"E"','"D"','"GP"','"GC"','"SG"','"PTS"']) assert.ok(table.includes(token),'missing table stat '+token);
 assert.match(table,/sortedBy\{it\.position\}/);
 assert.doesNotMatch(table,/horizontalScroll|rememberScrollState/,'the complete national table must fit the landscape app viewport');
-for(const width of ['Head("#",24.dp)','Head("PJ",26.dp)','Head("V",22.dp)','Head("E",22.dp)','Head("D",22.dp)','Head("GP",26.dp)','Head("GC",26.dp)','Head("SG",26.dp)','Head("PTS",34.dp,']) {
+for(const width of ['Head("#",20.dp)','Head("PJ",24.dp)','Head("V",18.dp)','Head("E",18.dp)','Head("D",18.dp)','Head("GP",22.dp)','Head("GC",22.dp)','Head("SG",22.dp)','Head("PTS",30.dp,']) {
  assert.ok(table.includes(width),'standings column must fit a compact landscape phone: '+width);
 }
 assert.ok(table.includes('Modifier.size(16.dp)'),'crest must remain compact on small landscape screens');
+assert.ok(table.includes('TextOverflow.Ellipsis'),'long club names must remain readable without overflowing the compact table');
 
 assert.match(table,/item\.goalsFor-item\.goalsAgainst/);
 assert.match(table,/item\.points/);
