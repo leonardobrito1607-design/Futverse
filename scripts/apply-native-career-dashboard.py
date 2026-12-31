@@ -94,58 +94,61 @@ data class CareerDashboardUi(val season:Int,val clubs:Int,val competitions:Int,v
 fun NativeCareerDashboardScreen(data:CareerDashboardUi,onAction:(String,String?)->Unit,onMenu:()->Unit) {
     val bg=Color(0xFF070B12)
     val lime=Color(0xFF69E66E)
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101B25),bg,Color(0xFF05080D)))).padding(horizontal=24.dp, vertical=14.dp)) {
-        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-            Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                Text("FUTVERSE  /  CARREIRA",color=lime,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp)
-                Text("Central da carreira",color=Color.White,fontSize=25.sp,fontWeight=FontWeight.Black)
-                Text("TEMPORADA ${data.season}   •   ${data.clubs} CLUBES   •   ${data.competitions} COMPETIÇÕES",color=Color(0xFF9EADBA),fontSize=9.sp,fontWeight=FontWeight.SemiBold,letterSpacing=.7.sp)
-            }
-            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick=onMenu,colors=ButtonDefaults.outlinedButtonColors(contentColor=Color(0xFFDCE7EC)),border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFF334452)),shape=RoundedCornerShape(11.dp),contentPadding=PaddingValues(horizontal=16.dp,vertical=10.dp)) { Text("‹  MENU",fontSize=10.sp,fontWeight=FontWeight.Bold) }
-                OutlinedButton(onClick={onAction("simulate-season",null)},colors=ButtonDefaults.outlinedButtonColors(contentColor=Color(0xFFEAF4ED)),border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFF4C8E5B)),shape=RoundedCornerShape(12.dp),contentPadding=PaddingValues(horizontal=18.dp,vertical=13.dp)) {
-                    Text("SIMULAR UMA TEMPORADA",fontSize=11.sp,fontWeight=FontWeight.Black,letterSpacing=.25.sp)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val compact=maxHeight<430.dp
+        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101B25),bg,Color(0xFF05080D)))).padding(horizontal=if(compact) 12.dp else 24.dp, vertical=if(compact) 8.dp else 14.dp)) {
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
+                Column(verticalArrangement=Arrangement.spacedBy(if(compact) 0.dp else 2.dp)) {
+                    Text("FUTVERSE  /  CARREIRA",color=lime,fontSize=if(compact) 7.sp else 10.sp,fontWeight=FontWeight.Bold,letterSpacing=if(compact) 1.sp else 2.sp)
+                    Text("Central da carreira",color=Color.White,fontSize=if(compact) 18.sp else 25.sp,fontWeight=FontWeight.Black)
+                    Text("TEMPORADA ${data.season}   •   ${data.clubs} CLUBES   •   ${data.competitions} COMPETIÇÕES",color=Color(0xFF9EADBA),fontSize=if(compact) 6.sp else 9.sp,fontWeight=FontWeight.SemiBold,letterSpacing=.5.sp)
                 }
-                Button(onClick={onAction("simulate-all",null)},colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF55D95F),contentColor=Color(0xFF06110A)),shape=RoundedCornerShape(12.dp),contentPadding=PaddingValues(horizontal=24.dp,vertical=13.dp)) {
-                    Text("▶   CONTINUAR / AVANÇAR",fontSize=12.sp,fontWeight=FontWeight.Black,letterSpacing=.4.sp)
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(if(compact) 5.dp else 10.dp)) {
+                    OutlinedButton(onClick=onMenu,colors=ButtonDefaults.outlinedButtonColors(contentColor=Color(0xFFDCE7EC)),border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFF334452)),shape=RoundedCornerShape(9.dp),contentPadding=PaddingValues(horizontal=if(compact) 8.dp else 16.dp,vertical=if(compact) 4.dp else 10.dp)) { Text("‹  MENU",fontSize=if(compact) 7.sp else 10.sp,fontWeight=FontWeight.Bold) }
+                    OutlinedButton(onClick={onAction("simulate-season",null)},colors=ButtonDefaults.outlinedButtonColors(contentColor=Color(0xFFEAF4ED)),border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFF4C8E5B)),shape=RoundedCornerShape(9.dp),contentPadding=PaddingValues(horizontal=if(compact) 8.dp else 18.dp,vertical=if(compact) 4.dp else 13.dp)) {
+                        Text("SIMULAR UMA TEMPORADA",fontSize=if(compact) 7.sp else 11.sp,fontWeight=FontWeight.Black,letterSpacing=.2.sp)
+                    }
+                    Button(onClick={onAction("simulate-all",null)},colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF55D95F),contentColor=Color(0xFF06110A)),shape=RoundedCornerShape(9.dp),contentPadding=PaddingValues(horizontal=if(compact) 10.dp else 24.dp,vertical=if(compact) 4.dp else 13.dp)) {
+                        Text("▶   CONTINUAR / AVANÇAR",fontSize=if(compact) 7.sp else 12.sp,fontWeight=FontWeight.Black,letterSpacing=.25.sp)
+                    }
                 }
             }
-        }
-        Spacer(Modifier.height(14.dp))
-        Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.weight(1f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                CareerTile("GESTÃO DE TEMPORADA","Calendário, agenda e decisões da temporada","CALENDÁRIO", "▦",Color(0xFF32D66B),Modifier.weight(1f)){onAction("navigate","calendar")}
-                CareerTile("ESTATÍSTICAS","Números, desempenho e históricos","DADOS DA CARREIRA","▥",Color(0xFFB45AE8),Modifier.weight(1f)){onAction("navigate","statistics")}
-            }
-            Column(Modifier.weight(.72f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                CareerTile("COMPETIÇÕES","Classificação da última competição selecionada","ÚLTIMA TABELA","♜",Color(0xFFFFC83D),Modifier.weight(1f)){onAction("navigate","competitions")}
-                CareerTile("NOTÍCIAS","Acontecimentos do mundo do futebol","GIRO DO FUTEBOL","▤",Color(0xFFFF554E),Modifier.weight(1f)){onAction("navigate","news")}
-            }
-            Column(Modifier.weight(1f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                CareerTile("CLUBES","Diretório e informações dos clubes","UNIVERSO DE CLUBES","⚽",Color(0xFF258AFF),Modifier.weight(1f)){onAction("navigate","clubs")}
-                CareerTile("FORÇA / CLASSIFICAÇÃO","Ranking de clubes e, futuramente, seleções","RANKING GLOBAL","★",Color(0xFFE9F0F4),Modifier.weight(1f)){onAction("navigate","strength")}
+            Spacer(Modifier.height(if(compact) 6.dp else 14.dp))
+            Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(if(compact) 6.dp else 14.dp)) {
+                Column(Modifier.weight(1f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(if(compact) 6.dp else 14.dp)) {
+                    CareerTile("GESTÃO DE TEMPORADA","Calendário, agenda e decisões da temporada","CALENDÁRIO","▦",Color(0xFF32D66B),Modifier.weight(1f),compact){onAction("navigate","calendar")}
+                    CareerTile("ESTATÍSTICAS","Números, desempenho e históricos","DADOS DA CARREIRA","▥",Color(0xFFB45AE8),Modifier.weight(1f),compact){onAction("navigate","statistics")}
+                }
+                Column(Modifier.weight(.72f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(if(compact) 6.dp else 14.dp)) {
+                    CareerTile("COMPETIÇÕES","Classificação da última competição selecionada","ÚLTIMA TABELA","♜",Color(0xFFFFC83D),Modifier.weight(1f),compact){onAction("navigate","competitions")}
+                    CareerTile("NOTÍCIAS","Acontecimentos do mundo do futebol","GIRO DO FUTEBOL","▤",Color(0xFFFF554E),Modifier.weight(1f),compact){onAction("navigate","news")}
+                }
+                Column(Modifier.weight(1f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(if(compact) 6.dp else 14.dp)) {
+                    CareerTile("CLUBES","Diretório e informações dos clubes","UNIVERSO DE CLUBES","⚽",Color(0xFF258AFF),Modifier.weight(1f),compact){onAction("navigate","clubs")}
+                    CareerTile("FORÇA / CLASSIFICAÇÃO","Ranking de clubes e, futuramente, seleções","RANKING GLOBAL","★",Color(0xFFE9F0F4),Modifier.weight(1f),compact){onAction("navigate","strength")}
+                }
             }
         }
     }
 }
 
 @Composable
-private fun CareerTile(title:String,subtitle:String,eyebrow:String,glyph:String,accent:Color,modifier:Modifier=Modifier,onClick:()->Unit) {
-    val shape=RoundedCornerShape(17.dp)
-    Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,accent.copy(alpha=.64f),shape).semantics(mergeDescendants=true) { contentDescription=title; role=Role.Button }.clickable(onClick=onClick).padding(17.dp)) {
-        Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.SpaceBetween) {
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.Top) {
-                Box(Modifier.size(38.dp).background(accent.copy(alpha=.14f),RoundedCornerShape(11.dp)).border(1.dp,accent.copy(alpha=.38f),RoundedCornerShape(11.dp)),contentAlignment=Alignment.Center) {
-                    Text(glyph,color=accent,fontSize=20.sp,fontWeight=FontWeight.Bold)
+private fun CareerTile(title:String,subtitle:String,eyebrow:String,glyph:String,accent:Color,modifier:Modifier=Modifier,compact:Boolean=false,onClick:()->Unit) {
+    val shape=RoundedCornerShape(if(compact) 12.dp else 17.dp)
+    Box(modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF172633),Color(0xFF0C141E),Color(0xFF101A25))),shape).border(1.dp,accent.copy(alpha=.64f),shape).semantics(mergeDescendants=true) { contentDescription=title; role=Role.Button }.clickable(onClick=onClick).padding(if(compact) 8.dp else 17.dp)) {
+        Column(Modifier.fillMaxSize(),verticalArrangement=if(compact) Arrangement.SpaceEvenly else Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                Box(Modifier.size(if(compact) 25.dp else 38.dp).background(accent.copy(alpha=.14f),RoundedCornerShape(8.dp)).border(1.dp,accent.copy(alpha=.38f),RoundedCornerShape(8.dp)),contentAlignment=Alignment.Center) {
+                    Text(glyph,color=accent,fontSize=if(compact) 14.sp else 20.sp,fontWeight=FontWeight.Bold)
                 }
-                Text("↗",color=Color(0xFF8294A3),fontSize=17.sp,fontWeight=FontWeight.Bold)
+                if(!compact) Text("↗",color=Color(0xFF8294A3),fontSize=17.sp,fontWeight=FontWeight.Bold)
             }
-            Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                Text(eyebrow,color=accent.copy(alpha=.92f),fontSize=8.sp,fontWeight=FontWeight.Bold,letterSpacing=1.25.sp)
-                Text(title,color=Color(0xFFF4F7FA),fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=.25.sp,lineHeight=17.sp)
-                Text(subtitle,color=Color(0xFF9EADBA),fontSize=9.sp,lineHeight=13.sp)
+            Column(verticalArrangement=Arrangement.spacedBy(if(compact) 2.dp else 5.dp)) {
+                Text(eyebrow,color=accent.copy(alpha=.92f),fontSize=if(compact) 6.sp else 8.sp,fontWeight=FontWeight.Bold,letterSpacing=if(compact) .5.sp else 1.25.sp,maxLines=1)
+                Text(title,color=Color(0xFFF4F7FA),fontSize=if(compact) 10.sp else 14.sp,fontWeight=FontWeight.Black,letterSpacing=.15.sp,lineHeight=if(compact) 12.sp else 17.sp,maxLines=2)
+                if(!compact) Text(subtitle,color=Color(0xFF9EADBA),fontSize=9.sp,lineHeight=13.sp)
             }
-            Box(Modifier.fillMaxWidth().height(3.dp).background(Color(0xFF263542),RoundedCornerShape(3.dp))) {
+            if(!compact) Box(Modifier.fillMaxWidth().height(3.dp).background(Color(0xFF263542),RoundedCornerShape(3.dp))) {
                 Box(Modifier.fillMaxWidth(.28f).height(3.dp).background(accent,RoundedCornerShape(3.dp)))
             }
         }
