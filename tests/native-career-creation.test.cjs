@@ -42,6 +42,8 @@ assert.match(screen, /fun NativeCareerCreationScreen/);
 assert.match(screen, /OutlinedTextField/);
 assert.match(screen, /careerName = it\.take\(28\)/);
 assert.match(screen, /onCreate\(careerName\.trim\(\)\)/);
+assert.match(screen, /enabled = careerName\.isNotBlank\(\)/, 'empty career names must not create blank save slots');
+
 assert.match(host, /fun onCreateCareer\(name: String\)/);
 assert.match(host, /"new-career" -> NativeCareerCreationScreen/);
 assert.match(host, /onCreateCareer = \{ screen = "new-career" \}/);
