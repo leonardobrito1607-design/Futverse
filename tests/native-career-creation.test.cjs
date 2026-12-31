@@ -59,7 +59,9 @@ const careerGenerator = fs.readFileSync(path.join(process.env.GITHUB_WORKSPACE |
 assert.match(shellGenerator, /runLegacyShellActionAttempt\(current, action, argument, 0\)/, 'career action must wait for the hidden engine API instead of silently dropping calls while pageReady is false');
 assert.match(shellGenerator, /attempt < 40/);
 assert.match(shellGenerator, /current\.postDelayed/);
-assert.doesNotMatch(shellGenerator, /current == null \|\| !pageReady/, 'legacy engine action must not be gated by a stale DOM-ready flag');
+const legacyAction = shellGenerator.match(/private void runLegacyShellAction\(String action, String id\) \{[\s\S]*?\n    \}/);
+assert.ok(legacyAction, 'legacy action retry method must be generated');
+assert.doesNotMatch(legacyAction[0], /!pageReady/, 'legacy engine action must not be gated by a stale DOM-ready flag');
 assert.match(careerGenerator, /nativeBridge\.onCareerDashboardSnapshot\(JSON\.stringify\(dashboardApi\.snapshot\(\)\)\)/, 'career creation must explicitly hand off its first native dashboard snapshot');
 assert.match(careerGenerator, /return true;/, 'successful career creation must report a positive result to Android');
 console.log('Native career creation form, name validation and save-engine handoff tests passed.');
